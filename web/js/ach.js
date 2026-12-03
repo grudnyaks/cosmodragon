@@ -42,9 +42,12 @@ const ACH = (function () {
     { id: 'egg5', title: 'Тук-тук', desc: 'Послушай ракету 5 раз', icon: 'galaxy', goal: 5, val: () => st('eggTaps') },
     { id: 'kosmik', title: 'Звёздный дракон', desc: 'Узнай, что пряталось в ракете', icon: 'star', ok: () => Egg.hatched() },
     { id: 'tenek', title: 'Тайна чёрного шлема', desc: 'Узнай, кто прятался под шлемом', icon: 'moon', ok: () => T().friend },
+    { id: 'mirrorOpen', title: 'По ту сторону', desc: 'Открой отражённое созвездие', icon: 'galaxy', ok: () => st('mirrorOpen') >= 1 },
+    { id: 'mirror7', title: 'Друг Зеркалика', desc: 'Выиграй все 7 игр Зазеркалья', icon: 'star', goal: 7, val: () => typeof Mirror !== 'undefined' ? Mirror.count() : 0 },
+    { id: 'mirrorDone', title: 'Свет в обе стороны', desc: 'Освещай обе стороны галактики', icon: 'galaxy', ok: () => st('mirrorDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
-  function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); return n; }
+  function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }
   return list;
 })();
 

@@ -5,10 +5,11 @@ const S = {
   data: null,
   planetDefaults() { return { treats: 5, earned: 0, games: {}, visited: false, beacon: false }; },
   thiefDefaults() { return { ch: 0, wins: 0, next: 4, friend: false, seen: [], active: false, stolen: 0 }; },
+  mirrorDefaults() { return { stage: 'new', open: false, chapter: 0, finale: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(),
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(),
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -20,6 +21,9 @@ const S = {
     else if (d.v !== 4) d = this.migrate(d);
     this.data = Object.assign(this.defaults(), d);
     for (const p of PLANETS) this.data.planets[p.id] = Object.assign(this.planetDefaults(), this.data.planets[p.id] || {});
+    this.data.planets[SECRET_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[SECRET_PLANET.id] || {});
+    this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
+    if (this.data.mirror.open && !this.data.unlocked.includes(SECRET_PLANET.id)) this.data.unlocked.push(SECRET_PLANET.id);
     if (!PLANET_BY_ID[this.data.planet] || !this.data.unlocked.includes(this.data.planet)) this.data.planet = 'nyam';
     this.data.villain = Object.assign(this.villainDefaults(), this.data.villain || {});
     this.data.thief = Object.assign(this.thiefDefaults(), this.data.thief || {});
@@ -68,8 +72,8 @@ function GW(key) {
     const star = v.villain === 'comet';
     if (typeof G !== 'undefined' && G.toast) setTimeout(() => G.toast((star ? 'Найдена звезда! ' : 'Найден ключ! ') + v.keys + ' из 3', star ? 'star' : 'key'), 1600);
   } else if (!v.taken.length) { v.wins++; T().wins++; }
-  if (typeof Care !== 'undefined') Care.played();
   stat('wins', 1); S.save();
+  if (S.data.planet === SECRET_PLANET.id && typeof Mirror !== 'undefined') Mirror.afterWin(key);
 }
 function stat(k, n) {
   const st = S.data.stats; st[k] = (st[k] || 0) + (n == null ? 1 : n);

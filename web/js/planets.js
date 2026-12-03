@@ -1,4 +1,4 @@
-// Галактика: 12 планет, у каждой свои драконы, вкусняшки, 5 игр и маяк
+// Основная галактика: 12 планет. Секретное Зазеркалье хранится отдельно и не меняет условие вылупления.
 'use strict';
 // g(scene, icon, color, title) — игра на планете; scene — механика, title — название на этой планете
 const g = (scene, icon, color, title) => ({ scene, icon, color, title });
@@ -126,6 +126,17 @@ const PLANETS = [
 ];
 PLANETS.forEach((p, i) => { p.order = i; });
 
+// Тринадцатая планета не входит в PLANETS: маяки, достижения и следующая обычная планета считаются только по двенадцати.
+const SECRET_PLANET = { id: 'mirror', secret: true, order: 12, name: 'Зазеркалье', of: 'планеты Зазеркалье', mult: 1,
+  sky: ['#09082c', '#283576', '#8fd8e8'], ground: ['#9ad8e8', '#7476c8', '#38366f'], mount: '#8ba6d8', mount2: '#46568e',
+  treatName: 'блестяшки', treatGen: 'блестяшек', obstacle: 'meteor', critter: 'bunny', beacon: ['#c8fbff', '#d49aff'],
+  treats: ['starcandy', 'icecrystal', 'dragee', 'mooncookie', 'rainbowstar', 'frostberry'],
+  games: [g('mirrorpath', 'maze', '#7ee8ff', 'Отражённый маршрут'), g('mirrorpuzzle', 'puzzle', '#ff9ad5', 'Зеркальная картинка'),
+    g('mirrorcopy', 'memory', '#b07cff', 'Повтори наоборот'), g('mirrormelody', 'crystals', '#7ee8ff', 'Мелодия наоборот'),
+    g('mirrordiff', 'flashlight', '#ffd23f', 'Два мира'), g('mirrorstars', 'constellation', '#ff9ad5', 'Созвездие-двойник'),
+    g('mirrorcatch', 'catch', '#41d982', 'Ловля отражений')],
+  intro: [], beaconText: 'Лучи маяков светят в обе стороны! Зазеркалье больше не прячется.' };
+
 // Драконы всех планет. Внешность — собственные дизайны игры.
 // marks — узор, tip — кончик хвоста, wingType — крылья, extra — особенность головы
 const DRAGONS = [
@@ -172,11 +183,15 @@ const DRAGONS = [
   { id: 'kosmik', planet: 'sky', name: 'Космик', acc: 'Космика', gen: 'Космика', dat: 'Космику', voice: 'wind',
     body: '#4a3ac8', hi: '#9a8af8', shade: '#1e1460', belly: '#fff0c0', bellyHi: '#ffffff', spot: '#fff3a0', horn: '#ffd23f', hornShade: '#c8901a',
     wing: '#2a1e8a', wingMem: '#c89aff', iris: ['#ffffff', '#7ee8ff', '#1a4ab8'], claw: '#ffd23f', tip: 'star', marks: 'stars', extra: 'shellcap' },
+  { id: 'zerkalik', planet: 'mirror', name: 'Зеркалик', acc: 'Зеркалика', gen: 'Зеркалика', dat: 'Зеркалику', voice: 'ice',
+    body: '#91a8d8', hi: '#f0fdff', shade: '#46548c', belly: '#d8f8ff', bellyHi: '#ffffff', spot: '#f4c8ff', horn: '#d8fbff', hornShade: '#7a8ac8',
+    wing: '#778bd0', wingMem: '#d8baff', iris: ['#ffffff', '#a985ff', '#2a286a'], claw: '#e8fcff', tip: 'star', marks: 'stars', wingType: 'feather', extra: 'crystals' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
 const PLANET_BY_ID = {};
 PLANETS.forEach(p => { PLANET_BY_ID[p.id] = p; });
+PLANET_BY_ID[SECRET_PLANET.id] = SECRET_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // драконы планеты (на Сумраке Тенёк появляется только после финала истории с воришкой)
 function dragonsOf(pid) { return DRAGONS.filter(d => d.planet === pid && (d.id !== 'tenek' || (S.data.thief && S.data.thief.friend))); }

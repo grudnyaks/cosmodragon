@@ -1,4 +1,4 @@
-// Главный экран планеты: её драконы с потребностями (как тамагочи), космонавт, ракета, маяк, игры и пещера Змея Шипуна
+// Главный экран планеты: драконы, космонавт, ракета, маяк, игры и пещера Змея Шипуна
 'use strict';
 const ASTRO_ANIMS = ['wave', 'jump', 'dance', 'salute', 'spin', 'cheer'];
 const ASTRO_PHRASES = ['Привет!', 'Полетели за вкусняшками!', 'Дракончики — мои лучшие друзья!', 'Смотри, как я умею!', 'Космос такой большой!',
@@ -13,9 +13,8 @@ const CAVE_X = 1140;
 
 G.scenes.home = {
   enter() {
-    PS().visited = true; Care.tick(); S.save();
+    PS().visited = true; S.save();
     Sound.preload();
-    this.redirect = Care.asleep() ? 'sleeping' : null; this.tickT = 0; this.lateAsked = false;
     this.drs = {};
     this.here = PD(); const spots = dragonSpots(this.here);
     this.here.forEach((d, i) => { this.drs[d.id] = { id: d.id, x: spots[i], y: 600, lift: 0, squash: 0, mouth: 0, happyT: 0, fire: 0, flying: false, look: 0, tilt: 0,
@@ -25,19 +24,19 @@ G.scenes.home = {
     this.rk = { lift: 0, flame: 0, busy: false, act: 0, pilotWave: 0, lights: 0 };
     this.cave = { peek: 0, eyes: 1, talk: 0 };
     this.sp = null; this.cm = null; this.tf = null; this.busy = false; this.feedTurn = 0;
-    // 12 игр в нижнем ряду
-    const games = P().games.concat([{ scene: 'duo', icon: 'duo', color: '#ff9a3c' }]), n = games.length, step = 91, r = 39;
+    // Семь игр планеты и отдельная игра вдвоём
+    const duoGame = P().secret ? { scene: 'mirrorDuo', icon: 'duo', color: '#7ee8ff' } : { scene: 'duo', icon: 'duo', color: '#ff9a3c' };
+    const games = P().games.concat([duoGame]), n = games.length, step = 91, r = 39;
     const x0 = 640 - (n - 1) * step / 2;
     this.gameBtns = games.map((g, i) => UI.add(this, { x: x0 + i * step, y: 668, r, icon: g.icon, color: g.color, bob: true, iconScale: 1.1,
       onTap: () => { Voice.stop(); G.go(g.scene); } }));
     this.feedBtn = UI.add(this, { x: PD().length > 1 ? 720 : 900, y: 470, r: 44, color: '#ffd23f', draw: (ctx) => Art.treat(ctx, 0, 0, 4, 0.6, G.t), onTap: () => this.feed() });
-    // имя и четыре потребности над каждым дракончиком
+    // Имя над каждым дракончиком открывает выбор имени
     this.petUI = {};
     for (const D of this.here) {
       const x = this.drs[D.id].x, ui = this.petUI[D.id] = {};
       ui.name = UI.add(this, { x, y: 330, w: 190, h: 44, label: Care.name(D.id), fontSize: 24, color: Art.mix(D.body, '#5a4a8a', 0.5),
         onTap: () => { Voice.stop(); G.go('name', { id: D.id }); } });
-      ui.needs = [];
     }
     const tx = i => G.view.x0 + 52 + i * 78;
     UI.add(this, { x: tx(0), y: 56, r: 33, icon: S.data.music ? 'music' : 'musicOff', color: '#38d6c3', onTap() { Sound.setMusic(!S.data.music); this.icon = S.data.music ? 'music' : 'musicOff'; } });
@@ -47,8 +46,6 @@ G.scenes.home = {
     UI.add(this, { x: tx(4), y: 56, r: 33, icon: 'trophy', color: '#ff7eb6', onTap: () => { Voice.stop(); G.go('ach'); } });
     UI.add(this, { x: tx(5), y: 56, r: 33, icon: 'hat', color: '#ffd23f', onTap: () => { Voice.stop(); G.go('wardrobe'); } });
     UI.add(this, { x: tx(6), y: 56, r: 33, icon: 'palette', color: '#41d982', onTap: () => { Voice.stop(); G.go('paint'); } });
-    this.bedBtn = UI.add(this, { x: 720, y: 190, w: 380, h: 80, label: 'Уложить спать', icon: 'moon', iconX: -140, fontSize: 30, color: '#5a4ab0', pulse: true, hidden: true,
-      onTap: () => { Voice.stop(); G.go('sleep', { mode: 'bedtime' }); } });
     this.updBtn = UI.add(this, { x: tx(7), y: 56, r: 33, icon: 'update', color: '#41d982', pulse: true, hidden: !G.updateReady, onTap: () => { if (window.Android && Android.reload) Android.reload(); else location.reload(); } });
     this.rescueBtn = UI.add(this, { x: 640, y: 180, w: 470, h: 84, label: 'Спасти дракончиков!', icon: 'sword', iconX: -185, fontSize: 32, color: '#ff3b5c', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go(V().villain === 'comet' ? 'comet' : 'rescue'); } });
@@ -59,6 +56,7 @@ G.scenes.home = {
       onTap: () => { Voice.stop(); G.go('map', { reveal: nx && nx.id }); } });
     // злодеи: Шипун (или Шкода) — по победам; воришка — на дальних планетах
     if (Egg.due()) setTimeout(() => { if (G.scene === this && !this.busy) G.go('hatch'); }, 1200);
+    else if (P().secret) setTimeout(() => this.hello(), 700);
     else if (Villain.due() && this.here.length) setTimeout(() => this.kidnap(), 1600);
     else if (typeof Thief !== 'undefined' && Thief.due()) setTimeout(() => Thief.appear(this), 1600);
     else setTimeout(() => this.hello(), 700);
@@ -66,13 +64,12 @@ G.scenes.home = {
   present() { return this.here.filter(d => !isTaken(d.id) && !this.drs[d.id].carried).map(d => d.id); },
   hello() {
     if (G.scene !== this || this.busy) return;
+    if (P().secret) { Voice.say(Mirror.homeLine()); return; }
     const v = V();
     if (v.taken.length) { Voice.say(v.keys >= 3 ? (v.villain === 'comet' ? 'Все звёзды собраны! Нажми на красную кнопку и поймай комету!' : 'Все ключи найдены! Нажми на красную кнопку, чтобы спасти дракончиков!') : Villain.where() + ' ' + Villain.task(v.taken)); return; }
     if (!this.here.length) { Voice.say(typeof Thief !== 'undefined' ? Thief.emptyLine() : 'Гнездо пустое.'); return; }
     const ps = PS();
     if (!ps.beacon && (ps.earned || 0) >= BEACON_GOAL && this.canLight()) { Voice.say('Ты собрал ' + BEACON_GOAL + ' ' + P().treatGen + '! Нажми на кнопку, чтобы зажечь маяк!'); return; }
-    if (Care.late()) { this.askBed(); return; }
-    for (const D of this.here) { const n = Care.lowest(D.id, 35); if (n) { Voice.say(Care.ask(D.id, n.id)); this.pulseNeed(D.id, n.id); Care.data().lastCall = Date.now(); return; } }
     const nx = nextPlanet(P().id);
     if (ps.beacon && nx && !PS(nx.id).visited) { Voice.say('Маяк сияет! Нажми на кнопку и полетели на планету ' + nx.name + '!'); return; }
     Voice.say(this.here.length > 1 ? 'Привет! Дракончики рады тебя видеть!' : 'Привет! ' + Care.name(this.here[0].id) + ' рад тебя видеть!');
@@ -84,7 +81,7 @@ G.scenes.home = {
   down(x, y) {
     if (this.busy) return;
     for (const id of this.present()) if (this.dragonHit(id, x, y)) return this.pet(id);
-    if (Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
+    if (!P().secret && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
     if (Math.abs(x - 390) < 55 && y > 420 && y < 630) return this.tapAstro();
     if (Math.abs(x - BEACON_X) < 50 && y > 300 && y < 530) return this.tapBeacon();
     if (Math.abs(x - 170) < 85 && y > 120 - this.rk.lift && y < 600 - this.rk.lift) return this.tapRocket();
@@ -99,10 +96,11 @@ G.scenes.home = {
     G.wait(0.7, () => { this.busy = false; Voice.stop(); G.go('lair'); });
   },
   // ---------- маяк ----------
-  canLight() { return P().id !== 'night' || T().friend; },
+  canLight() { return P().secret ? Mirror.data().finale : P().id !== 'night' || T().friend; },
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
+    if (P().secret && !Mirror.data().finale) return Voice.say('Этот маяк пока смотрит только в нашу сторону. Играй с Зеркаликом — вместе вы направите свет на обе стороны!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -182,7 +180,7 @@ G.scenes.home = {
   // ---------- дракончики ----------
   pet(id) {
     const d = this.drs[id], D = DRAGON_BY_ID[id];
-    S.data.buddy = id; Care.add(id, 'fun', 8);
+    S.data.buddy = id;
     d.taps++; stat('pet');
     Sound.purr(1.6, { dragon: id });
     d.happyT = 1.8;
@@ -206,7 +204,7 @@ G.scenes.home = {
       return;
     }
     const id = here[this.feedTurn++ % here.length], d = this.drs[id];
-    ps.treats--; Care.add(id, 'food', 12); Care.add(id, 'fun', 3); stat('fed');
+    ps.treats--; stat('fed');
     const mx = d.x, my = d.y - 150 * 0.72 - d.lift;
     d.mouth = 0; G.tween(d, { mouth: 1 }, 0.3);
     UI.flyTreat(M.ri(0, 5), this.feedBtn.x, this.feedBtn.y, mx, my, 0, () => {
@@ -214,28 +212,6 @@ G.scenes.home = {
       G.burst(mx, my, { kind: 'star', n: 8, speed: 180, size: 12 }); d.happyT = 1.5;
       setTimeout(() => Sound.purr(1.2, { dragon: id }), 400);
     });
-  },
-  // ---------- потребности ----------
-  drawNeed(ctx, id, N) {
-    const v = Care.pet(id)[N.id] / 100;
-    ctx.beginPath(); ctx.arc(0, 0, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * v); ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.strokeStyle = v < 0.3 ? '#ff3b5c' : v < 0.6 ? '#ffb23a' : N.color; ctx.stroke();
-    Art.icon(ctx, N.icon, 0, 0, 0.5, G.t);
-  },
-  pulseNeed(id, need) {
-    const b = this.petUI[id].needs.find(x => x.need === need); if (!b) return;
-    b.pulse = true; setTimeout(() => { b.pulse = false; }, 4000);
-  },
-  needTap(id, N) {
-    if (this.busy) return;
-    S.data.buddy = id; S.save();
-    if (N.id === 'fun') { this.pet(id); return; }
-    if (N.id === 'energy' && Care.late()) { Voice.stop(); G.go('sleep', { mode: 'bedtime' }); return; }
-    Voice.stop(); G.go(N.scene, { id });
-  },
-  askBed() {
-    this.lateAsked = true; this.bedBtn.hidden = false;
-    Voice.say('Уже поздно! Дракончики зевают. Пора укладываться спать!');
   },
   // ---------- похищение ----------
   kidnap() {
@@ -295,18 +271,7 @@ G.scenes.home = {
     return pts;
   },
   update(dt) {
-    if (this.redirect && G.fadeDir === 0) { const r = this.redirect; this.redirect = null; G.go(r); return; }
-    this.tickT += dt;
-    if (this.tickT > 2) {
-      this.tickT = 0; Care.tick();
-      const c = Care.data();
-      if (!this.busy && !Voice.cur && Date.now() - (c.lastCall || 0) > 50000) {
-        if (Care.late() && !this.lateAsked) this.askBed();
-        else for (const D of this.here) { if (isTaken(D.id)) continue; const n = Care.lowest(D.id, 25); if (n) { Voice.say(Care.ask(D.id, n.id)); this.pulseNeed(D.id, n.id); break; } }
-        c.lastCall = Date.now();
-      }
-    }
-    for (const D of this.here) { const ui = this.petUI[D.id], hide = isTaken(D.id) || this.drs[D.id].carried; ui.name.hidden = hide; ui.name.label = Care.name(D.id); ui.needs.forEach(b => { b.hidden = hide; }); }
+    for (const D of this.here) { const ui = this.petUI[D.id], hide = isTaken(D.id) || this.drs[D.id].carried; ui.name.hidden = hide; ui.name.label = Care.name(D.id); }
     for (const id in this.drs) {
       const d = this.drs[id];
       d.blinkT -= dt;
@@ -325,14 +290,14 @@ G.scenes.home = {
     const ps = PS(), nx = nextPlanet(P().id);
     this.beaconBtn.hidden = !(!ps.beacon && (ps.earned || 0) >= BEACON_GOAL && this.canLight() && !this.busy && this.rescueBtn.hidden);
     this.flyBtn.hidden = !(ps.beacon && nx && !PS(nx.id).visited && !this.busy && this.rescueBtn.hidden && this.beaconBtn.hidden);
-    this.mapBtn.pulse = !!(nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited);
-    if (Care.late() && !this.busy) { this.bedBtn.hidden = false; this.rescueBtn.y = 270; }
+    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open));
   },
   draw(ctx) {
     const t = G.t, v = V();
     World.bg(ctx, t, { noBeacon: true });
     this.drawBeacon(ctx, t);
-    Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
+    if (P().secret) Mirror.arch(ctx, CAVE_X, 610, 1, t);
+    else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
     const rk = this.rk;
     if (Egg.hatched()) {
       // вместо ракеты — звёздный дракон Космик и скорлупки рядом
@@ -348,12 +313,8 @@ G.scenes.home = {
         ctx.save(); ctx.globalAlpha = 0.35; Art.ell(ctx, d.x, d.y, 80, 16, '#3a1a3a'); ctx.restore();
         continue;
       }
-      const late = Care.late(), yawn = late && ((t + (D.id === 'light' ? 3 : 0)) % 7) < 1.2 ? Math.sin(((t + (D.id === 'light' ? 3 : 0)) % 7) / 1.2 * Math.PI) : 0;
-      Art.dragon(ctx, d.x, d.y, 0.72, { kind: D.id, t: t + (D.id === 'light' ? 1.3 : 0), blink: yawn > 0.2 ? 0.8 : d.blink, mouth: Math.max(d.mouth, yawn), look: d.look, squash: d.squash,
-        happy: d.happyT > 0 && d.mouth < 0.1, lift: d.lift, flying: d.flying, fire: d.fire, tilt: d.tilt, mood: d.happyT > 0 ? 'happy' : Care.mood(D.id) });
-      const low = d.happyT > 0 ? null : Care.lowest(D.id, 30);
-      const left = d.x < 700;
-      if (low && !this.busy) this.thought(ctx, d.x + (left ? -110 : 110), d.y - 215 - d.lift, low, t, left ? 1 : -1);
+      Art.dragon(ctx, d.x, d.y, 0.72, { kind: D.id, t: t + (D.id === 'light' ? 1.3 : 0), blink: d.blink, mouth: d.mouth, look: d.look, squash: d.squash,
+        happy: d.happyT > 0 && d.mouth < 0.1, lift: d.lift, flying: d.flying, fire: d.fire, tilt: d.tilt, mood: d.happyT > 0 ? 'happy' : undefined });
     }
     if (this.sp) {
       const pts = this.serpentPts(this.sp.head, this.sp.y, t);
@@ -391,14 +352,6 @@ G.scenes.home = {
     Art.ell(ctx, 720, 610, 110, 28, '#5a3a2a'); Art.stroke(ctx, 3);
     for (let i = 0; i < 9; i++) { const a = i * 0.7; ctx.beginPath(); ctx.moveTo(620 + i * 22, 600 + Math.sin(a) * 6); ctx.quadraticCurveTo(640 + i * 22, 590, 660 + i * 22, 606); Art.stroke(ctx, 4, '#8a5a3a'); }
     ctx.save(); ctx.globalAlpha = 0.6; for (const [x, y] of [[560, 640], [520, 660], [480, 650]]) { Art.ell(ctx, x, y, 12, 7, '#1a1a3a'); } ctx.restore();
-  },
-  thought(ctx, x, y, N, t, dir) {
-    const b = Math.sin(t * 3) * 4;
-    ctx.save(); ctx.globalAlpha = 0.95;
-    Art.ell(ctx, x + dir * 40, y + 46 + b, 7, 7, '#fff'); Art.ell(ctx, x + dir * 26, y + 32 + b, 10, 10, '#fff');
-    Art.ell(ctx, x, y + b, 34, 30, '#fff');
-    Art.icon(ctx, N.icon, x, y + b, 0.75, t);
-    ctx.restore();
   },
   drawKeys(ctx, t) {
     const v = V(), cx = 820, star = v.villain === 'comet';

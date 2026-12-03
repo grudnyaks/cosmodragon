@@ -1,4 +1,4 @@
-// Рисунки для заботы: наряды, еда, ванна, кроватка, новые значки
+// Рисунки для персонализации и развлечений: наряды, угощения и новые значки
 'use strict';
 (function () {
   const TAU = Math.PI * 2, ell = Art.ell, mix = Art.mix;
@@ -94,7 +94,7 @@
     ctx.restore();
   };
 
-  // ---------- еда для обеда ----------
+  // ---------- угощения ----------
   const FOODS = ['apple', 'carrot', 'candy', 'cookie', 'cheese', 'banana'];
   Art.FOODS = FOODS;
   Art.food = function (ctx, type, x, y, s) {
@@ -127,63 +127,15 @@
     ctx.restore();
   };
 
-  // ---------- ванна, губка, душ ----------
-  Art.tub = function (ctx, x, y, s, front) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    if (!front) {
-      shade(ctx, E(ctx, 0, -110, 230, 34), 0, -110, 230, '#e8f4ff');
-      ell(ctx, 0, -108, 210, 26, '#9ad8ff');
-    } else {
-      shade(ctx, () => { ctx.beginPath(); ctx.moveTo(-230, -110); ctx.quadraticCurveTo(-230, 10, -120, 14); ctx.lineTo(120, 14); ctx.quadraticCurveTo(230, 10, 230, -110); ctx.closePath(); }, 0, -60, 240, '#ffffff');
-      for (const sd of [-1, 1]) shade(ctx, E(ctx, sd * 160, 26, 16, 14), sd * 160, 26, 16, '#ffcc33');
-    }
-    ctx.restore();
-  };
-  Art.sponge = function (ctx, x, y, s) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.2);
-    shade(ctx, () => Art.rr(ctx, -36, -22, 72, 44, 14), 0, 0, 40, '#ffe14a');
-    for (const [cx, cy] of [[-18, -6], [6, -10], [20, 8], [-6, 10], [-24, 10]]) ell(ctx, cx, cy, 4, 3, '#e0b020');
-    ctx.restore();
-  };
-  Art.shower = function (ctx, x, y, s, on, t) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    shade(ctx, () => Art.rr(ctx, -10, -80, 20, 70, 8), 0, -45, 30, '#b8c4d8');
-    shade(ctx, () => { ctx.beginPath(); ctx.moveTo(-40, 0); ctx.quadraticCurveTo(0, -30, 40, 0); ctx.closePath(); }, 0, -8, 40, '#d8e0ee');
-    if (on) for (let i = 0; i < 14; i++) { const dx = -34 + (i % 7) * 11, dy = ((t * 400 + i * 47) % 160); ctx.globalAlpha = 0.7; ell(ctx, dx + dy * (dx / 120), 10 + dy, 3, 7, '#7ec8ff'); }
-    ctx.restore();
-  };
-  // ---------- кроватка-подушка с одеялом ----------
-  Art.bed = function (ctx, x, y, s, blanket, color) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    shade(ctx, E(ctx, 0, 0, 170, 46), 0, 0, 170, color || '#b07cff');
-    ctx.restore();
-  };
-  Art.blanket = function (ctx, x, y, s, k, color) {
-    if (k <= 0) return;
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    const h = 125 * k;
-    shade(ctx, () => { ctx.beginPath(); ctx.moveTo(-160, 30); ctx.lineTo(-150, 30 - h); ctx.quadraticCurveTo(0, 10 - h, 150, 30 - h); ctx.lineTo(160, 30); ctx.closePath(); }, 0, 30 - h / 2, 160, color || '#ff9ad5');
-    ctx.save(); ctx.beginPath(); ctx.moveTo(-160, 30); ctx.lineTo(-150, 30 - h); ctx.quadraticCurveTo(0, 10 - h, 150, 30 - h); ctx.lineTo(160, 30); ctx.closePath(); ctx.clip();
-    for (let i = 0; i < 12; i++) Art.roundStar(ctx, -130 + (i % 6) * 52, 10 - h + 40 + Math.floor(i / 6) * 70, 9, 'rgba(255,255,255,0.6)');
-    ctx.restore(); ctx.restore();
-  };
-
   // ---------- новые значки ----------
   const L = '#3a1f4a';
   const old = Art.icon;
   Art.icon = function (ctx, name, x, y, s, t) {
-    const custom = { plate: 1, bath: 1, heart: 1, hat: 1, palette: 1, duo: 1, album: 1, bed: 1, pencil: 1 };
+    const custom = { heart: 1, hat: 1, palette: 1, duo: 1, album: 1, pencil: 1 };
     if (!custom[name]) return old(ctx, name, x, y, s, t);
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const out = (w) => { ctx.lineWidth = w || 3; ctx.strokeStyle = L; ctx.stroke(); };
     switch (name) {
-      case 'plate':
-        ctx.beginPath(); ctx.ellipse(0, 8, 28, 12, 0, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); out();
-        Art.food(ctx, 0, -6, -6, 0.42); Art.food(ctx, 1, 10, -4, 0.38); break;
-      case 'bath':
-        ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(26, -2); ctx.quadraticCurveTo(26, 22, 0, 22); ctx.quadraticCurveTo(-26, 22, -26, -2); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); out();
-        for (const [bx, by, r] of [[-12, -10, 8], [2, -14, 10], [16, -9, 7]]) { ctx.beginPath(); ctx.arc(bx, by, r, 0, TAU); ctx.fillStyle = '#bfe8ff'; ctx.fill(); out(2.5); }
-        break;
       case 'heart':
         ctx.beginPath(); ctx.moveTo(0, 22); ctx.bezierCurveTo(-34, 0, -22, -28, 0, -10); ctx.bezierCurveTo(22, -28, 34, 0, 0, 22); ctx.closePath(); ctx.fillStyle = '#ff5e9a'; ctx.fill(); out();
         ell(ctx, -9, -8, 5, 3.5, 'rgba(255,255,255,0.7)'); break;
@@ -203,9 +155,6 @@
         Art.rr(ctx, -16, -14, 32, 22, 3); ctx.fillStyle = '#9ad8ff'; ctx.fill();
         ctx.beginPath(); ctx.moveTo(-16, 8); ctx.lineTo(-4, -4); ctx.lineTo(4, 4); ctx.lineTo(10, -2); ctx.lineTo(16, 8); ctx.closePath(); ctx.fillStyle = '#41d982'; ctx.fill();
         ell(ctx, 8, -8, 4, 4, '#ffd23f'); break;
-      case 'bed':
-        ctx.beginPath(); ctx.ellipse(0, 10, 28, 12, 0, 0, TAU); ctx.fillStyle = '#b07cff'; ctx.fill(); out();
-        ctx.beginPath(); ctx.arc(0, -6, 16, 0.6, Math.PI * 2 - 0.6, false); ctx.quadraticCurveTo(-3, -6, 13, 3); ctx.closePath(); ctx.fillStyle = '#ffe9a0'; ctx.fill(); out(2.5); break;
       case 'pencil':
         ctx.rotate(0.7); Art.rr(ctx, -6, -24, 12, 40, 3); ctx.fillStyle = '#ffd23f'; ctx.fill(); out(2.5);
         ctx.beginPath(); ctx.moveTo(-6, 16); ctx.lineTo(0, 28); ctx.lineTo(6, 16); ctx.closePath(); ctx.fillStyle = '#f4d8a8'; ctx.fill(); out(2.5); break;

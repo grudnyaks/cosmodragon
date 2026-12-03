@@ -4,6 +4,7 @@ const MAP_POS = {
   nyam: [170, 600], water: [480, 600], fire: [790, 600], wind: [1100, 600],
   ice: [1100, 390], rainbow: [790, 390], jungle: [480, 390], flower: [170, 390],
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
+  mirror: [640, 350],
 };
 G.scenes.map = {
   enter(args) {
@@ -14,6 +15,7 @@ G.scenes.map = {
     const [sx, sy] = MAP_POS[S.data.planet];
     this.ship = { x: sx, y: sy - 64, rot: 0 };
     UI.homeButton(this);
+    if (Mirror.available() && !Mirror.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mirrorAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -23,7 +25,7 @@ G.scenes.map = {
   },
   down(x, y) {
     if (this.travel) return;
-    for (const p of PLANETS) {
+    for (const p of Mirror.mapPlanets()) {
       const [px, py] = MAP_POS[p.id];
       if (Math.hypot(x - px, y - py) < 72) {
         if (!S.data.unlocked.includes(p.id)) {
@@ -48,7 +50,8 @@ G.scenes.map = {
       S.data.planet = p.id; S.save();
       Sound.preload();
       const first = !PS(p.id).visited;
-      G.go(first ? 'arrive' : 'home', { planet: p.id });
+      if (p.secret && first) G.go('mirrorStory', { chapter: 0 });
+      else G.go(first ? 'arrive' : 'home', { planet: p.id });
     });
   },
   update(dt) {
@@ -83,8 +86,16 @@ G.scenes.map = {
         if (k < 1) Art.sparkle(ctx, ex, ey, 22, '#ffffff');
       }
     }
+    // Отражённый луч появляется только после разгадки и ведёт к тринадцатой планете.
+    if (Mirror.data().open) {
+      const [mx, my] = MAP_POS.mirror;
+      for (const id of ['nyam', 'night']) {
+        const [ax, ay] = MAP_POS[id]; ctx.save(); ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(mx, my);
+        ctx.lineWidth = this.reveal === 'mirror' ? 7 : 4; ctx.strokeStyle = 'rgba(190,250,255,0.75)'; ctx.stroke(); ctx.restore();
+      }
+    }
     // планеты
-    for (const p of PLANETS) {
+    for (const p of Mirror.mapPlanets()) {
       const [px, py] = MAP_POS[p.id], open = S.data.unlocked.includes(p.id) && !(this.reveal === p.id && this.revealK < 1);
       const cur = p.id === S.data.planet, r = 46 + (cur ? 6 : 0);
       ctx.save(); if (!open) ctx.globalAlpha = 0.4;

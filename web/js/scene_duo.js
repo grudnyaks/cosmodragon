@@ -59,7 +59,7 @@ G.scenes.duo = {
   },
   win() {
     this.won = true; this.items.length = 0; GW('duo');
-    for (const d of this.drs) { d.happy = 4; Care.add(d.id, 'fun', 15); }
+    for (const d of this.drs) d.happy = 4;
     Sound.win(); Sound.purr(1.6, { dragon: this.drs[0].id });
     UI.reward(6, 640, 520);
     for (let i = 0; i < 3; i++) setTimeout(() => G.burst(M.rnd(250, 1050), M.rnd(150, 400), { kind: 'confetti', n: 30, speed: 380 }), i * 250);
