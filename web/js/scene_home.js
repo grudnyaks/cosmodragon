@@ -60,6 +60,13 @@ G.scenes.home = {
       onTap: () => { Voice.stop(); G.go('map', { reveal: nx && nx.id }); } });
     // злодеи: Шипун (или Шкода) — по победам; воришка — на дальних планетах
     if (Egg.due()) setTimeout(() => { if (G.scene === this && !this.busy) G.go('hatch'); }, 1200);
+    // Если Зазеркалье было пройдено до обновления, подхватываем следующую историю без обязательного поиска на карте.
+    else if (typeof Storm !== 'undefined' && Storm.available() && !Storm.data().open) setTimeout(() => {
+      if (G.scene === this && !this.busy) G.go('stormAwaken');
+    }, 900);
+    else if (typeof Wanderer !== 'undefined' && Wanderer.available() && !Wanderer.data().open) setTimeout(() => {
+      if (G.scene === this && !this.busy) G.go('wandererAwaken');
+    }, 900);
     else if (P().secret) setTimeout(() => this.hello(), 700);
     else if (P().storm) setTimeout(() => {
       if (G.scene !== this || this.busy) return;
@@ -67,7 +74,13 @@ G.scenes.home = {
       else if (Storm.finalDue()) G.go('stormStory', { chapter: 4 });
       else this.hello();
     }, 1100);
-    else if (Villain.due() && this.here.length) setTimeout(() => this.kidnap(), 1600);
+    else if (P().wanderer) setTimeout(() => {
+      if (G.scene !== this || this.busy) return;
+      if (Wanderer.finalDue()) G.go('wandererFinale');
+      else if (Wanderer.data().pending) G.go('wandererStory', { chapter: Wanderer.data().chapter });
+      else this.hello();
+    }, 1000);
+    else if (Villain.due() && this.here.length && !P().secret && !P().storm) setTimeout(() => this.kidnap(), 1600);
     else if (typeof Thief !== 'undefined' && Thief.due()) setTimeout(() => Thief.appear(this), 1600);
     else setTimeout(() => this.hello(), 700);
   },
@@ -76,6 +89,7 @@ G.scenes.home = {
     if (G.scene !== this || this.busy) return;
     if (P().secret) { Voice.say(Mirror.homeLine()); return; }
     if (P().storm) { Voice.say(Storm.homeLine()); return; }
+    if (P().wanderer) { Voice.say(Wanderer.homeLine()); return; }
     const v = V();
     if (v.taken.length) { Voice.say(v.keys >= 3 ? (v.villain === 'comet' ? 'Все звёзды собраны! Нажми на красную кнопку и поймай комету!' : 'Все ключи найдены! Нажми на красную кнопку, чтобы спасти дракончиков!') : Villain.where() + ' ' + Villain.task(v.taken)); return; }
     if (!this.here.length) { Voice.say(typeof Thief !== 'undefined' ? Thief.emptyLine() : 'Гнездо пустое.'); return; }
@@ -93,7 +107,8 @@ G.scenes.home = {
     if (this.busy) return;
     for (const id of this.present()) if (this.dragonHit(id, x, y)) return this.pet(id);
     if (P().storm && Math.abs(x - CAVE_X) < 120 && y > 390 && y < 650) { Sound.pop(1.1); G.burst(CAVE_X, 500, { kind: 'heart', n: 5, colors: ['#ff7eb6'], up: true, g: -40 }); return Voice.say(Storm.bushLine()); }
-    if (!P().secret && !P().storm && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
+    if (P().wanderer && Math.abs(x - CAVE_X) < 120 && y > 390 && y < 650) { Sound.chime(1.1); return Voice.say('Это навигационная рубка. Руль показывает на ней маршруты между садами и облачными озёрами!'); }
+    if (!P().secret && !P().storm && !P().wanderer && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
     if (Math.abs(x - 390) < 55 && y > 420 && y < 630) return this.tapAstro();
     if (Math.abs(x - BEACON_X) < 50 && y > 300 && y < 530) return this.tapBeacon();
     if (Math.abs(x - 170) < 85 && y > 120 - this.rk.lift && y < 600 - this.rk.lift) return this.tapRocket();
@@ -108,12 +123,13 @@ G.scenes.home = {
     G.wait(0.7, () => { this.busy = false; Voice.stop(); G.go('lair'); });
   },
   // ---------- маяк ----------
-  canLight() { return P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().id !== 'night' || T().friend; },
+  canLight() { return P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().id !== 'night' || T().friend; },
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
     if (P().secret && !Mirror.data().finale) return Voice.say('Этот маяк пока смотрит только в нашу сторону. Играй с Зеркаликом — вместе вы направите свет на обе стороны!');
     if (P().storm && !Storm.data().finale) return Voice.say('Маяк Цветляндии зажжётся, когда Грозовик раскается и вернёт всех дракончиков. Защищай Ягодку и играй в цветочные игры!');
+    if (P().wanderer && !Wanderer.data().finale) return Voice.say('Этот маяк зажжётся, когда все двенадцать огней соединятся в навигационную сеть. Помоги Рулю восстановить карту!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -297,13 +313,13 @@ G.scenes.home = {
     this.cave.talk = Math.max(0, this.cave.talk - dt);
     this.updBtn.hidden = !G.updateReady;
     const v = V();
-    this.rescueBtn.hidden = P().storm || !(v.taken.length && v.keys >= 3 && !this.busy);
+    this.rescueBtn.hidden = P().storm || P().wanderer || !(v.taken.length && v.keys >= 3 && !this.busy);
     if (v.taken.length) this.rescueBtn.label = 'Спасти ' + (v.taken.length > 1 ? 'дракончиков' : Care.custom(v.taken[0]) ? Care.name(v.taken[0]) : DRAGON_BY_ID[v.taken[0]].acc) + '!';
     this.feedBtn.hidden = !this.present().length || this.busy;
     const ps = PS(), nx = nextPlanet(P().id);
     this.beaconBtn.hidden = !(!ps.beacon && (ps.earned || 0) >= BEACON_GOAL && this.canLight() && !this.busy && this.rescueBtn.hidden);
     this.flyBtn.hidden = !(ps.beacon && nx && !PS(nx.id).visited && !this.busy && this.rescueBtn.hidden && this.beaconBtn.hidden);
-    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open));
+    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open) || (Wanderer.available() && !Wanderer.data().open));
   },
   draw(ctx) {
     const t = G.t, v = V();
@@ -313,7 +329,8 @@ G.scenes.home = {
     else if (P().storm) {
       Storm.bush(ctx, CAVE_X, 620, 1.05, t, false);
       if (Storm.data().friend) Storm.cloud(ctx, 1050, 260, 0.48, t, { kind: true, look: -1 });
-    } else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
+    } else if (P().wanderer) Wanderer.console(ctx, CAVE_X, 610, 1, t);
+    else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
     const rk = this.rk;
     if (Egg.hatched()) {
       // вместо ракеты — звёздный дракон Космик и скорлупки рядом
@@ -348,7 +365,7 @@ G.scenes.home = {
       Art.astronaut(ctx, f.x, f.y + 120, 0.9, { t, dark: true, jet: 1, eyes: true, tail: T().ch >= 2, flip: !f.flip });
       if (f.sack > 0) Art.sack(ctx, f.x + (f.flip ? -60 : 60), f.y + 60, 0.5 + f.sack * 0.4, t);
     }
-    if (!P().storm && v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
+    if (!P().storm && !P().wanderer && v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
   },
   // маяк: башня наполняется светом по мере сбора вкусняшек
   drawBeacon(ctx, t) {

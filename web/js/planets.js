@@ -147,6 +147,24 @@ const STORM_PLANET = { id: 'cvetlyandia', storm: true, order: 13, name: 'Цве�
     g('bloommelody', 'crystals', '#7ee8ff', 'Песня колокольчиков'), g('bloompuzzle', 'puzzle', '#ff9a3c', 'Собери клумбу'),
     g('bloomlights', 'constellation', '#ffd23f', 'Солнечные искорки')],
   intro: [], beaconText: 'Над Цветляндией снова сияет радуга, а доброе облако поливает цветы!' };
+const WANDERER_PLANET = {
+  id: 'strannica', wanderer: true, order: 15, name: 'Странница', of: 'планеты Странница', mult: 1,
+  sky: ['#101b4b', '#355e9a', '#a0e8d8'], ground: ['#8be0b2', '#42a889', '#276379'],
+  mount: '#7fcbc4', mount2: '#4b7ca5', treatName: 'звёздные семена', treatGen: 'звёздных семян', obstacle: 'wind', critter: 'butterfly',
+  beacon: ['#7ee8ff', '#ffd23f'],
+  treats: ['glowberry', 'starfruit', 'frostberry', 'cloud', 'heartcandy', 'rainbowjelly'],
+  games: [
+    g('naviorbit', 'route', '#7ee8ff', 'Следующая орбита'),
+    g('navidock', 'catch', '#ff7eb6', 'Звёздная стыковка'),
+    g('navistars', 'constellation', '#ffd23f', 'Маршрут созвездий'),
+    g('navicargo', 'palette', '#41d982', 'Комнаты стихий'),
+    g('navigrav', 'crystals', '#b07cff', 'Искусственная гравитация'),
+    g('navimap', 'puzzle', '#ff9a3c', 'Карта из фрагментов'),
+    g('navicompass', 'memory', '#7ee8ff', 'Живой компас')
+  ],
+  intro: [], beaconText: 'Двенадцать маяков стали навигационной сетью. Странница знает маршрут, а Космик остаётся с друзьями!'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -213,6 +231,9 @@ const DRAGONS = [
   { id: 'pion', planet: 'cvetlyandia', name: 'Пион', acc: 'Пиона', gen: 'Пиона', dat: 'Пиону', voice: 'rainbow',
     body: '#ed78b8', hi: '#ffd0ec', shade: '#983a78', belly: '#fff0f8', bellyHi: '#ffffff', spot: '#ffe14a', horn: '#ffe8f8', hornShade: '#c078a8',
     wing: '#c858a0', wingMem: '#ffc0e0', iris: ['#ffffff', '#b06ae8', '#4a1a70'], claw: '#ffe8f8', tip: 'flower', marks: 'hearts' },
+  { id: 'rul', planet: 'strannica', name: 'Руль', acc: 'Руля', gen: 'Руля', dat: 'Рулю', voice: 'water',
+    body: '#42b8b2', hi: '#a8fff0', shade: '#246a85', belly: '#ffe0a8', bellyHi: '#fff4d0', spot: '#d6fff0', horn: '#fff1c9', hornShade: '#c8901a',
+    wing: '#4479b8', wingMem: '#7ee8ff', iris: ['#ffffff', '#41d9c8', '#164a78'], claw: '#fff1c9', tip: 'star', marks: 'stripes', extra: 'antennae' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -220,6 +241,7 @@ const PLANET_BY_ID = {};
 PLANETS.forEach(p => { PLANET_BY_ID[p.id] = p; });
 PLANET_BY_ID[SECRET_PLANET.id] = SECRET_PLANET;
 PLANET_BY_ID[STORM_PLANET.id] = STORM_PLANET;
+PLANET_BY_ID[WANDERER_PLANET.id] = WANDERER_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

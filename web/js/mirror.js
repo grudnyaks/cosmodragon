@@ -232,7 +232,10 @@ G.scenes.mirrorStory = {
 G.scenes.mirrorFinale = {
   enter() {
     this.on = Array(12).fill(false); this.done = false; this.k = 0;
-    this.nextBtn = UI.add(this, { x: 1190, y: 640, r: 50, icon: 'next', color: '#38d6c3', pulse: true, hidden: true, onTap: () => G.go('home') });
+    this.nextBtn = UI.add(this, { x: 1190, y: 640, r: 50, icon: 'next', color: '#38d6c3', pulse: true, hidden: true, onTap: () => {
+      Voice.stop();
+      G.go(typeof Storm !== 'undefined' && Storm.available() && !Storm.data().open ? 'stormAwaken' : 'home');
+    } });
     Voice.say('Нажми на каждый маяк, чтобы его луч светил в обе стороны!');
   },
   down(x, y) {

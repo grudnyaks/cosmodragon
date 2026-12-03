@@ -7,10 +7,11 @@ const S = {
   thiefDefaults() { return { ch: 0, wins: 0, next: 4, friend: false, seen: [], active: false, stolen: 0 }; },
   mirrorDefaults() { return { stage: 'new', open: false, chapter: 0, finale: false }; },
   stormDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, battles: 0, pending: false, friend: false, finale: false }; },
+  wandererDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, mapSlot: 0 }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(),
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), lairGames: [],
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -24,10 +25,14 @@ const S = {
     for (const p of PLANETS) this.data.planets[p.id] = Object.assign(this.planetDefaults(), this.data.planets[p.id] || {});
     this.data.planets[SECRET_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[SECRET_PLANET.id] || {});
     this.data.planets[STORM_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[STORM_PLANET.id] || {});
+    this.data.planets[WANDERER_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[WANDERER_PLANET.id] || {});
     this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
+    this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
+    this.data.lairGames = Array.isArray(this.data.lairGames) ? this.data.lairGames.filter(k => ['shipunSnake', 'shipunCatch', 'shipunKeys'].includes(k)) : [];
     if (this.data.mirror.open && !this.data.unlocked.includes(SECRET_PLANET.id)) this.data.unlocked.push(SECRET_PLANET.id);
     if (this.data.storm.open && !this.data.unlocked.includes(STORM_PLANET.id)) this.data.unlocked.push(STORM_PLANET.id);
+    if (this.data.wanderer.open && !this.data.unlocked.includes(WANDERER_PLANET.id)) this.data.unlocked.push(WANDERER_PLANET.id);
     if (!PLANET_BY_ID[this.data.planet] || !this.data.unlocked.includes(this.data.planet)) this.data.planet = 'nyam';
     this.data.villain = Object.assign(this.villainDefaults(), this.data.villain || {});
     this.data.thief = Object.assign(this.thiefDefaults(), this.data.thief || {});
@@ -69,6 +74,12 @@ function buddy() {
 // Уровень сложности игры: число побед + сложность из настроек
 function GL(key) { return (PS().games[key] || 0) + S.data.diff; }
 function GW(key) {
+  // Пещерные развлечения не выдают сюжетные ключи и не двигают главы текущей планеты.
+  if (key.startsWith('shipun')) {
+    if (!S.data.lairGames.includes(key)) S.data.lairGames.push(key);
+    stat('wins', 1); S.save(); Ach.check();
+    return;
+  }
   const g = PS().games, v = V(); g[key] = (g[key] || 0) + 1;
   // пока дракончики у Змея, каждая победа приносит ключ
   if (v.taken.length && v.keys < 3) {
@@ -79,6 +90,7 @@ function GW(key) {
   stat('wins', 1); S.save();
   if (S.data.planet === SECRET_PLANET.id && typeof Mirror !== 'undefined') Mirror.afterWin(key);
   else if (S.data.planet === STORM_PLANET.id && typeof Storm !== 'undefined') Storm.afterWin(key);
+  else if (S.data.planet === WANDERER_PLANET.id && typeof Wanderer !== 'undefined') Wanderer.afterWin(key);
 }
 function stat(k, n) {
   const st = S.data.stats; st[k] = (st[k] || 0) + (n == null ? 1 : n);

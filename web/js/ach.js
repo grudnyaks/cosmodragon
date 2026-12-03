@@ -48,6 +48,10 @@ const ACH = (function () {
     { id: 'stormOpen', title: 'Зов малинового куста', desc: 'Открой путь на Цветляндию', icon: 'galaxy', ok: () => st('stormOpen') >= 1 },
     { id: 'stormProtect', title: 'Щит для Ягодки', desc: 'Трижды защити Ягодку от Грозовика', icon: 'shield', goal: 3, val: () => st('stormProtect') },
     { id: 'stormDone', title: 'Доброе облако', desc: 'Верни всех драконов и подружись с Грозовиком', icon: 'star', ok: () => st('stormDone') >= 1 },
+    { id: 'shipunGames', title: 'Игры Шипуна', desc: 'Победи в змейке, прятках и хитрых ключах', icon: 'snake', ok: () => (S.data.lairGames || []).length >= 3 },
+    { id: 'wandererOpen', title: 'Подвижная орбита', desc: 'Предскажи маршрут и открой Странницу', icon: 'rocket', ok: () => st('wandererOpen') >= 1 },
+    { id: 'wanderer7', title: 'Почётный штурман', desc: 'Выиграй все 7 игр Странницы', icon: 'star', goal: 7, val: () => typeof Wanderer !== 'undefined' ? Wanderer.count() : 0 },
+    { id: 'wandererDone', title: 'Живой компас', desc: 'Соедини 12 маяков в навигационную сеть', icon: 'galaxy', ok: () => st('wandererDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

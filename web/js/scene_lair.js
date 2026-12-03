@@ -20,8 +20,16 @@ G.scenes.lair = {
     this.lineI = 0;
     UI.homeButton(this);
     UI.add(this, { x: G.view.x0 + 140, y: 56, r: 33, icon: 'snake', color: '#8f6cf2', onTap: () => { Voice.stop(); G.go('story'); } });
+    // Отдельные безопасные развлечения Шипуна: доступны до и после его сюжетной дружбы.
+    const games = [
+      ['shipunSnake', 'Змейка', '#8f6cf2'],
+      ['shipunCatch', 'Поймай', '#ff7eb6'],
+      ['shipunKeys', 'Хитрые ключи', '#ffd23f'],
+    ];
+    this.gameBtns = games.map((g, i) => UI.add(this, { x: 450 + i * 290, y: 125, w: 238, h: 76, label: g[1], fontSize: g[1].length > 10 ? 22 : 25, color: g[2], icon: g[0], iconX: -82, iconScale: 0.58, pulse: !(S.data.lairGames || []).includes(g[0]),
+      onTap: () => { if (G.fadeDir) return; Voice.stop(); Sound.hiss(); G.go(g[0]); } }));
     this.feedBtn = UI.add(this, { x: 830, y: 300, r: 40, color: '#ffd23f', draw: (ctx) => Art.treat(ctx, 0, 0, 4, 0.55, G.t), onTap: () => this.feed() });
-    this.rescueBtn = UI.add(this, { x: 1020, y: 120, w: 360, h: 76, label: 'Спасти!', icon: 'sword', iconX: -130, fontSize: 30, color: '#ff3b5c', pulse: true, hidden: true,
+    this.rescueBtn = UI.add(this, { x: 1020, y: 215, w: 360, h: 76, label: 'Спасти!', icon: 'sword', iconX: -130, fontSize: 30, color: '#ff3b5c', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go('rescue'); } });
     Sound.hiss();
     G.wait(0.4, () => this.greet());
