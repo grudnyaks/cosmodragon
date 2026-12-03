@@ -67,7 +67,11 @@ G.scenes.home = {
     else if (typeof Wanderer !== 'undefined' && Wanderer.available() && !Wanderer.data().open) setTimeout(() => {
       if (G.scene === this && !this.busy) G.go('wandererAwaken');
     }, 900);
-    else if (P().secret) setTimeout(() => this.hello(), 700);
+    else if (P().secret) setTimeout(() => {
+      if (G.scene !== this || this.busy) return;
+      if (Mirror.finalDue()) G.go('mirrorStory', { chapter: 4 });
+      else this.hello();
+    }, 700);
     else if (P().storm) setTimeout(() => {
       if (G.scene !== this || this.busy) return;
       if (Storm.due()) G.go('stormBattle', { round: Storm.data().battles + 1 });
@@ -369,14 +373,17 @@ G.scenes.home = {
   },
   // маяк: башня наполняется светом по мере сбора вкусняшек
   drawBeacon(ctx, t) {
-    const ps = PS(), k = Math.min(1, (ps.earned || 0) / BEACON_GOAL), lit = ps.beacon;
-    Art.beacon(ctx, BEACON_X, 520, 0.72, lit, t, P().beacon);
+    const ps = PS(), pd = P(), story = pd.secret || pd.storm || pd.wanderer;
+    // В сюжетных эпизодах маяк зависит от семи уникальных игр и финала, а не от угощений.
+    const value = pd.secret ? Mirror.count() : pd.storm ? Storm.count() : pd.wanderer ? Wanderer.count() : (ps.earned || 0);
+    const goal = story ? 7 : BEACON_GOAL, k = Math.min(1, value / goal), lit = ps.beacon;
+    Art.beacon(ctx, BEACON_X, 520, 0.72, lit, t, pd.beacon);
     if (!lit) {
       const x = BEACON_X, y0 = 470, h = 120;
       Art.rr(ctx, x - 8, y0 - h, 16, h, 8); ctx.fillStyle = 'rgba(20,10,50,0.6)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.stroke();
       if (k > 0) { Art.rr(ctx, x - 7, y0 - h * k + 2, 14, h * k - 4 > 6 ? h * k - 4 : 6, 7); ctx.fillStyle = k >= 1 ? '#ffe14a' : '#ffd23f'; ctx.fill(); }
       ctx.save(); ctx.globalAlpha = 0.85; Art.rr(ctx, x - 44, y0 + 32, 88, 28, 14); ctx.fillStyle = 'rgba(20,10,50,0.65)'; ctx.fill(); ctx.restore();
-      UI.text(ctx, Math.min(BEACON_GOAL, ps.earned || 0) + '/' + BEACON_GOAL, x, y0 + 53, 19, '#ffe9a8', 'center', false);
+      UI.text(ctx, Math.min(goal, value) + '/' + goal, x, y0 + 53, 19, '#ffe9a8', 'center', false);
     }
     if (this.bc.light > 0 && this.bc.light < 1) { ctx.save(); ctx.globalAlpha = Math.sin(this.bc.light * Math.PI) * 0.6; ctx.fillStyle = '#fff8d0'; const v = G.view; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); ctx.restore(); }
   },

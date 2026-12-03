@@ -33,6 +33,7 @@ const Mirror = {
   available() { return Egg.hatched(); },
   mapPlanets() { return this.data().open ? PLANETS.concat([SECRET_PLANET]) : PLANETS; },
   count() { return SECRET_PLANET.games.filter(g => (PS('mirror').games[g.scene] || 0) > 0).length; },
+  finalDue() { const d = this.data(); return d.open && !d.finale && this.count() >= 7; },
   afterWin() {
     if (this.data().finale) return;
     const n = this.count(), chapter = n >= 7 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : -1;
