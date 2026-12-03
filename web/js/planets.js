@@ -137,6 +137,18 @@ const SECRET_PLANET = { id: 'mirror', secret: true, order: 12, name: 'Зазер
     g('mirrorcatch', 'catch', '#41d982', 'Ловля отражений')],
   intro: [], beaconText: 'Лучи маяков светят в обе стороны! Зазеркалье больше не прячется.' };
 
+// Цветляндия — следующая отдельная история после Зазеркалья. Она тоже не входит в PLANETS.
+const STORM_PLANET = { id: 'cvetlyandia', storm: true, order: 13, name: 'Цветляндия', of: 'планеты Цветляндия', mult: 1,
+  sky: ['#39246f', '#8a68d8', '#ffd0e8'], ground: ['#a8ed82', '#61c975', '#318f65'], mount: '#c49be8', mount2: '#8968c0',
+  treatName: 'ягодки', treatGen: 'ягодок', obstacle: 'storm', critter: 'bird', beacon: ['#ff7eb6', '#7ee8ff'],
+  treats: ['strawberry', 'glowberry', 'grapes', 'frostberry', 'heartcandy', 'rainbowjelly'],
+  games: [g('bloomcatch', 'catch', '#ff7eb6', 'Малиновый урожай'), g('bloomcolors', 'palette', '#ffd23f', 'Цветочные краски'),
+    g('bloommemory', 'memory', '#b07cff', 'Пары лепестков'), g('bloompath', 'route', '#41d982', 'Дорожка цветов'),
+    g('bloommelody', 'crystals', '#7ee8ff', 'Песня колокольчиков'), g('bloompuzzle', 'puzzle', '#ff9a3c', 'Собери клумбу'),
+    g('bloomlights', 'constellation', '#ffd23f', 'Солнечные искорки')],
+  intro: [], beaconText: 'Над Цветляндией снова сияет радуга, а доброе облако поливает цветы!' };
+const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
+
 // Драконы всех планет. Внешность — собственные дизайны игры.
 // marks — узор, tip — кончик хвоста, wingType — крылья, extra — особенность головы
 const DRAGONS = [
@@ -186,14 +198,34 @@ const DRAGONS = [
   { id: 'zerkalik', planet: 'mirror', name: 'Зеркалик', acc: 'Зеркалика', gen: 'Зеркалика', dat: 'Зеркалику', voice: 'ice',
     body: '#91a8d8', hi: '#f0fdff', shade: '#46548c', belly: '#d8f8ff', bellyHi: '#ffffff', spot: '#f4c8ff', horn: '#d8fbff', hornShade: '#7a8ac8',
     wing: '#778bd0', wingMem: '#d8baff', iris: ['#ffffff', '#a985ff', '#2a286a'], claw: '#e8fcff', tip: 'star', marks: 'stars', wingType: 'feather', extra: 'crystals' },
+  { id: 'yagodka', planet: 'cvetlyandia', name: 'Ягодка', acc: 'Ягодку', gen: 'Ягодки', dat: 'Ягодке', voice: 'rainbow',
+    body: '#d93670', hi: '#ff9abc', shade: '#84244f', belly: '#ffe0ea', bellyHi: '#ffffff', spot: '#ffd23f', horn: '#a8ed82', hornShade: '#4b9b56',
+    wing: '#a83268', wingMem: '#ff9abc', iris: ['#fff4d0', '#ff8a3c', '#7a2040'], claw: '#d8f0a0', tip: 'leaf', marks: 'freckles', wingType: 'leaf', extra: 'sprout' },
+  { id: 'lutik', planet: 'cvetlyandia', name: 'Лютик', acc: 'Лютика', gen: 'Лютика', dat: 'Лютику', voice: 'fire',
+    body: '#f2bd32', hi: '#fff3a0', shade: '#a56a1a', belly: '#fff8d8', bellyHi: '#ffffff', spot: '#ff8a3c', horn: '#fff0b0', hornShade: '#c8901a',
+    wing: '#d89a24', wingMem: '#ffe88a', iris: ['#fffbd0', '#d88a20', '#61340a'], claw: '#fff0b0', tip: 'sun', marks: 'spots' },
+  { id: 'vasilek', planet: 'cvetlyandia', name: 'Василёк', acc: 'Василька', gen: 'Василька', dat: 'Васильку', voice: 'water',
+    body: '#477bd8', hi: '#a8d8ff', shade: '#25438a', belly: '#d8f4ff', bellyHi: '#ffffff', spot: '#7ee8ff', horn: '#d8f4ff', hornShade: '#7398c8',
+    wing: '#345ab0', wingMem: '#8ac8ff', iris: ['#ffffff', '#5ad8e8', '#163a78'], claw: '#d8f4ff', tip: 'star', marks: 'frost', wingType: 'feather' },
+  { id: 'myata', planet: 'cvetlyandia', name: 'Мята', acc: 'Мяту', gen: 'Мяты', dat: 'Мяте', voice: 'jungle',
+    body: '#42b982', hi: '#b0f0c8', shade: '#1d7058', belly: '#e0ffe8', bellyHi: '#ffffff', spot: '#c8ff8a', horn: '#e0ffe8', hornShade: '#67a878',
+    wing: '#2a8a68', wingMem: '#90e8b8', iris: ['#fffbd0', '#70d858', '#175838'], claw: '#e0ffe8', tip: 'leaf', marks: 'swirl', wingType: 'leaf', extra: 'sprout' },
+  { id: 'pion', planet: 'cvetlyandia', name: 'Пион', acc: 'Пиона', gen: 'Пиона', dat: 'Пиону', voice: 'rainbow',
+    body: '#ed78b8', hi: '#ffd0ec', shade: '#983a78', belly: '#fff0f8', bellyHi: '#ffffff', spot: '#ffe14a', horn: '#ffe8f8', hornShade: '#c078a8',
+    wing: '#c858a0', wingMem: '#ffc0e0', iris: ['#ffffff', '#b06ae8', '#4a1a70'], claw: '#ffe8f8', tip: 'flower', marks: 'hearts' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
 const PLANET_BY_ID = {};
 PLANETS.forEach(p => { PLANET_BY_ID[p.id] = p; });
 PLANET_BY_ID[SECRET_PLANET.id] = SECRET_PLANET;
+PLANET_BY_ID[STORM_PLANET.id] = STORM_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
-// драконы планеты (на Сумраке Тенёк появляется только после финала истории с воришкой)
-function dragonsOf(pid) { return DRAGONS.filter(d => d.planet === pid && (d.id !== 'tenek' || (S.data.thief && S.data.thief.friend))); }
+// На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
+function dragonsOf(pid) {
+  return DRAGONS.filter(d => d.planet === pid &&
+    (d.id !== 'tenek' || (S.data.thief && S.data.thief.friend)) &&
+    (pid !== STORM_PLANET.id || d.id === 'yagodka' || (S.data.storm && S.data.storm.friend)));
+}
 
 S.load();

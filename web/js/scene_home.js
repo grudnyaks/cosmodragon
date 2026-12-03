@@ -7,8 +7,12 @@ const ASTRO_PHRASES = ['Привет!', 'Полетели за вкусняшк�
 const ROCKET_PHRASES = ['Бортовой компьютер: все системы в норме!', 'Топливо: сто процентов!', 'Ракета готова к полёту!',
   'Проверка двигателей. Отлично!', 'Внимание! Обнаружены вкусняшки!', 'Связь с Землёй установлена!', 'Курс на звёзды проложен!'];
 const BEACON_X = 292;
-// места драконов: один — по центру, два — рядом
-function dragonSpots(ids) { return ids.length > 1 ? [575, 865] : [720]; }
+// На Цветляндии после финала помещаются все пять дракончиков, а не только два.
+function dragonSpots(ids) {
+  if (P().storm && ids.length > 2) return ids.map((_, i) => 480 + i * (480 / Math.max(1, ids.length - 1)));
+  return ids.length > 1 ? [575, 865] : [720];
+}
+function homeDragonScale() { return P().storm && PD().length > 2 ? 0.45 : 0.72; }
 const CAVE_X = 1140;
 
 G.scenes.home = {
@@ -30,12 +34,12 @@ G.scenes.home = {
     const x0 = 640 - (n - 1) * step / 2;
     this.gameBtns = games.map((g, i) => UI.add(this, { x: x0 + i * step, y: 668, r, icon: g.icon, color: g.color, bob: true, iconScale: 1.1,
       onTap: () => { Voice.stop(); G.go(g.scene); } }));
-    this.feedBtn = UI.add(this, { x: PD().length > 1 ? 720 : 900, y: 470, r: 44, color: '#ffd23f', draw: (ctx) => Art.treat(ctx, 0, 0, 4, 0.6, G.t), onTap: () => this.feed() });
+    this.feedBtn = UI.add(this, { x: P().storm && PD().length > 2 ? 1060 : PD().length > 1 ? 720 : 900, y: P().storm && PD().length > 2 ? 420 : 470, r: 44, color: '#ffd23f', draw: (ctx) => Art.treat(ctx, 0, 0, 4, 0.6, G.t), onTap: () => this.feed() });
     // Имя над каждым дракончиком открывает выбор имени
     this.petUI = {};
     for (const D of this.here) {
-      const x = this.drs[D.id].x, ui = this.petUI[D.id] = {};
-      ui.name = UI.add(this, { x, y: 330, w: 190, h: 44, label: Care.name(D.id), fontSize: 24, color: Art.mix(D.body, '#5a4a8a', 0.5),
+      const x = this.drs[D.id].x, ui = this.petUI[D.id] = {}, group = P().storm && this.here.length > 2;
+      ui.name = UI.add(this, { x, y: group ? 445 : 330, w: group ? 112 : 190, h: 40, label: Care.name(D.id), fontSize: group ? 18 : 24, color: Art.mix(D.body, '#5a4a8a', 0.5),
         onTap: () => { Voice.stop(); G.go('name', { id: D.id }); } });
     }
     const tx = i => G.view.x0 + 52 + i * 78;
@@ -57,6 +61,12 @@ G.scenes.home = {
     // злодеи: Шипун (или Шкода) — по победам; воришка — на дальних планетах
     if (Egg.due()) setTimeout(() => { if (G.scene === this && !this.busy) G.go('hatch'); }, 1200);
     else if (P().secret) setTimeout(() => this.hello(), 700);
+    else if (P().storm) setTimeout(() => {
+      if (G.scene !== this || this.busy) return;
+      if (Storm.due()) G.go('stormBattle', { round: Storm.data().battles + 1 });
+      else if (Storm.finalDue()) G.go('stormStory', { chapter: 4 });
+      else this.hello();
+    }, 1100);
     else if (Villain.due() && this.here.length) setTimeout(() => this.kidnap(), 1600);
     else if (typeof Thief !== 'undefined' && Thief.due()) setTimeout(() => Thief.appear(this), 1600);
     else setTimeout(() => this.hello(), 700);
@@ -65,6 +75,7 @@ G.scenes.home = {
   hello() {
     if (G.scene !== this || this.busy) return;
     if (P().secret) { Voice.say(Mirror.homeLine()); return; }
+    if (P().storm) { Voice.say(Storm.homeLine()); return; }
     const v = V();
     if (v.taken.length) { Voice.say(v.keys >= 3 ? (v.villain === 'comet' ? 'Все звёзды собраны! Нажми на красную кнопку и поймай комету!' : 'Все ключи найдены! Нажми на красную кнопку, чтобы спасти дракончиков!') : Villain.where() + ' ' + Villain.task(v.taken)); return; }
     if (!this.here.length) { Voice.say(typeof Thief !== 'undefined' ? Thief.emptyLine() : 'Гнездо пустое.'); return; }
@@ -75,13 +86,14 @@ G.scenes.home = {
     Voice.say(this.here.length > 1 ? 'Привет! Дракончики рады тебя видеть!' : 'Привет! ' + Care.name(this.here[0].id) + ' рад тебя видеть!');
   },
   dragonHit(id, x, y) {
-    const d = this.drs[id], s = 0.72;
+    const d = this.drs[id], s = homeDragonScale();
     return Math.abs(x - d.x) < 100 * s && y < d.y - d.lift + 10 && y > d.y - d.lift - 270 * s;
   },
   down(x, y) {
     if (this.busy) return;
     for (const id of this.present()) if (this.dragonHit(id, x, y)) return this.pet(id);
-    if (!P().secret && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
+    if (P().storm && Math.abs(x - CAVE_X) < 120 && y > 390 && y < 650) { Sound.pop(1.1); G.burst(CAVE_X, 500, { kind: 'heart', n: 5, colors: ['#ff7eb6'], up: true, g: -40 }); return Voice.say(Storm.bushLine()); }
+    if (!P().secret && !P().storm && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
     if (Math.abs(x - 390) < 55 && y > 420 && y < 630) return this.tapAstro();
     if (Math.abs(x - BEACON_X) < 50 && y > 300 && y < 530) return this.tapBeacon();
     if (Math.abs(x - 170) < 85 && y > 120 - this.rk.lift && y < 600 - this.rk.lift) return this.tapRocket();
@@ -96,11 +108,12 @@ G.scenes.home = {
     G.wait(0.7, () => { this.busy = false; Voice.stop(); G.go('lair'); });
   },
   // ---------- маяк ----------
-  canLight() { return P().secret ? Mirror.data().finale : P().id !== 'night' || T().friend; },
+  canLight() { return P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().id !== 'night' || T().friend; },
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
     if (P().secret && !Mirror.data().finale) return Voice.say('Этот маяк пока смотрит только в нашу сторону. Играй с Зеркаликом — вместе вы направите свет на обе стороны!');
+    if (P().storm && !Storm.data().finale) return Voice.say('Маяк Цветляндии зажжётся, когда Грозовик раскается и вернёт всех дракончиков. Защищай Ягодку и играй в цветочные игры!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -205,7 +218,7 @@ G.scenes.home = {
     }
     const id = here[this.feedTurn++ % here.length], d = this.drs[id];
     ps.treats--; stat('fed');
-    const mx = d.x, my = d.y - 150 * 0.72 - d.lift;
+    const mx = d.x, my = d.y - 150 * homeDragonScale() - d.lift;
     d.mouth = 0; G.tween(d, { mouth: 1 }, 0.3);
     UI.flyTreat(M.ri(0, 5), this.feedBtn.x, this.feedBtn.y, mx, my, 0, () => {
       Sound.chomp(); d.mouth = 1; G.tween(d, { mouth: 0 }, 0.5); d.squash = 0.5; G.tween(d, { squash: 0 }, 0.7, G.ease.outElastic);
@@ -284,20 +297,23 @@ G.scenes.home = {
     this.cave.talk = Math.max(0, this.cave.talk - dt);
     this.updBtn.hidden = !G.updateReady;
     const v = V();
-    this.rescueBtn.hidden = !(v.taken.length && v.keys >= 3 && !this.busy);
+    this.rescueBtn.hidden = P().storm || !(v.taken.length && v.keys >= 3 && !this.busy);
     if (v.taken.length) this.rescueBtn.label = 'Спасти ' + (v.taken.length > 1 ? 'дракончиков' : Care.custom(v.taken[0]) ? Care.name(v.taken[0]) : DRAGON_BY_ID[v.taken[0]].acc) + '!';
     this.feedBtn.hidden = !this.present().length || this.busy;
     const ps = PS(), nx = nextPlanet(P().id);
     this.beaconBtn.hidden = !(!ps.beacon && (ps.earned || 0) >= BEACON_GOAL && this.canLight() && !this.busy && this.rescueBtn.hidden);
     this.flyBtn.hidden = !(ps.beacon && nx && !PS(nx.id).visited && !this.busy && this.rescueBtn.hidden && this.beaconBtn.hidden);
-    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open));
+    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open));
   },
   draw(ctx) {
     const t = G.t, v = V();
     World.bg(ctx, t, { noBeacon: true });
     this.drawBeacon(ctx, t);
     if (P().secret) Mirror.arch(ctx, CAVE_X, 610, 1, t);
-    else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
+    else if (P().storm) {
+      Storm.bush(ctx, CAVE_X, 620, 1.05, t, false);
+      if (Storm.data().friend) Storm.cloud(ctx, 1050, 260, 0.48, t, { kind: true, look: -1 });
+    } else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
     const rk = this.rk;
     if (Egg.hatched()) {
       // вместо ракеты — звёздный дракон Космик и скорлупки рядом
@@ -313,7 +329,7 @@ G.scenes.home = {
         ctx.save(); ctx.globalAlpha = 0.35; Art.ell(ctx, d.x, d.y, 80, 16, '#3a1a3a'); ctx.restore();
         continue;
       }
-      Art.dragon(ctx, d.x, d.y, 0.72, { kind: D.id, t: t + (D.id === 'light' ? 1.3 : 0), blink: d.blink, mouth: d.mouth, look: d.look, squash: d.squash,
+      Art.dragon(ctx, d.x, d.y, homeDragonScale(), { kind: D.id, t: t + (D.id === 'light' ? 1.3 : 0), blink: d.blink, mouth: d.mouth, look: d.look, squash: d.squash,
         happy: d.happyT > 0 && d.mouth < 0.1, lift: d.lift, flying: d.flying, fire: d.fire, tilt: d.tilt, mood: d.happyT > 0 ? 'happy' : undefined });
     }
     if (this.sp) {
@@ -332,7 +348,7 @@ G.scenes.home = {
       Art.astronaut(ctx, f.x, f.y + 120, 0.9, { t, dark: true, jet: 1, eyes: true, tail: T().ch >= 2, flip: !f.flip });
       if (f.sack > 0) Art.sack(ctx, f.x + (f.flip ? -60 : 60), f.y + 60, 0.5 + f.sack * 0.4, t);
     }
-    if (v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
+    if (!P().storm && v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
   },
   // маяк: башня наполняется светом по мере сбора вкусняшек
   drawBeacon(ctx, t) {

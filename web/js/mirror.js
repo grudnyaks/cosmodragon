@@ -162,7 +162,8 @@ G.scenes.mirrorAwaken = {
     Voice.say('Отражение стало настоящим созвездием! Космик открывает дорогу на Зазеркалье!');
     G.wait(2.8, () => { Mirror.open(); G.go('map', { reveal: 'mirror' }); });
   },
-  draw(ctx, t) {
+  draw(ctx) {
+    const t = G.t;
     const v = G.view, g = ctx.createLinearGradient(0, v.y0, 0, v.y1); g.addColorStop(0, '#070522'); g.addColorStop(1, '#352465');
     ctx.fillStyle = g; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); Art.stars(ctx, 404, 160, t);
     UI.text(ctx, 'Отражение без планеты', 640, 48, 36, '#e8dcff', 'center', true);
@@ -212,7 +213,8 @@ G.scenes.mirrorStory = {
     if (this.ch === 4) { G.go('mirrorFinale'); return; }
     Mirror.data().chapter = Math.max(Mirror.data().chapter, this.ch + 1); PS('mirror').visited = true; S.save(); G.go('home');
   },
-  draw(ctx, t) {
+  draw(ctx) {
+    const t = G.t;
     World.bg(ctx, t, { planet: 'mirror', bright: true });
     const s = MIRROR_CHAPTERS[this.ch][this.i];
     Art.astronaut(ctx, 300, 625, 1.05, { t, anim: 'wave', at: t });
@@ -249,7 +251,8 @@ G.scenes.mirrorFinale = {
     for (let i = 0; i < 9; i++) setTimeout(() => G.burst(M.rnd(180, 1100), M.rnd(80, 580), { kind: 'confetti', n: 25, speed: 320 }), i * 180);
     Voice.say('Ура! Теперь свет летит в обе стороны. Зазеркалье обрело цвет, а Зеркалик стал полноценным жителем галактики!');
   },
-  draw(ctx, t) {
+  draw(ctx) {
+    const t = G.t;
     World.bg(ctx, t, { planet: 'mirror', noDecor: true, bright: true });
     if (this.done) { ctx.save(); ctx.globalAlpha = this.k * 0.22; ctx.fillStyle = '#fff8d0'; ctx.fillRect(G.view.x0, G.view.y0, G.view.x1 - G.view.x0, G.view.y1 - G.view.y0); ctx.restore(); }
     Art.dragon(ctx, 640, 540, 0.62, { kind: 'zerkalik', t, happy: this.done, glow: this.done });

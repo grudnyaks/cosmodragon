@@ -50,7 +50,7 @@ const Sound = (function () {
 
   function unlock() {
     init(); if (!ac) return;
-    loadPurrs(S.data.planet);
+    loadPurrs(voiceOf());
     if (ac.state === 'suspended') ac.resume();
     if (S.data.music && !musicOn) startMusic();
   }

@@ -45,6 +45,9 @@ const ACH = (function () {
     { id: 'mirrorOpen', title: 'По ту сторону', desc: 'Открой отражённое созвездие', icon: 'galaxy', ok: () => st('mirrorOpen') >= 1 },
     { id: 'mirror7', title: 'Друг Зеркалика', desc: 'Выиграй все 7 игр Зазеркалья', icon: 'star', goal: 7, val: () => typeof Mirror !== 'undefined' ? Mirror.count() : 0 },
     { id: 'mirrorDone', title: 'Свет в обе стороны', desc: 'Освещай обе стороны галактики', icon: 'galaxy', ok: () => st('mirrorDone') >= 1 },
+    { id: 'stormOpen', title: 'Зов малинового куста', desc: 'Открой путь на Цветляндию', icon: 'galaxy', ok: () => st('stormOpen') >= 1 },
+    { id: 'stormProtect', title: 'Щит для Ягодки', desc: 'Трижды защити Ягодку от Грозовика', icon: 'shield', goal: 3, val: () => st('stormProtect') },
+    { id: 'stormDone', title: 'Доброе облако', desc: 'Верни всех драконов и подружись с Грозовиком', icon: 'star', ok: () => st('stormDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }
