@@ -30,6 +30,7 @@ const S = {
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
     this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
     this.data.lairGames = Array.isArray(this.data.lairGames) ? this.data.lairGames.filter(k => ['shipunSnake', 'shipunCatch', 'shipunKeys'].includes(k)) : [];
+    this.reconcileProgress();
     if (this.data.mirror.open && !this.data.unlocked.includes(SECRET_PLANET.id)) this.data.unlocked.push(SECRET_PLANET.id);
     if (this.data.storm.open && !this.data.unlocked.includes(STORM_PLANET.id)) this.data.unlocked.push(STORM_PLANET.id);
     if (this.data.wanderer.open && !this.data.unlocked.includes(WANDERER_PLANET.id)) this.data.unlocked.push(WANDERER_PLANET.id);
@@ -50,6 +51,30 @@ const S = {
     else if (o.treats) treats = o.treats;
     d.planets.nyam = Object.assign(this.planetDefaults(), { treats: Math.max(5, treats), games: (o.planets && o.planets.nyam && o.planets.nyam.games) || {} });
     return d;
+  },
+  // Восстанавливаем завершённые эпизоды по всем независимым следам сохранения.
+  // Это нужно при частично записанном старом прогрессе; незавершённые истории не пропускаются.
+  reconcileProgress() {
+    const d = this.data, st = d.stats || (d.stats = {});
+    const m = d.mirror, s = d.storm, w = d.wanderer;
+    const wDone = w.finale || w.stage === 'done' || (st.wandererDone || 0) > 0 || PS(WANDERER_PLANET.id).beacon;
+    const sDone = s.finale || s.stage === 'done' || (st.stormDone || 0) > 0 || PS(STORM_PLANET.id).beacon || wDone;
+    const mDone = m.finale || m.stage === 'done' || (st.mirrorDone || 0) > 0 || PS(SECRET_PLANET.id).beacon || sDone;
+    if (mDone) {
+      Object.assign(m, { open: true, finale: true, stage: 'done', chapter: Math.max(5, m.chapter || 0) });
+      PS(SECRET_PLANET.id).beacon = true; st.mirrorOpen = Math.max(1, st.mirrorOpen || 0); st.mirrorDone = Math.max(1, st.mirrorDone || 0);
+    }
+    if (sDone) {
+      Object.assign(s, { open: true, met: true, finale: true, friend: true, pending: false, stage: 'done', chapter: Math.max(5, s.chapter || 0), battles: Math.max(3, s.battles || 0) });
+      PS(STORM_PLANET.id).beacon = true; st.stormOpen = Math.max(1, st.stormOpen || 0); st.stormDone = Math.max(1, st.stormDone || 0);
+    }
+    if (wDone) {
+      Object.assign(w, { open: true, met: true, finale: true, pending: false, stage: 'done', chapter: Math.max(4, w.chapter || 0) });
+      PS(WANDERER_PLANET.id).beacon = true; st.wandererOpen = Math.max(1, st.wandererOpen || 0); st.wandererDone = Math.max(1, st.wandererDone || 0);
+    }
+    // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
+    for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;
+    if (!d.unlocked.includes(PLANETS[0].id)) d.unlocked.push(PLANETS[0].id);
   },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { } },
   addTreats(n) { const ps = PS(); ps.treats += n; if (n > 0) { ps.earned = (ps.earned || 0) + n; stat('treats', n); } this.save(); },
