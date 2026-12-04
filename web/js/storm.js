@@ -268,7 +268,8 @@ G.scenes.stormStory = {
   },
 };
 
-// Три возвращения Грозовика. Неуспех ничего не стирает: Ягодка остаётся в кусте, попытка повторяется.
+// Три возвращения Грозовика. Неуспех ничего не стирает: Ягодка остаётся в кусте.
+// В музыкальной защите следующий цветок светится до верного нажатия; ошибок-поражений там нет.
 G.scenes.stormBattle = {
   enter(args) {
     this.round = M.clamp((args && args.round) || Storm.data().battles + 1, 1, 3);
@@ -281,13 +282,15 @@ G.scenes.stormBattle = {
     const instructions = [
       'Грозовик вернулся за Ягодкой! Двигай радужный щит и не дай тёмным каплям долететь до куста. Поймай десять!',
       'Туча пускает тёмные клубы ветра! Нажимай на них, пока они не добрались до Ягодки. Рассей двенадцать клубов!',
-      'Защити Ягодку цветочной музыкой! Запоминай песню лепестков и повторяй её. Три верные песни прогонят грозу!',
+      'Защити Ягодку цветочной музыкой! Нажимай на цветок, который светится. Если нажмёшь не туда, ничего страшного: просто попробуй ещё раз!',
     ];
     Voice.say(instructions[this.round - 1]);
   },
   makeSong() {
-    this.seq = Array.from({ length: 3 + this.wave }, () => M.ri(0, 3)); this.input = [];
-    this.demo = true; this.clock = 0; this.show = -1;
+    // Две короткие песни по две ноты и последняя из трёх. Ребёнок повторяет за подсветкой,
+    // поэтому не должен удерживать в памяти всю последовательность.
+    this.seq = Array.from({ length: this.wave === 2 ? 3 : 2 }, () => M.ri(0, 3)); this.input = [];
+    this.demo = false; this.clock = 0; this.show = this.seq[0];
   },
   down(x, y) {
     if (this.won || this.over) return;
@@ -302,18 +305,17 @@ G.scenes.stormBattle = {
       }
       return;
     }
-    if (this.demo || y < 440) return;
-    for (let i = 0; i < 4; i++) if (Math.abs(x - (370 + i * 180)) < 75) {
+    if (y < 420) return;
+    for (let i = 0; i < 4; i++) if (Math.abs(x - (370 + i * 180)) < 82) {
+      const expected = this.seq[this.input.length];
+      // Неверный цветок — только мягкий звук. Подсветка и набранные ноты остаются на месте.
+      if (i !== expected) { Sound.boing(); return; }
       Sound.chime(0.8 + i * 0.17); this.input.push(i);
-      const at = this.input.length - 1;
-      if (this.input[at] !== this.seq[at]) {
-        this.miss++; Sound.boing();
-        if (this.miss >= 3) this.fail();
-        else { Voice.say('Почти! Ягодка в безопасности. Посмотри эту песню ещё раз.'); this.makeSong(); }
-      } else if (this.input.length === this.seq.length) {
+      G.burst(370 + i * 180, 465, { kind: 'star', n: 8, colors: ['#ffffff', '#ffe14a'], speed: 120 });
+      if (this.input.length === this.seq.length) {
         this.wave++; this.score = this.wave; Sound.magic(); G.burst(640, 390, { kind: 'star', n: 24, speed: 260 });
-        if (this.wave >= 3) this.win(); else { Voice.say('Радужный барьер стал ярче! Следующая песня.'); this.makeSong(); }
-      }
+        if (this.wave >= 3) this.win(); else { Voice.say('Песня получилась! Теперь ещё одна короткая.'); this.makeSong(); }
+      } else this.show = this.seq[this.input.length];
       return;
     }
   },
@@ -321,14 +323,7 @@ G.scenes.stormBattle = {
   update(dt) {
     this.T += dt;
     if (this.won || this.over) return;
-    if (this.round === 3) {
-      if (!this.demo) return;
-      this.clock += dt; const idx = Math.floor(this.clock / 0.68), next = idx < this.seq.length ? this.seq[idx] : -1;
-      if (next !== this.show && next >= 0) Sound.chime(0.8 + next * 0.17);
-      this.show = next;
-      if (this.clock > this.seq.length * 0.68 + 0.5) { this.demo = false; this.show = -1; Voice.say('Теперь повтори песню!'); }
-      return;
-    }
+    if (this.round === 3) return; // Песня ждёт ребёнка бесконечно долго: таймера и внезапного поражения нет.
     this.spawn -= dt;
     if (this.spawn <= 0) {
       this.spawn = this.round === 1 ? Math.max(0.52, 0.82 - this.T * 0.003) : 0.75;
@@ -390,18 +385,26 @@ G.scenes.stormBattle = {
       }
     } else {
       for (let i = 0; i < 4; i++) {
-        const x = 370 + i * 180, active = this.show === i, c = ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][i];
-        if (active) { ctx.save(); ctx.globalAlpha = 0.4; Art.ell(ctx, x, 480, 90, 90); ctx.fillStyle = Art.rg(ctx, x, 480, 90, c, 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore(); }
+        const x = 370 + i * 180, active = !this.won && this.show === i, c = ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][i];
+        if (active) {
+          const glow = 94 + Math.sin(t * 5) * 7;
+          ctx.save(); ctx.globalAlpha = 0.65; Art.ell(ctx, x, 480, glow, glow); ctx.fillStyle = Art.rg(ctx, x, 480, glow, c, 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore();
+          ctx.beginPath(); ctx.arc(x, 480, 72 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        }
+        ctx.save(); if (!active && !this.won) ctx.globalAlpha = 0.48;
         for (let p = 0; p < 5; p++) { const a = p * Math.PI * 2 / 5; Art.ell(ctx, x + Math.cos(a) * 28, 480 + Math.sin(a) * 28, 25, 25, c); }
-        Art.ell(ctx, x, 480, 18, 18, '#fff3a0');
+        Art.ell(ctx, x, 480, 18, 18, '#fff3a0'); ctx.restore();
+        if (active) UI.text(ctx, 'Нажми', x, 397 + Math.sin(t * 5) * 4, 22, '#ffffff', 'center', true);
       }
-      for (let i = 0; i < this.input.length; i++) Art.roundStar(ctx, 530 + i * 55, 350, 15, ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][this.input[i]], '#2a1650');
+      for (let i = 0; i < this.input.length; i++) Art.roundStar(ctx, 640 - (this.seq.length - 1) * 27.5 + i * 55, 345, 15, ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][this.input[i]], '#2a1650');
     }
     const goal = this.round === 1 ? 10 : this.round === 2 ? 12 : 3;
     MG.bar(ctx, this.score / goal, 'Защита ' + this.round + ' / 3   •   ' + this.score + ' / ' + goal, '#ff7eb6');
-    Art.rr(ctx, 1000, 105, 230, 52, 24); ctx.fillStyle = 'rgba(30,14,70,0.72)'; ctx.fill();
-    UI.text(ctx, 'Промахи: ' + this.miss + ' / 3', 1115, 133, 22, this.miss ? '#ffd0dc' : '#ffffff', 'center', true);
-    MG.hint(ctx, this.won ? 'Ягодка защищён!' : this.over ? 'Ягодка спрятался. Можно повторить!' : this.round === 1 ? 'Двигай радужный щит пальцем' : this.round === 2 ? 'Нажимай на тёмные клубы' : this.demo ? 'Запоминай цвета' : 'Повтори песню', 108);
+    if (this.round !== 3) {
+      Art.rr(ctx, 1000, 105, 230, 52, 24); ctx.fillStyle = 'rgba(30,14,70,0.72)'; ctx.fill();
+      UI.text(ctx, 'Промахи: ' + this.miss + ' / 3', 1115, 133, 22, this.miss ? '#ffd0dc' : '#ffffff', 'center', true);
+    }
+    MG.hint(ctx, this.won ? 'Ягодка защищён!' : this.over ? 'Ягодка спрятался. Можно повторить!' : this.round === 1 ? 'Двигай радужный щит пальцем' : this.round === 2 ? 'Нажимай на тёмные клубы' : 'Нажми на светящийся цветок', 108);
     if ((this.won || this.over) && (!this.nextBtn.hidden || !this.retry.hidden)) UI.text(ctx, this.won ? 'Грозовик отступил!' : 'Ещё раз?', 640, 305, 38, '#ffffff', 'center', true);
   },
   drawTop(ctx) { UI.drawCounterTopRight(ctx); },
