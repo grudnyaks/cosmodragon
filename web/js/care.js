@@ -17,6 +17,8 @@ const OUTFITS = [
   { id: 'medal', slot: 'neck', name: 'Медаль героя', price: 30 },
   { id: 'glasses', slot: 'face', name: 'Очки', price: 20 },
   { id: 'shades', slot: 'face', name: 'Тёмные очки', price: 25 },
+  { id: 'starhat', slot: 'head', name: 'Шапка звёздного года', price: 0, event: true },
+  { id: 'snowscarf', slot: 'neck', name: 'Шарф снежной искры', price: 0, event: true },
 ];
 const OUTFIT_BY_ID = {}; OUTFITS.forEach(o => { OUTFIT_BY_ID[o.id] = o; });
 

@@ -221,55 +221,58 @@
   });
 
   // ================= Сумрак: Совы в дуплах =================
+  // Добрые прятки без последовательностей: совы выглядывают по одной и никуда не торопят игрока.
   MG.game('owls', {
     icon(ctx) { ell(ctx, 0, 4, 22, 24, '#8a6a4a'); ctx.lineWidth = 3; ctx.strokeStyle = LINE; ctx.stroke(); ell(ctx, -9, -2, 8, 8, '#ffffff'); ell(ctx, 9, -2, 8, 8, '#ffffff'); ell(ctx, -9, -2, 4, 4, LINE); ell(ctx, 9, -2, 4, 4, LINE); ctx.beginPath(); ctx.moveTo(-3, 6); ctx.lineTo(3, 6); ctx.lineTo(0, 12); ctx.fillStyle = '#ffb23a'; ctx.fill(); },
     init() {
       const n = this.lvl < 2 ? 6 : 9;
       const pos = n === 6 ? [[420, 260], [640, 230], [860, 260], [420, 470], [640, 440], [860, 470]] : [[400, 230], [640, 210], [880, 230], [400, 400], [640, 380], [880, 400], [400, 570], [640, 550], [880, 570]];
       this.holes = pos.map(([x, y]) => ({ x, y, owl: 0, sh: 0 }));
-      this.round = 0; this.rounds = 6; this.phase = 'show'; this.seq = []; this.pick = 0;
-      G.wait(1.6, () => this.show());
+      this.goal = 8; this.current = null; this.wait = 0;
+      G.wait(1.2, () => this.pop());
     },
-    say: 'Совушки играют в прятки! Запомни, из какого дупла выглянула сова, и нажми на него.',
-    show() {
-      if (this.won) return;
-      this.phase = 'show'; this.pick = 0;
-      const len = 1 + Math.floor((this.round + this.lvl) / 3);
-      this.seq = []; for (let i = 0; i < Math.min(3, len); i++) { let h; do { h = M.pick(this.holes); } while (this.seq.includes(h)); this.seq.push(h); }
-      this.seq.forEach((h, i) => G.wait(i * 1.1, () => { Sound.note(this.holes.indexOf(h) % 7); G.tween(h, { owl: 1 }, 0.25, G.ease.outBack, () => G.tween(h, { owl: 0 }, 0.25, G.ease.inOutQuad, null, 0.5)); }));
-      G.wait(this.seq.length * 1.1 + 0.4, () => { this.phase = 'guess'; Voice.say(this.seq.length > 1 ? 'Где были совы? Нажимай по порядку!' : 'Где сова?'); });
+    say: 'Совушки любуются звёздами! Нажимай на сову, пока она выглядывает. Если спрячется — скоро появится другая.',
+    pop() {
+      if (this.won || this.over) return;
+      this.current = M.pick(this.holes); this.current.life = 3.4;
+      G.tween(this.current, { owl: 1 }, 0.3, G.ease.outBack);
     },
+    hide() {
+      if (!this.current) return;
+      const h = this.current; this.current = null;
+      G.tween(h, { owl: 0 }, 0.25, G.ease.inOutQuad);
+      G.wait(0.45, () => this.pop());
+    },
+    tick(dt) { if (this.current) { this.current.life -= dt; if (this.current.life <= 0) this.hide(); } },
     down(x, y) {
-      if (this.phase !== 'guess') return;
       for (const h of this.holes) {
-        if (Math.hypot(x - h.x, y - h.y) > 70) continue;
-        if (h === this.seq[this.pick]) {
-          this.pick++; Sound.note(this.holes.indexOf(h) % 7); G.tween(h, { owl: 1 }, 0.2, G.ease.outBack, () => G.tween(h, { owl: 0 }, 0.3, G.ease.inOutQuad, null, 0.6));
-          if (this.pick >= this.seq.length) { this.phase = 'wait'; Sound.chime(1.3); this.round++; G.burst(h.x, h.y, { kind: 'star', n: 12, speed: 200 });
-            if (this.round >= this.rounds) G.wait(0.8, () => this.win('Ура! Ты нашёл всех совушек! Какая у тебя память!')); else { Voice.say(M.pick(['Угу! Правильно!', 'Угу-угу! Нашёл!'])); G.wait(1.5, () => this.show()); } }
-        } else { h.sh = 1; Sound.boing(); this.phase = 'wait'; Voice.say('Угу… Там пусто. Смотри ещё раз!'); G.wait(1.4, () => this.show()); }
+        if (Math.hypot(x - h.x, y - h.y) > 78) continue;
+        if (h === this.current && h.owl > 0.5) {
+          this.score++; Sound.chime(1.1 + this.score * 0.03); G.burst(h.x, h.y - 65, { kind: 'star', n: 14, speed: 190 });
+          if (this.score >= this.goal) { this.current = null; this.win('Восемь совушек увидели звёзды! Какие весёлые прятки!'); }
+          else { Voice.say(M.pick(['Угу! Нашёл!', 'Вот и совушка!', 'Звёздный привет!'])); this.hide(); }
+        } else { h.sh = 1; Sound.pop(0.8); }
         return;
       }
     },
     anim(dt) { for (const h of this.holes || []) h.sh = Math.max(0, h.sh - dt * 3); },
     render(ctx, t) {
-      // дерево
       Art.rr(ctx, 300, 140, 680, 600, 120); ctx.fillStyle = '#5a3a2a'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = LINE; ctx.stroke();
       for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(340 + i * 85, 160); ctx.quadraticCurveTo(350 + i * 85, 400, 330 + i * 85, 720); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.stroke(); }
       for (const h of this.holes) {
         const sx = Math.sin(h.sh * 25) * 8 * h.sh;
         ell(ctx, h.x + sx, h.y, 62, 74, '#1a0e10'); ctx.lineWidth = 6; ctx.strokeStyle = '#3a2418'; ctx.stroke();
+        if (h === this.current) { ctx.beginPath(); ctx.arc(h.x, h.y, 78 + Math.sin(t * 5) * 4, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = '#fff3a0'; ctx.stroke(); Art.roundStar(ctx, h.x + 45, h.y - 75, 17, '#fff3a0', LINE); }
         if (h.owl > 0.02) {
           ctx.save(); ctx.beginPath(); ctx.ellipse(h.x, h.y, 60, 72, 0, 0, TAU); ctx.clip();
           const oy = h.y + 80 - h.owl * 80;
           ell(ctx, h.x, oy + 10, 46, 52, '#a8845a'); ctx.lineWidth = 3; ctx.strokeStyle = LINE; ctx.stroke(); ell(ctx, h.x, oy + 30, 28, 26, '#e8d0a0');
           for (const s of [-1, 1]) { ell(ctx, h.x + s * 18, oy - 8, 16, 16, '#ffffff'); ctx.stroke(); ell(ctx, h.x + s * 18, oy - 8, 8, 8, '#ffb21a'); ell(ctx, h.x + s * 18, oy - 8, 4, 4, LINE); }
-          ctx.beginPath(); ctx.moveTo(h.x - 6, oy + 6); ctx.lineTo(h.x + 6, oy + 6); ctx.lineTo(h.x, oy + 16); ctx.closePath(); ctx.fillStyle = '#ffb23a'; ctx.fill();
-          ctx.restore();
+          ctx.beginPath(); ctx.moveTo(h.x - 6, oy + 6); ctx.lineTo(h.x + 6, oy + 6); ctx.lineTo(h.x, oy + 16); ctx.closePath(); ctx.fillStyle = '#ffb23a'; ctx.fill(); ctx.restore();
         }
       }
       Art.dragon(ctx, 1150, 700, 0.36, { kind: this.dr, t, look: -1, happy: this.won });
-      MG.bar(ctx, this.round / this.rounds, this.phase === 'show' ? 'Смотри внимательно…' : 'Совушки: ' + this.round + ' из ' + this.rounds, '#ffd23f');
+      MG.bar(ctx, this.score / this.goal, 'Совушки: ' + this.score + ' из ' + this.goal, '#ffd23f');
     },
   });
 })();

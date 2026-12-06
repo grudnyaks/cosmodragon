@@ -30,7 +30,7 @@ G.go = function (name, args) {
   _go(name, args);
 };
 window.onAppPause = function () { Sound.pause(); };
-window.onAppResume = function () { Sound.resume(); };
+window.onAppResume = function () { Sound.resume(); NewYear.checkExpiry(); };
 
 // для отладки в браузере: ?reset, ?scene=maze, ?treats=50, ?wins=3 (Шипун придёт), ?ch=2, ?mute
 const qs = new URLSearchParams(location.search);
@@ -40,6 +40,7 @@ if (qs.has('wins')) V().wins = +qs.get('wins');
 if (qs.has('ch')) V().ch = +qs.get('ch');
 if (qs.has('diff')) S.data.diff = +qs.get('diff');
 if (qs.has('mute')) S.data.voice = false;
+NewYear.init();
 S.save();
 
 const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? 'home' : 'intro') : 'intro');

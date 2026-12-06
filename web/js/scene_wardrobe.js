@@ -7,7 +7,7 @@ G.scenes.wardrobe = {
     this.list = PD().length ? PD() : [DRAGON_BY_ID[buddy()]];
     this.tabs = this.list.map((D, i) => UI.add(this, { x: 150 + i * 220, y: 150, w: 200, h: 60, label: Care.name(D.id), fontSize: 24, color: '#5a5a7a', onTap: () => { this.id = D.id; this.sync(); Sound.purr(0.8, { dragon: D.id }); } }));
     const group = this.list.length > 2;
-    this.items = OUTFITS.map((o, i) => UI.add(this, { x: 640 + (i % 4) * 150, y: (group ? 260 : 210) + Math.floor(i / 4) * (group ? 155 : 160), r: 62, color: '#ffffff', item: o.id,
+    this.items = OUTFITS.filter(o => !o.event || Care.owned(o.id)).map((o, i) => UI.add(this, { x: 600 + (i % 5) * 145, y: (group ? 250 : 235) + Math.floor(i / 5) * (group ? 140 : 150), r: group ? 52 : 56, color: '#ffffff', item: o.id,
       draw: (ctx) => this.drawItem(ctx, o), onTap: () => this.tap(o) }));
     this.sync();
     Voice.say('Это гардероб! Выбери наряд для дракончика. Новые наряды стоят вкусняшки.');

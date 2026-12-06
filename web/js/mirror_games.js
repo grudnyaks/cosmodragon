@@ -104,29 +104,34 @@
     },
   });
 
-  // 4. Мелодия: запомнить кристаллы и повторить в обратном порядке.
-  MG.game('mirrormelody', {
-    icon(ctx) { for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-30 + i * 20, 25); ctx.lineTo(-30 + i * 20, -10 - i * 6); ctx.lineTo(-18 + i * 20, -25 + i * 3); ctx.closePath(); ctx.fillStyle = COLORS[i + 1].c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = LINE; ctx.stroke(); } },
-    init() { this.round = 0; this.seq = []; this.input = []; this.demo = true; this.clock = 0; this.show = -1; this.makeRound(); },
-    makeRound() { this.seq = Array.from({ length: 4 }, () => M.ri(0, 3)); this.input = []; this.demo = true; this.clock = 0; this.show = -1; },
-    say: 'Послушай песню кристаллов. Повтори её наоборот — с последней ноты до первой!',
-    tick(dt) {
-      if (!this.demo) return;
-      this.clock += dt; const idx = Math.floor(this.clock / 0.68), next = idx < 4 ? this.seq[idx] : -1;
-      if (next !== this.show && next >= 0) Sound.chime(0.8 + next * 0.18);
-      this.show = next;
-      if (this.clock > 3.3) { this.demo = false; this.show = -1; Voice.say('Теперь наоборот! Начни с последней ноты.'); }
+  // 4. Звезда и отражение: поймать момент, когда обе окажутся в светящихся кругах.
+  MG.game('mirrorprism', {
+    icon(ctx) { for (const x of [-28, 28]) { ctx.beginPath(); ctx.arc(x, 0, 25, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = '#b9eaff'; ctx.stroke(); Art.roundStar(ctx, x, -22, 10, x < 0 ? '#7ee8ff' : '#ff9ad5', LINE); } },
+    init() { this.goal = 6; this.a = 3.5; this.speed = 1.35; this.pause = 0; },
+    say: 'Звезда и её отражение летят по кругам. Когда обе окажутся в светящихся кольцах наверху, нажми большую звезду в центре!',
+    angles() { return [this.a, Math.PI - this.a]; },
+    ready() { const near = a => Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2))) < 0.38; const q = this.angles(); return near(q[0]) && near(q[1]); },
+    tick(dt) { if (this.pause > 0) { this.pause -= dt; return; } this.a += dt * (this.speed + this.score * 0.08); },
+    down(x, y) {
+      if (Math.hypot(x - 640, y - 410) > 105) return;
+      if (this.ready()) {
+        this.score++; this.pause = 0.75; Sound.magic(); G.burst(640, 410, { kind: 'star', n: 18, speed: 200 });
+        if (this.score >= this.goal) this.win('Звезда и отражение встретились шесть раз! Зеркальный блик найден!');
+        else { Voice.say(M.pick(['Вместе!', 'Точно вовремя!', 'Звезды встретились!'])); this.a = 1.25; }
+      } else { Sound.boing(); Voice.say('Подожди, когда обе звезды будут наверху. Торопиться не нужно!'); }
     },
-    tapNote(i) { Sound.chime(0.8 + i * 0.18); this.input.push(i); const want = this.seq.slice().reverse(); if (this.input[this.input.length - 1] !== want[this.input.length - 1]) { Voice.say('Послушаем ещё раз. Не забудь: с конца!'); this.makeRound(); return; } if (this.input.length === 4) { this.score++; if (this.score >= 2) this.win('Обратная мелодия прозвучала! Музыкальное отражение готово!'); else { this.round++; this.makeRound(); } } },
-    down(x, y) { if (this.demo || y < 350 || y > 590) return; for (let i = 0; i < 4; i++) if (Math.abs(x - (350 + i * 195)) < 80) { this.tapNote(i); return; } },
     render(ctx, t) {
-      for (let i = 0; i < 4; i++) {
-        const x = 350 + i * 195, active = this.show === i;
-        if (active) { ctx.save(); ctx.globalAlpha = 0.4; ell(ctx, x, 450, 100, 100); ctx.fillStyle = Art.rg(ctx, x, 450, 100, COLORS[i + 1].c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
-        Art.crystal(ctx, x, 535, 1.05, COLORS[i + 1].c); UI.text(ctx, String(i + 1), x, 585, 25, '#ffffff', 'center', true);
+      const q = this.angles();
+      for (let side = 0; side < 2; side++) {
+        const cx = side ? 900 : 380, cy = 410, a = q[side];
+        ctx.beginPath(); ctx.arc(cx, cy, 150, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = side ? '#9d76c8' : '#568fc8'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy - 150, 49 + Math.sin(t * 5) * 3, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = this.ready() ? '#fff3a0' : '#d8fbff'; ctx.stroke();
+        const x = cx + Math.cos(a) * 150, y = cy + Math.sin(a) * 150;
+        Art.roundStar(ctx, x, y, 28, side ? '#ff9ad5' : '#7ee8ff', LINE);
       }
-      for (let i = 0; i < this.input.length; i++) Art.roundStar(ctx, 545 + i * 65, 290, 19, COLORS[this.input[i] + 1].c, LINE);
-      MG.bar(ctx, this.score / 2, 'Песни: ' + this.score + ' / 2', '#7ee8ff'); MG.hint(ctx, this.demo ? 'Слушай и запоминай' : 'Повтори с последней ноты до первой', 110);
+      Art.roundStar(ctx, 640, 410, 76 + Math.sin(t * 4) * 5, this.ready() ? '#fff3a0' : '#7868a8', '#ffffff');
+      MG.bar(ctx, this.score / this.goal, 'Встречи: ' + this.score + ' / ' + this.goal, '#7ee8ff');
+      MG.hint(ctx, this.ready() ? 'Нажимай сейчас!' : 'Дождись двух звезд в верхних кольцах', 110);
     },
   });
 

@@ -103,7 +103,7 @@ const G = {
     G.scene.enter && G.scene.enter(args || {});
     if (G.overlay && G.overlay.enter) G.overlay.enter(name);
   }
-  G.start = function (name, args) { enter(name, args); G.fade = 1; G.fadeDir = -1; };
+  G.start = function (name, args) { enter(name, args); if (G.fadeDir !== 1) { G.fade = 1; G.fadeDir = -1; } };
 
   // Твины
   G.tween = function (obj, props, dur, ease, done, delay) {

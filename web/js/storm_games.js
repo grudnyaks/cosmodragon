@@ -1,4 +1,4 @@
-// Семь игр Цветляндии: собираем ягоды и возвращаем планете цвета и музыку.
+// Семь игр Цветляндии: собираем ягоды и возвращаем планете цвета и сияние.
 'use strict';
 (function () {
   const TAU = Math.PI * 2, ell = Art.ell, LINE = '#2a1650';
@@ -121,38 +121,18 @@
     },
   });
 
-  MG.game('bloommelody', {
-    icon(ctx) { for (let i = 0; i < 4; i++) flower(ctx, -30 + i * 20, 10 - (i % 2) * 18, 13, PETALS[i], 0); },
-    init() { this.wave = 0; this.seq = []; this.input = []; this.demo = true; this.clock = 0; this.show = -1; this.makeSong(); },
-    makeSong() { this.seq = Array.from({ length: 3 + this.wave }, () => M.ri(0, 3)); this.input = []; this.demo = true; this.clock = 0; this.show = -1; },
-    say: 'Цветочные колокольчики поют! Запомни песню и повтори её в том же порядке. Нужно спеть две песни.',
-    tick(dt) {
-      if (!this.demo) return;
-      this.clock += dt; const idx = Math.floor(this.clock / 0.7), next = idx < this.seq.length ? this.seq[idx] : -1;
-      if (next !== this.show && next >= 0) Sound.chime(0.8 + next * 0.17);
-      this.show = next;
-      if (this.clock > this.seq.length * 0.7 + 0.5) { this.demo = false; this.show = -1; Voice.say('Теперь повтори песню по цветам!'); }
-    },
-    down(x, y) {
-      if (this.demo || y < 390) return;
-      for (let i = 0; i < 4; i++) if (Math.abs(x - (370 + i * 180)) < 75) {
-        Sound.chime(0.8 + i * 0.17); this.input.push(i); const at = this.input.length - 1;
-        if (this.input[at] !== this.seq[at]) { Sound.boing(); Voice.say('Почти! Послушаем ту же песню ещё раз.'); this.makeSong(); return; }
-        if (this.input.length === this.seq.length) {
-          this.wave++; this.score = this.wave; Sound.magic(); G.burst(640, 360, { kind: 'star', n: 22, speed: 230 });
-          if (this.wave >= 2) this.win('Обе цветочные песни прозвучали! Даже туча остановилась послушать.'); else this.makeSong();
-        }
-        return;
-      }
-    },
+  MG.game('bloomdew', {
+    icon(ctx) { for (let i = 0; i < 4; i++) flower(ctx, -30 + i * 20, 16, 12, PETALS[i], 0); ell(ctx, 0, -24, 12, 17, '#ffffff'); },
+    init() { Storm.dewInit(this, 8); },
+    say: 'Помоги цветам напиться! Перетаскивай капли росы к цветам того же цвета. Ошибиться не страшно: капля просто вернётся.',
+    down(x, y) { Storm.dewDown(this, x, y); },
+    move(x, y) { Storm.dewMove(this, x, y); },
+    up(x, y) { Storm.dewUp(this, x, y); },
+    dewComplete() { this.win('Все цветы получили свои капли росы! Цветляндия сияет ещё ярче!'); },
     render(ctx, t) {
-      for (let i = 0; i < 4; i++) {
-        const x = 370 + i * 180, active = this.show === i;
-        if (active) { ctx.save(); ctx.globalAlpha = 0.45; ell(ctx, x, 465, 95, 95); ctx.fillStyle = Art.rg(ctx, x, 465, 95, PETALS[i], 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore(); }
-        flower(ctx, x, 465, active ? 67 : 57, PETALS[i], t);
-      }
-      for (let i = 0; i < this.input.length; i++) Art.roundStar(ctx, 530 + i * 58, 300, 17, PETALS[this.input[i]], LINE);
-      MG.bar(ctx, this.wave / 2, 'Песни: ' + this.wave + ' / 2', '#7ee8ff'); MG.hint(ctx, this.demo ? 'Слушай и запоминай' : 'Повтори в том же порядке', 108);
+      Storm.dewRender(ctx, this, t);
+      MG.bar(ctx, this.score / this.dewGoal, 'Капли: ' + this.score + ' / ' + this.dewGoal, '#7ee8ff');
+      MG.hint(ctx, this.dewHeld ? 'Отпусти каплю над цветком того же цвета' : 'Перетащи каплю к подходящему цветку', 108);
     },
   });
 

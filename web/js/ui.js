@@ -3,12 +3,14 @@
 const UI = {
   font: '"Comic Sans MS","Baloo 2","Nunito",system-ui,sans-serif',
   hit(b, x, y, pad) {
+    if (b.place) b.place(b);
     pad = pad || 0;
     if (b.w) return x >= b.x - b.w / 2 - pad && x <= b.x + b.w / 2 + pad && y >= b.y - b.h / 2 - pad && y <= b.y + b.h / 2 + pad;
     return Math.hypot(x - b.x, y - b.y) <= b.r + 8 + pad;
   },
   add(scene, b) { scene.buttons.push(b); return b; },
   drawButton(ctx, b) {
+    if (b.place) b.place(b);
     const t = G.t;
     let sc = 1;
     if (G.pointer.btn === b) sc = 0.9;
@@ -77,7 +79,7 @@ const UI = {
     if (k > 0) { Art.rr(ctx, x + 4, y + 4, Math.max(h - 8, (w - 8) * Math.min(1, k)), h - 8, (h - 8) / 2); ctx.fillStyle = color || '#ffd23f'; ctx.fill(); }
   },
   homeButton(scene) {
-    return UI.add(scene, { x: G.view.x0 + 70, y: 70, r: 46, icon: 'home', color: '#ff7eb6', onTap: () => G.go('home') });
+    return UI.add(scene, { x: G.view.x0 + 70, y: 70, r: 46, icon: 'home', color: '#ff7eb6', place: b => { b.x = G.view.x0 + 70; b.y = 70; }, onTap: () => G.go('home') });
   },
   // летящая вкусняшка к счётчику
   flyTreat(type, x0, y0, x1, y1, delay, done, pid) {

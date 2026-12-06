@@ -8,6 +8,7 @@ const S = {
   mirrorDefaults() { return { stage: 'new', open: false, chapter: 0, finale: false }; },
   stormDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, battles: 0, pending: false, friend: false, finale: false }; },
   wandererDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, mapSlot: 0 }; },
+  newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
@@ -29,7 +30,17 @@ const S = {
     this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
     this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
+    this.data.newyear = Object.assign(this.newYearDefaults(), this.data.newyear || {});
+    this.data.newyear.shards = Object.assign({ beacon: false, mirror: false, garden: false }, this.data.newyear.shards || {});
     this.data.lairGames = Array.isArray(this.data.lairGames) ? this.data.lairGames.filter(k => ['shipunSnake', 'shipunCatch', 'shipunKeys'].includes(k)) : [];
+    // Победы в удалённых музыкальных повторениях переносим в новые механики.
+    for (const id in this.data.planets) {
+      const games = this.data.planets[id].games || {};
+      if (games.simon != null) { games.crystal = Math.max(games.crystal || 0, games.simon); delete games.simon; }
+      if (games.mirrormelody != null) { games.mirrorprism = Math.max(games.mirrorprism || 0, games.mirrormelody); delete games.mirrormelody; }
+      if (games.bloommelody != null) { games.bloomdew = Math.max(games.bloomdew || 0, games.bloommelody); delete games.bloommelody; }
+      this.data.planets[id].games = games;
+    }
     this.reconcileProgress();
     if (this.data.mirror.open && !this.data.unlocked.includes(SECRET_PLANET.id)) this.data.unlocked.push(SECRET_PLANET.id);
     if (this.data.storm.open && !this.data.unlocked.includes(STORM_PLANET.id)) this.data.unlocked.push(STORM_PLANET.id);

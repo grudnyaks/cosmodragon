@@ -51,6 +51,21 @@
         if (Math.sin(t * 3) > 0.6) Art.sparkle(ctx, 22, -36, 8, '#ffffff');
         break;
       }
+      case 'starhat': {
+        ctx.translate(-5, 0); ctx.rotate(-0.09);
+        shade(ctx, () => { ctx.beginPath(); ctx.moveTo(-48, 4); ctx.quadraticCurveTo(-28, -50, 18, -67); ctx.quadraticCurveTo(6, -30, 45, 4); ctx.closePath(); }, 0, -24, 52, '#446fd0');
+        shade(ctx, () => Art.rr(ctx, -52, -4, 102, 18, 9), 0, 4, 52, '#f4fbff');
+        Art.roundStar(ctx, 19, -69, 16 + Math.sin(t * 3) * 1.5, '#fff3a0', '#6a4a8a');
+        for (const x of [-25, 0, 25]) Art.sparkle(ctx, x, -18 - Math.abs(x) * 0.5, 5, '#ffffff');
+        break;
+      }
+      case 'snowscarf': {
+        shade(ctx, E(ctx, 0, 0, 48, 14), 0, 0, 48, '#4fb7ff');
+        for (const x of [-26, 0, 26]) Art.sparkle(ctx, x, 0, 6, '#ffffff');
+        ctx.save(); ctx.translate(28, 9); ctx.rotate(0.2 + Math.sin(t * 2) * 0.05);
+        shade(ctx, () => Art.rr(ctx, -10, 0, 20, 50, 6), 0, 24, 24, '#667fe0');
+        ctx.fillStyle = '#fff3a0'; ctx.fillRect(-10, 34, 20, 7); ctx.restore(); break;
+      }
       case 'scarf': {
         shade(ctx, E(ctx, 0, 0, 46, 13), 0, 0, 46, '#ff3b5c');
         ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 46, 13, 0, 0, TAU); ctx.clip();

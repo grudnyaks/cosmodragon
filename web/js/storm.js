@@ -77,6 +77,54 @@ const Storm = {
     if (this.data().finale) return 'В малиновом кусте теперь устраиваются праздники! Ягодка больше не прячется.';
     return 'Шурш-шурш! Ягодка спрятался среди малиновых ягод. Я его защищу!';
   },
+  // Общая механика цветочной игры и третьей защиты: переносим капли росы по цвету.
+  dewInit(sc, count) {
+    sc.dewGoal = count; sc.dewHeld = null;
+    sc.dew = Array.from({ length: count }, (_, i) => {
+      const x = 330 + (i % 4) * 190, y = 245 + Math.floor(i / 4) * 120;
+      return { c: i % 4, homeX: x, homeY: y, x, y, done: false };
+    });
+  },
+  dewDown(sc, x, y) {
+    if (sc.dewHeld) return;
+    for (let i = sc.dew.length - 1; i >= 0; i--) {
+      const d = sc.dew[i];
+      if (!d.done && Math.hypot(x - d.x, y - d.y) < 52) { sc.dewHeld = d; d.x = x; d.y = y; Sound.pop(1.1); return; }
+    }
+  },
+  dewMove(sc, x, y) { if (sc.dewHeld) { sc.dewHeld.x = x; sc.dewHeld.y = y; } },
+  dewUp(sc, x, y) {
+    const d = sc.dewHeld; if (!d || sc.won) return;
+    d.x = x; d.y = y; sc.dewHeld = null;
+    let target = -1;
+    for (let i = 0; i < 4; i++) if (Math.hypot(x - (370 + i * 180), y - 540) < 82) target = i;
+    if (target === d.c) {
+      d.done = true; sc.score = sc.dew.filter(v => v.done).length;
+      Sound.chime(0.9 + sc.score * 0.06); G.burst(x, y, { kind: 'star', n: 12, colors: ['#ffffff', '#fff3a0'], speed: 150 });
+      if (sc.score >= sc.dewGoal) sc.dewComplete();
+      return;
+    }
+    if (target >= 0) { Sound.boing(); Voice.say('Этот цветок другого цвета. Попробуй ещё раз — капля вернётся на место!'); }
+    d.x = d.homeX; d.y = d.homeY;
+  },
+  dewRender(ctx, sc, t) {
+    const colors = ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'];
+    for (let i = 0; i < 4; i++) {
+      const x = 370 + i * 180, y = 540, active = sc.dewHeld && sc.dewHeld.c === i;
+      if (active) { ctx.beginPath(); ctx.arc(x, y, 78 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
+      for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; Art.ell(ctx, x + Math.cos(a) * 31, y + Math.sin(a) * 31, 29, 29, colors[i]); }
+      Art.ell(ctx, x, y, 22, 22, '#fff3a0');
+      const n = sc.dew.filter(d => d.done && d.c === i).length;
+      if (n) UI.text(ctx, '× ' + n, x, y + 79, 22, '#ffffff', 'center', true);
+    }
+    for (const d of sc.dew) {
+      if (d.done) continue;
+      ctx.save(); ctx.translate(d.x, d.y); if (sc.dewHeld === d) ctx.scale(1.15, 1.15);
+      ctx.beginPath(); ctx.moveTo(0, -31); ctx.bezierCurveTo(13, -10, 28, 3, 24, 20); ctx.bezierCurveTo(19, 43, -19, 43, -24, 20); ctx.bezierCurveTo(-28, 3, -13, -10, 0, -31);
+      ctx.fillStyle = colors[d.c]; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      Art.ell(ctx, -8, 8, 6, 10, 'rgba(255,255,255,0.65)'); ctx.restore();
+    }
+  },
   cloud(ctx, x, y, s, t, o) {
     o = o || {};
     const kind = o.kind != null ? o.kind : this.data().friend, talk = o.talk || false;
@@ -269,29 +317,23 @@ G.scenes.stormStory = {
 };
 
 // Три возвращения Грозовика. Неуспех ничего не стирает: Ягодка остаётся в кусте.
-// В музыкальной защите следующий цветок светится до верного нажатия; ошибок-поражений там нет.
 G.scenes.stormBattle = {
   enter(args) {
     this.round = M.clamp((args && args.round) || Storm.data().battles + 1, 1, 3);
     this.won = false; this.over = false; this.score = 0; this.miss = 0; this.T = 0; this.spawn = 0.5;
-    this.shield = 640; this.items = []; this.seq = []; this.input = []; this.demo = false; this.clock = 0; this.show = -1; this.wave = 0;
+    this.shield = 640; this.items = [];
+    if (this.round === 3) Storm.dewInit(this, 6);
     UI.homeButton(this);
     this.retry = UI.add(this, { x: 640, y: 225, r: 64, icon: 'replay', color: '#41d982', pulse: true, hidden: true, onTap: () => G.go('stormBattle', { round: this.round }) });
     this.nextBtn = UI.add(this, { x: 1080, y: 625, w: 310, h: 72, label: 'Продолжить', icon: 'next', iconX: -112, fontSize: 27, color: '#38d6c3', pulse: true, hidden: true, onTap: () => G.go('stormStory', { chapter: this.round }) });
-    if (this.round === 3) this.makeSong();
     const instructions = [
       'Грозовик вернулся за Ягодкой! Двигай радужный щит и не дай тёмным каплям долететь до куста. Поймай десять!',
       'Туча пускает тёмные клубы ветра! Нажимай на них, пока они не добрались до Ягодки. Рассей двенадцать клубов!',
-      'Защити Ягодку цветочной музыкой! Нажимай на цветок, который светится. Если нажмёшь не туда, ничего страшного: просто попробуй ещё раз!',
+      'Напои цветы волшебной росой! Перетаскивай капли к цветам того же цвета. Шесть капель создадут радужную защиту!',
     ];
     Voice.say(instructions[this.round - 1]);
   },
-  makeSong() {
-    // Две короткие песни по две ноты и последняя из трёх. Ребёнок повторяет за подсветкой,
-    // поэтому не должен удерживать в памяти всю последовательность.
-    this.seq = Array.from({ length: this.wave === 2 ? 3 : 2 }, () => M.ri(0, 3)); this.input = [];
-    this.demo = false; this.clock = 0; this.show = this.seq[0];
-  },
+  dewComplete() { this.win(); },
   down(x, y) {
     if (this.won || this.over) return;
     if (this.round === 1) { this.shield = M.clamp(x, 150, 1130); return; }
@@ -305,25 +347,18 @@ G.scenes.stormBattle = {
       }
       return;
     }
-    if (y < 420) return;
-    for (let i = 0; i < 4; i++) if (Math.abs(x - (370 + i * 180)) < 82) {
-      const expected = this.seq[this.input.length];
-      // Неверный цветок — только мягкий звук. Подсветка и набранные ноты остаются на месте.
-      if (i !== expected) { Sound.boing(); return; }
-      Sound.chime(0.8 + i * 0.17); this.input.push(i);
-      G.burst(370 + i * 180, 465, { kind: 'star', n: 8, colors: ['#ffffff', '#ffe14a'], speed: 120 });
-      if (this.input.length === this.seq.length) {
-        this.wave++; this.score = this.wave; Sound.magic(); G.burst(640, 390, { kind: 'star', n: 24, speed: 260 });
-        if (this.wave >= 3) this.win(); else { Voice.say('Песня получилась! Теперь ещё одна короткая.'); this.makeSong(); }
-      } else this.show = this.seq[this.input.length];
-      return;
-    }
+    Storm.dewDown(this, x, y);
   },
-  move(x) { if (this.round === 1 && !this.won && !this.over) this.shield = M.clamp(x, 150, 1130); },
+  move(x, y) {
+    if (this.won || this.over) return;
+    if (this.round === 1) this.shield = M.clamp(x, 150, 1130);
+    else if (this.round === 3) Storm.dewMove(this, x, y);
+  },
+  up(x, y) { if (this.round === 3) Storm.dewUp(this, x, y); },
   update(dt) {
     this.T += dt;
     if (this.won || this.over) return;
-    if (this.round === 3) return; // Песня ждёт ребёнка бесконечно долго: таймера и внезапного поражения нет.
+    if (this.round === 3) return; // Капли ждут ребёнка: таймера и внезапного поражения нет.
     this.spawn -= dt;
     if (this.spawn <= 0) {
       this.spawn = this.round === 1 ? Math.max(0.52, 0.82 - this.T * 0.003) : 0.75;
@@ -354,7 +389,7 @@ G.scenes.stormBattle = {
   win() {
     if (this.won || this.over) return;
     this.won = true; this.items = []; Storm.protect(this.round); Sound.magic(); Sound.win(); UI.reward(8, 640, 400);
-    Voice.say(['Ура! Радужный щит не пропустил тучу к Ягодке!', 'Все клубы ветра рассеялись! Ягодка снова в безопасности!', 'Цветочная песня остановила грозу! Грозовик больше не хочет ссориться!'][this.round - 1]);
+    Voice.say(['Ура! Радужный щит не пропустил тучу к Ягодке!', 'Все клубы ветра рассеялись! Ягодка снова в безопасности!', 'Волшебная роса разбудила радужную защиту! Грозовик больше не хочет ссориться!'][this.round - 1]);
     setTimeout(() => { if (G.scene === this) this.nextBtn.hidden = false; }, 1400);
   },
   fail() {
@@ -368,9 +403,10 @@ G.scenes.stormBattle = {
     const t = G.t;
     World.bg(ctx, t, { planet: STORM_PLANET.id, noDecor: true });
     ctx.save(); ctx.globalAlpha = this.won ? 0.08 : 0.22; ctx.fillStyle = '#17122f'; ctx.fillRect(G.view.x0, G.view.y0, G.view.x1 - G.view.x0, G.view.y1 - G.view.y0); ctx.restore();
-    Storm.cloud(ctx, 640, 190, this.round === 1 ? 0.9 : 0.78, t, { kind: this.won, talk: !this.won && !this.over, sorry: this.round === 3 });
-    Storm.bush(ctx, 640, 620, 1.05, t, !this.won);
-    Art.dragon(ctx, 640, 625, 0.43, { kind: 'yagodka', t, happy: this.won, look: 0 });
+    const dew = this.round === 3;
+    Storm.cloud(ctx, dew ? 1070 : 640, dew ? 175 : 190, this.round === 1 ? 0.9 : dew ? 0.55 : 0.78, t, { kind: this.won, talk: !this.won && !this.over, sorry: dew });
+    Storm.bush(ctx, dew ? 1120 : 640, 620, dew ? 0.65 : 1.05, t, !this.won);
+    Art.dragon(ctx, dew ? 1080 : 640, 625, dew ? 0.28 : 0.43, { kind: 'yagodka', t, happy: this.won, look: 0 });
     if (this.round === 1) {
       for (const p of this.items) { Art.ell(ctx, p.x, p.y, 24, 29, '#42365f'); Art.ell(ctx, p.x - 7, p.y - 8, 6, 8, '#8f7eb8'); }
       ctx.save(); ctx.translate(this.shield, 475);
@@ -384,27 +420,15 @@ G.scenes.stormBattle = {
         Art.ell(ctx, p.x - 10, p.y - 4, 4, 6, '#ffffff'); Art.ell(ctx, p.x + 12, p.y - 4, 4, 6, '#ffffff');
       }
     } else {
-      for (let i = 0; i < 4; i++) {
-        const x = 370 + i * 180, active = !this.won && this.show === i, c = ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][i];
-        if (active) {
-          const glow = 94 + Math.sin(t * 5) * 7;
-          ctx.save(); ctx.globalAlpha = 0.65; Art.ell(ctx, x, 480, glow, glow); ctx.fillStyle = Art.rg(ctx, x, 480, glow, c, 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore();
-          ctx.beginPath(); ctx.arc(x, 480, 72 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-        }
-        ctx.save(); if (!active && !this.won) ctx.globalAlpha = 0.48;
-        for (let p = 0; p < 5; p++) { const a = p * Math.PI * 2 / 5; Art.ell(ctx, x + Math.cos(a) * 28, 480 + Math.sin(a) * 28, 25, 25, c); }
-        Art.ell(ctx, x, 480, 18, 18, '#fff3a0'); ctx.restore();
-        if (active) UI.text(ctx, 'Нажми', x, 397 + Math.sin(t * 5) * 4, 22, '#ffffff', 'center', true);
-      }
-      for (let i = 0; i < this.input.length; i++) Art.roundStar(ctx, 640 - (this.seq.length - 1) * 27.5 + i * 55, 345, 15, ['#ff7eb6', '#ffd23f', '#7ee8ff', '#b07cff'][this.input[i]], '#2a1650');
+      Storm.dewRender(ctx, this, t);
     }
-    const goal = this.round === 1 ? 10 : this.round === 2 ? 12 : 3;
+    const goal = this.round === 1 ? 10 : this.round === 2 ? 12 : 6;
     MG.bar(ctx, this.score / goal, 'Защита ' + this.round + ' / 3   •   ' + this.score + ' / ' + goal, '#ff7eb6');
     if (this.round !== 3) {
       Art.rr(ctx, 1000, 105, 230, 52, 24); ctx.fillStyle = 'rgba(30,14,70,0.72)'; ctx.fill();
       UI.text(ctx, 'Промахи: ' + this.miss + ' / 3', 1115, 133, 22, this.miss ? '#ffd0dc' : '#ffffff', 'center', true);
     }
-    MG.hint(ctx, this.won ? 'Ягодка защищён!' : this.over ? 'Ягодка спрятался. Можно повторить!' : this.round === 1 ? 'Двигай радужный щит пальцем' : this.round === 2 ? 'Нажимай на тёмные клубы' : 'Нажми на светящийся цветок', 108);
+    MG.hint(ctx, this.won ? 'Ягодка защищён!' : this.over ? 'Ягодка спрятался. Можно повторить!' : this.round === 1 ? 'Двигай радужный щит пальцем' : this.round === 2 ? 'Нажимай на тёмные клубы' : 'Перетащи каплю к цветку того же цвета', 108);
     if ((this.won || this.over) && (!this.nextBtn.hidden || !this.retry.hidden)) UI.text(ctx, this.won ? 'Грозовик отступил!' : 'Ещё раз?', 640, 305, 38, '#ffffff', 'center', true);
   },
   drawTop(ctx) { UI.drawCounterTopRight(ctx); },
