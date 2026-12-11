@@ -73,7 +73,8 @@
     if (o.dirt) dirt(ctx, o.dirt.filter(d => !d.head));
     if (o.outfit && o.outfit.neck && Art.outfitItem) Art.outfitItem(ctx, o.outfit.neck, 0, -150, 1, o.t || 0);
     head(ctx, D, t, look, (o.tilt || 0) + Math.sin(t * 1.3) * 0.02, o);
-    if (o.fire > 0) fire(ctx, o.fire, t, look);
+    if (o.kind === 'luchik' && o.fire > 0) bubbleBreath(ctx, o.fire, t, look);
+    else if (o.fire > 0) fire(ctx, o.fire, t, look);
     ctx.restore();
   };
   Art.dragonHeadY = function (lvl, s) { return -170 * s; };
@@ -421,6 +422,16 @@
     // надбровная дуга
     ctx.beginPath(); ctx.moveTo(-rx - 2, -ry + 1); ctx.quadraticCurveTo(0, -ry - 7, rx + 3, -ry + 3);
     ctx.lineWidth = 3; ctx.strokeStyle = rgba(D.hi, 0.35); ctx.stroke();
+    ctx.restore();
+  }
+
+  function bubbleBreath(ctx, k, t, look) {
+    ctx.save(); ctx.translate(look * 7, -160); ctx.globalAlpha = Math.min(1, k * 1.6);
+    for (let i = 0; i < 7; i++) {
+      const d = 35 + i * 29 * k, r = 10 + i * 3.5, wob = Math.sin(t * 5 + i) * 9;
+      Art.bubble(ctx, d * 0.72 + wob, d * 0.43 - i * 2, r, t + i);
+      if (i % 3 === 1) Art.sparkle(ctx, d * 0.72 + wob - r * 0.25, d * 0.43 - i * 2 - r * 0.3, r * 0.28, '#ffffff', 0.8);
+    }
     ctx.restore();
   }
 

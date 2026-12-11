@@ -4,7 +4,7 @@ const MAP_POS = {
   nyam: [170, 600], water: [480, 600], fire: [790, 600], wind: [1100, 600],
   ice: [1100, 390], rainbow: [790, 390], jungle: [480, 390], flower: [170, 390],
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
-  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200],
+  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365],
 };
 function mapPosition(id) {
   return id === WANDERER_PLANET.id && typeof Wanderer !== 'undefined' ? Wanderer.mapPosition() : MAP_POS[id];
@@ -15,13 +15,19 @@ G.scenes.map = {
     this.reveal = args.reveal && S.data.unlocked.includes(args.reveal) ? args.reveal : null;
     this.revealK = this.reveal ? 0 : 1;
     this.travel = null;
+    this.stellarPage = Stellar.data().launched && (args.reveal === STELLAR_PLANET.id || S.data.planet === STELLAR_PLANET.id) ? 1 : 0;
     Wanderer.moveOnMap();
-    const [sx, sy] = mapPosition(S.data.planet);
+    const [sx, sy] = this.stellarPage && S.data.planet !== STELLAR_PLANET.id ? [175, 565] : mapPosition(S.data.planet);
     this.ship = { x: sx, y: sy - 64, rot: 0 };
     UI.homeButton(this);
+    this.pageBtn = UI.add(this, { x: 1090, y: 665, w: 300, h: 62, label: this.stellarPage ? 'Основная карта' : 'Звёздное поле', icon: 'galaxy', iconX: -112, fontSize: 23, color: '#ff8a3c', pulse: true, hidden: !Stellar.data().launched,
+      onTap: () => this.setPage(this.stellarPage ? 0 : 1) });
+    this.workBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Мастерская: ' + Stellar.data().parts + ' / 20', icon: 'rocket', iconX: -140, fontSize: 23, color: '#8f6cf2', pulse: Stellar.data().built, hidden: !(Stellar.data().open && !Stellar.data().launched),
+      onTap: () => { Voice.stop(); G.go('stellarWorkshop'); } });
     if (Mirror.available() && !Mirror.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mirrorAwaken'); }); return; }
     if (Storm.available() && !Storm.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stormAwaken'); }); return; }
     if (Wanderer.available() && !Wanderer.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('wandererAwaken'); }); return; }
+    if (Stellar.available() && !Stellar.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stellarAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -31,6 +37,13 @@ G.scenes.map = {
   },
   down(x, y) {
     if (this.travel) return;
+    if (this.stellarPage) {
+      const [px, py] = mapPosition(STELLAR_PLANET.id);
+      if (Math.hypot(x - px, y - py) < 115) {
+        if (S.data.planet === STELLAR_PLANET.id) G.go('home'); else this.fly(STELLAR_PLANET);
+      } else Voice.say('Это новое звёздное поле. Нажми на большую яркую звезду, чтобы отправиться к Лучику!');
+      return;
+    }
     if (Wanderer.available() && !Wanderer.data().open) { G.go('wandererAwaken'); return; }
     for (const p of Wanderer.mapPlanets()) {
       const [px, py] = mapPosition(p.id);
@@ -50,7 +63,7 @@ G.scenes.map = {
   fly(p) {
     const [tx, ty] = mapPosition(p.id);
     this.travel = { from: { x: this.ship.x, y: this.ship.y }, to: { x: tx, y: ty - 64 }, k: 0, p, snake: 0 };
-    Sound.whoosh(); Voice.say('Летим на планету ' + p.name + '!');
+    Sound.whoosh(); Voice.say(p.stellar ? 'Летим к Горячей звезде! Прочная ракета готова к тёплому маршруту!' : 'Летим на планету ' + p.name + '!');
     // Шипун незаметно заползает в ракету
     G.wait(0.6, () => { if (this.travel) { this.travel.snake = 1; Sound.hiss(); } });
     G.tween(this.travel, { k: 1 }, 2.6, G.ease.inOutQuad, () => {
@@ -60,8 +73,30 @@ G.scenes.map = {
       if (p.secret && first) G.go('mirrorStory', { chapter: 0 });
       else if (p.storm && first) G.go('stormIntro');
       else if (p.wanderer && first) G.go('wandererIntro');
+      else if (p.stellar && first) G.go('stellarIntro');
       else G.go(first ? 'arrive' : 'home', { planet: p.id });
     });
+  },
+  setPage(n) {
+    if (this.travel || !Stellar.data().launched) return;
+    this.stellarPage = n; this.pageBtn.label = n ? 'Основная карта' : 'Звёздное поле';
+    const pos = n ? (S.data.planet === STELLAR_PLANET.id ? mapPosition(STELLAR_PLANET.id) : [175, 565]) : (S.data.planet === STELLAR_PLANET.id ? [1080, 590] : mapPosition(S.data.planet));
+    this.ship.x = pos[0]; this.ship.y = pos[1] - 64; this.ship.rot = 0; Sound.whoosh();
+    Voice.say(n ? 'Новое звёздное поле! Большая яркая звезда — цель нашей экспедиции.' : 'Возвращаемся к двенадцати знакомым планетам и сюжетным мирам.');
+  },
+  drawStellarPage(ctx) {
+    const t = G.t;
+    for (const [x, y, r, c] of [[300,320,340,'#ff7a70'], [910,360,400,'#ffd23f'], [700,650,280,'#b07cff']]) { ctx.save(); ctx.globalAlpha = 0.15; Art.ell(ctx, x, y, r, r * 0.55); ctx.fillStyle = Art.rg(ctx, x, y, r, c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
+    UI.text(ctx, 'Новое звёздное поле', 640, 54, 39, '#fff3c0', 'center', true);
+    ctx.save(); ctx.setLineDash([12, 15]); ctx.beginPath(); ctx.moveTo(180, 540); ctx.bezierCurveTo(320, 120, 640, 610, 800, 410); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,240,190,0.6)'; ctx.stroke(); ctx.restore();
+    Art.roundStar(ctx, 175, 565, 34, '#7ee8ff', '#23385f'); UI.text(ctx, 'Знакомая галактика', 175, 630, 22, '#d8f5ff', 'center', true);
+    const [x, y] = mapPosition(STELLAR_PLANET.id); Stellar.star(ctx, x, y, 105, t, Stellar.data().finale || !PS(STELLAR_PLANET.id).visited);
+    UI.text(ctx, 'Горячая звезда', x, y + 145, 29, '#fff3c0', 'center', true);
+    UI.text(ctx, Stellar.data().finale ? 'Сердце сияет' : Stellar.data().met ? 'Тепло: ' + Stellar.count() + ' / 7' : 'Слабый сигнал помощи', x, y + 180, 22, '#ffffff', 'center', true);
+    if (Stellar.data().met) Art.dragon(ctx, x + 140, y + 80, 0.3, { kind: 'luchik', t, happy: Stellar.data().finale, fire: Math.sin(t * 3) > 0.5 ? 0.5 : 0 });
+    for (let i = 0; i < 6; i++) Art.bubble(ctx, 380 + i * 95, 190 + Math.sin(t + i) * 35, 10 + i % 3 * 5, t + i);
+    const sh = this.ship, tr = this.travel;
+    Stellar.rocket(ctx, sh.x, sh.y + 100, 0.27, { t, parts: 20, flame: tr ? 1 : 0.25 });
   },
   update(dt) {
     const tr = this.travel;
@@ -78,6 +113,7 @@ G.scenes.map = {
     ctx.fillStyle = g; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     for (const [nx, ny, r, c] of [[300, 200, 300, '#ff7eb6'], [900, 400, 360, '#4fb7ff'], [640, 650, 300, '#b07cff']]) { ctx.save(); ctx.globalAlpha = 0.16; Art.ell(ctx, nx, ny, r, r * 0.6); ctx.fillStyle = Art.rg(ctx, nx, ny, r, c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
     Art.stars(ctx, 91, 200, t);
+    if (this.stellarPage) { this.drawStellarPage(ctx); return; }
     UI.text(ctx, 'Карта галактики', 640, 52, 38, '#ffd6f0', 'center', true);
     // лучи маяков между планетами
     for (let i = 0; i < PLANETS.length - 1; i++) {

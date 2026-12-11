@@ -52,6 +52,10 @@ const ACH = (function () {
     { id: 'wandererOpen', title: 'Подвижная орбита', desc: 'Предскажи маршрут и открой Странницу', icon: 'rocket', ok: () => st('wandererOpen') >= 1 },
     { id: 'wanderer7', title: 'Почётный штурман', desc: 'Выиграй все 7 игр Странницы', icon: 'star', goal: 7, val: () => typeof Wanderer !== 'undefined' ? Wanderer.count() : 0 },
     { id: 'wandererDone', title: 'Живой компас', desc: 'Соедини 12 маяков в навигационную сеть', icon: 'galaxy', ok: () => st('wandererDone') >= 1 },
+    { id: 'stellarOpen', title: 'Драконья мастерская', desc: 'Начни строить особо прочную ракету', icon: 'rocket', ok: () => st('stellarOpen') >= 1 },
+    { id: 'rocket20', title: 'Двадцать деталей', desc: 'Собери и запусти прочную ракету', icon: 'rocket', goal: 20, val: () => st('rocketParts') },
+    { id: 'stellar7', title: 'Проводник тепла', desc: 'Выиграй все 7 игр Горячей звезды', icon: 'star', goal: 7, val: () => typeof Stellar !== 'undefined' ? Stellar.count() : 0 },
+    { id: 'stellarDone', title: 'Сердце горячей звезды', desc: 'Зажги звезду пузырями Лучика', icon: 'galaxy', ok: () => st('stellarDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

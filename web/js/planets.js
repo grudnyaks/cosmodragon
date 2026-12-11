@@ -165,6 +165,24 @@ const WANDERER_PLANET = {
   intro: [], beaconText: 'Двенадцать маяков стали навигационной сетью. Странница знает маршрут, а Космик остаётся с друзьями!'
 };
 
+const STELLAR_PLANET = {
+  id: 'zvezda', stellar: true, order: 16, name: 'Горячая звезда', of: 'Горячей звезды', mult: 1,
+  sky: ['#160d35', '#6c285d', '#ff9866'], ground: ['#ffb45e', '#d95750', '#733154'],
+  mount: '#ff8a5c', mount2: '#8c3e67', treatName: 'солнечные капли', treatGen: 'солнечных капель', obstacle: 'wind', critter: 'butterfly',
+  beacon: ['#fff3a0', '#7ee8ff'],
+  treats: ['sun', 'starfruit', 'glowberry', 'starcandy', 'heartcandy', 'rainbowstar'],
+  games: [
+    g('suninflate', 'suninflate', '#ff9a3c', 'Пузыри нужного размера'),
+    g('suntrace', 'suntrace', '#ffd23f', 'Тёплый след'),
+    g('sundust', 'sundust', '#b07cff', 'Очисти звёздную пыль'),
+    g('sunchoir', 'sunchoir', '#7ee8ff', 'Пузырьковый хор'),
+    g('sunbalance', 'sunbalance', '#ff7eb6', 'Весы тепла'),
+    g('sunshield', 'sunshield', '#41d982', 'Солнечный зонт'),
+    g('sunbloom', 'sunbloom', '#fff3a0', 'Тёплый вихрь')
+  ],
+  intro: [], beaconText: 'Сердце звезды снова горит! Лучик пускает пузыри в тёплом золотом свете.'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -234,6 +252,9 @@ const DRAGONS = [
   { id: 'rul', planet: 'strannica', name: 'Руль', acc: 'Руля', gen: 'Руля', dat: 'Рулю', voice: 'water',
     body: '#42b8b2', hi: '#a8fff0', shade: '#246a85', belly: '#ffe0a8', bellyHi: '#fff4d0', spot: '#d6fff0', horn: '#fff1c9', hornShade: '#c8901a',
     wing: '#4479b8', wingMem: '#7ee8ff', iris: ['#ffffff', '#41d9c8', '#164a78'], claw: '#fff1c9', tip: 'star', marks: 'stripes', extra: 'antennae' },
+  { id: 'luchik', planet: 'zvezda', name: 'Лучик', acc: 'Лучика', gen: 'Лучика', dat: 'Лучику', voice: 'fire',
+    body: '#ffb52e', hi: '#fff3a0', shade: '#e85b35', belly: '#fff4c8', bellyHi: '#ffffff', spot: '#7ee8ff', horn: '#d8fbff', hornShade: '#65b8d8',
+    wing: '#ff8a55', wingMem: '#b8fff0', iris: ['#ffffff', '#41d9e8', '#165a98'], claw: '#fff3a0', tip: 'glow', marks: 'stars', extra: 'crystals' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -242,6 +263,7 @@ PLANETS.forEach(p => { PLANET_BY_ID[p.id] = p; });
 PLANET_BY_ID[SECRET_PLANET.id] = SECRET_PLANET;
 PLANET_BY_ID[STORM_PLANET.id] = STORM_PLANET;
 PLANET_BY_ID[WANDERER_PLANET.id] = WANDERER_PLANET;
+PLANET_BY_ID[STELLAR_PLANET.id] = STELLAR_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

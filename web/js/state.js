@@ -8,6 +8,7 @@ const S = {
   mirrorDefaults() { return { stage: 'new', open: false, chapter: 0, finale: false }; },
   stormDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, battles: 0, pending: false, friend: false, finale: false }; },
   wandererDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, mapSlot: 0 }; },
+  stellarDefaults() { return { stage: 'new', open: false, parts: 0, built: false, launched: false, met: false, chapter: 0, pending: false, finale: false }; },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
@@ -27,9 +28,12 @@ const S = {
     this.data.planets[SECRET_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[SECRET_PLANET.id] || {});
     this.data.planets[STORM_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[STORM_PLANET.id] || {});
     this.data.planets[WANDERER_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[WANDERER_PLANET.id] || {});
+    this.data.planets[STELLAR_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[STELLAR_PLANET.id] || {});
     this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
     this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
+    this.data.stellar = Object.assign(this.stellarDefaults(), this.data.stellar || {});
+    this.data.stellar.parts = Math.max(0, Math.min(20, Math.floor(Number(this.data.stellar.parts) || 0)));
     this.data.newyear = Object.assign(this.newYearDefaults(), this.data.newyear || {});
     this.data.newyear.shards = Object.assign({ beacon: false, mirror: false, garden: false }, this.data.newyear.shards || {});
     this.data.lairGames = Array.isArray(this.data.lairGames) ? this.data.lairGames.filter(k => ['shipunSnake', 'shipunCatch', 'shipunKeys'].includes(k)) : [];
@@ -45,6 +49,7 @@ const S = {
     if (this.data.mirror.open && !this.data.unlocked.includes(SECRET_PLANET.id)) this.data.unlocked.push(SECRET_PLANET.id);
     if (this.data.storm.open && !this.data.unlocked.includes(STORM_PLANET.id)) this.data.unlocked.push(STORM_PLANET.id);
     if (this.data.wanderer.open && !this.data.unlocked.includes(WANDERER_PLANET.id)) this.data.unlocked.push(WANDERER_PLANET.id);
+    if (this.data.stellar.launched && !this.data.unlocked.includes(STELLAR_PLANET.id)) this.data.unlocked.push(STELLAR_PLANET.id);
     if (!PLANET_BY_ID[this.data.planet] || !this.data.unlocked.includes(this.data.planet)) this.data.planet = 'nyam';
     this.data.villain = Object.assign(this.villainDefaults(), this.data.villain || {});
     this.data.thief = Object.assign(this.thiefDefaults(), this.data.thief || {});
@@ -67,8 +72,9 @@ const S = {
   // Это нужно при частично записанном старом прогрессе; незавершённые истории не пропускаются.
   reconcileProgress() {
     const d = this.data, st = d.stats || (d.stats = {});
-    const m = d.mirror, s = d.storm, w = d.wanderer;
-    const wDone = w.finale || w.stage === 'done' || (st.wandererDone || 0) > 0 || PS(WANDERER_PLANET.id).beacon;
+    const m = d.mirror, s = d.storm, w = d.wanderer, z = d.stellar;
+    const zDone = z.finale || z.stage === 'done' || (st.stellarDone || 0) > 0 || PS(STELLAR_PLANET.id).beacon;
+    const wDone = w.finale || w.stage === 'done' || (st.wandererDone || 0) > 0 || PS(WANDERER_PLANET.id).beacon || zDone;
     const sDone = s.finale || s.stage === 'done' || (st.stormDone || 0) > 0 || PS(STORM_PLANET.id).beacon || wDone;
     const mDone = m.finale || m.stage === 'done' || (st.mirrorDone || 0) > 0 || PS(SECRET_PLANET.id).beacon || sDone;
     if (mDone) {
@@ -82,6 +88,10 @@ const S = {
     if (wDone) {
       Object.assign(w, { open: true, met: true, finale: true, pending: false, stage: 'done', chapter: Math.max(4, w.chapter || 0) });
       PS(WANDERER_PLANET.id).beacon = true; st.wandererOpen = Math.max(1, st.wandererOpen || 0); st.wandererDone = Math.max(1, st.wandererDone || 0);
+    }
+    if (zDone) {
+      Object.assign(z, { open: true, parts: 20, built: true, launched: true, met: true, finale: true, pending: false, stage: 'done', chapter: Math.max(4, z.chapter || 0) });
+      PS(STELLAR_PLANET.id).beacon = true; st.stellarOpen = Math.max(1, st.stellarOpen || 0); st.stellarLaunch = Math.max(1, st.stellarLaunch || 0); st.stellarDone = Math.max(1, st.stellarDone || 0);
     }
     // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
     for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;
@@ -124,9 +134,11 @@ function GW(key) {
     if (typeof G !== 'undefined' && G.toast) setTimeout(() => G.toast((star ? 'Найдена звезда! ' : 'Найден ключ! ') + v.keys + ' из 3', star ? 'star' : 'key'), 1600);
   } else if (!v.taken.length) { v.wins++; T().wins++; }
   stat('wins', 1); S.save();
+  if (typeof Stellar !== 'undefined') Stellar.awardPart(key);
   if (S.data.planet === SECRET_PLANET.id && typeof Mirror !== 'undefined') Mirror.afterWin(key);
   else if (S.data.planet === STORM_PLANET.id && typeof Storm !== 'undefined') Storm.afterWin(key);
   else if (S.data.planet === WANDERER_PLANET.id && typeof Wanderer !== 'undefined') Wanderer.afterWin(key);
+  else if (S.data.planet === STELLAR_PLANET.id && typeof Stellar !== 'undefined') Stellar.afterWin(key);
 }
 function stat(k, n) {
   const st = S.data.stats; st[k] = (st[k] || 0) + (n == null ? 1 : n);

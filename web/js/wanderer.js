@@ -292,7 +292,7 @@ G.scenes.wandererFinale = {
     this.done = Wanderer.data().finale;
     UI.homeButton(this);
     this.nextBtn = UI.add(this, { x: 1190, y: 640, r: 50, icon: 'next', color: '#41d982', pulse: true, hidden: !this.done,
-      onTap: () => { Voice.stop(); G.go('home', { planet: WANDERER_PLANET.id }); } });
+      onTap: () => { Voice.stop(); G.go(typeof Stellar !== 'undefined' && Stellar.available() && !Stellar.data().open ? 'stellarAwaken' : 'home', { planet: WANDERER_PLANET.id }); } });
     Voice.say(this.done ? 'Навигационная сеть работает! Космик — наш почётный навигатор, и он остаётся с друзьями.' : 'Вся карта восстановлена! Коснись двенадцати маяков и соедини их огни в одну навигационную сеть.');
   },
   down(x, y) {
