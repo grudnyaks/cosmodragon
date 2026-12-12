@@ -32,11 +32,17 @@ const ADV_STORIES = [
     count: () => Stellar.count(), planet: () => STELLAR_PLANET,
     hint: 'Слабый сигнал звезды появится после финала Странницы.'
   },
+  {
+    id: 'nevidimiya', title: 'Невидимия', color: '#b8fff0', dragon: 'nahodka',
+    open: () => Invisible.available() || Invisible.data().open, done: () => Invisible.data().finale,
+    count: () => Invisible.count(), planet: () => INVISIBLE_PLANET,
+    hint: 'Лишняя тень появится после спасения Горячей звезды.'
+  },
 ];
 
 const Adventures = {
   data(id) {
-    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : Stellar.data();
+    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : Stellar.data();
   },
   status(s) {
     if (s.id === 'intro') return s.status();
@@ -53,7 +59,7 @@ const Adventures = {
     if (s.id === 'intro') { G.go('intro'); return; }
     const d = this.data(s.id);
     if (!d.open) {
-      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : 'stellarAwaken');
+      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : 'stellarAwaken');
       return;
     }
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
@@ -63,9 +69,10 @@ const Adventures = {
     else if (p.storm && first) G.go('stormIntro');
     else if (p.wanderer && first) G.go('wandererIntro');
     else if (p.stellar && first) G.go('stellarIntro');
+    else if (p.invisible && first) G.go('invisibleIntro');
     else G.go('home', { planet: s.id });
   },
-  cards: [[250, 240], [640, 240], [1030, 240], [445, 490], [835, 490]],
+  cards: [[250, 225], [640, 225], [1030, 225], [250, 475], [640, 475], [1030, 475]],
 };
 
 G.scenes.adventures = {
@@ -86,7 +93,7 @@ G.scenes.adventures = {
     ctx.fillStyle = bg; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); Art.stars(ctx, 712, 160, t);
     UI.text(ctx, 'Книга приключений', 640, 48, 40, '#fff3c0', 'center', true);
     const beacons = PLANETS.filter(p => PS(p.id).beacon).length;
-    UI.text(ctx, 'Обычные маяки: ' + beacons + ' / 12  •  Истории: ' + ADV_STORIES.slice(1).filter(s => s.done()).length + ' / 4', 640, 99, 23, '#d8f5ff', 'center', false);
+    UI.text(ctx, 'Обычные маяки: ' + beacons + ' / 12  •  Истории: ' + ADV_STORIES.slice(1).filter(s => s.done()).length + ' / 5', 640, 99, 23, '#d8f5ff', 'center', false);
     for (let i = 0; i < ADV_STORIES.length; i++) {
       const s = ADV_STORIES[i], c = Adventures.cards[i], open = s.open(), done = s.done();
       ctx.save(); ctx.globalAlpha = open ? 1 : 0.58;

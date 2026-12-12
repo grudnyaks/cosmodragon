@@ -183,6 +183,24 @@ const STELLAR_PLANET = {
   intro: [], beaconText: 'Сердце звезды снова горит! Лучик пускает пузыри в тёплом золотом свете.'
 };
 
+const INVISIBLE_PLANET = {
+  id: 'nevidimiya', invisible: true, order: 17, name: 'Невидимия', of: 'планеты Невидимия', mult: 1,
+  sky: ['#090b2c', '#35477e', '#b8fff0'], ground: ['#8ce6c5', '#6179b8', '#343664'],
+  mount: '#94b9d5', mount2: '#53658f', treatName: 'светящиеся пылинки', treatGen: 'светящихся пылинок', obstacle: 'blot', critter: 'butterfly',
+  beacon: ['#b8fff0', '#ff9ad5'],
+  treats: ['glowberry', 'starcandy', 'mooncookie', 'rainbowstar', 'icecrystal', 'dragee'],
+  games: [
+    g('hidtrail', 'route', '#7ee8ff', 'Светящиеся следы'),
+    g('hidshadow', 'puzzle', '#ff9ad5', 'Тени вещей'),
+    g('hidrustle', 'fireflies', '#41d982', 'Шорох в траве'),
+    g('hidoutline', 'constellation', '#ffd23f', 'Волшебный контур'),
+    g('hidprints', 'map', '#ff9a3c', 'Чьи отпечатки?'),
+    g('hidsignal', 'crystals', '#b07cff', 'Тук-тук'),
+    g('hidpeek', 'flashlight', '#7ee8ff', 'Прятки с Космиком')
+  ],
+  intro: [], beaconText: 'Невидимия больше не прячется одна! Находка сияет, а друзья продолжают весёлые прятки уже вместе.'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -255,6 +273,9 @@ const DRAGONS = [
   { id: 'luchik', planet: 'zvezda', name: 'Лучик', acc: 'Лучика', gen: 'Лучика', dat: 'Лучику', voice: 'fire',
     body: '#ffb52e', hi: '#fff3a0', shade: '#e85b35', belly: '#fff4c8', bellyHi: '#ffffff', spot: '#7ee8ff', horn: '#d8fbff', hornShade: '#65b8d8',
     wing: '#ff8a55', wingMem: '#b8fff0', iris: ['#ffffff', '#41d9e8', '#165a98'], claw: '#fff3a0', tip: 'glow', marks: 'stars', extra: 'crystals' },
+  { id: 'nahodka', planet: 'nevidimiya', name: 'Находка', acc: 'Находку', gen: 'Находки', dat: 'Находке', voice: 'wind',
+    body: '#78d8c8', hi: '#d8fff4', shade: '#426b9c', belly: '#f1e8ff', bellyHi: '#ffffff', spot: '#ff9ad5', horn: '#fff3a0', hornShade: '#b08a4a',
+    wing: '#776ac2', wingMem: '#b8fff0', iris: ['#ffffff', '#ff8ad8', '#4a277a'], claw: '#fff3a0', tip: 'star', marks: 'stars', wingType: 'feather', extra: 'antennae' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -264,6 +285,7 @@ PLANET_BY_ID[SECRET_PLANET.id] = SECRET_PLANET;
 PLANET_BY_ID[STORM_PLANET.id] = STORM_PLANET;
 PLANET_BY_ID[WANDERER_PLANET.id] = WANDERER_PLANET;
 PLANET_BY_ID[STELLAR_PLANET.id] = STELLAR_PLANET;
+PLANET_BY_ID[INVISIBLE_PLANET.id] = INVISIBLE_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

@@ -4,7 +4,7 @@ const MAP_POS = {
   nyam: [170, 600], water: [480, 600], fire: [790, 600], wind: [1100, 600],
   ice: [1100, 390], rainbow: [790, 390], jungle: [480, 390], flower: [170, 390],
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
-  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365],
+  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95],
 };
 function mapPosition(id) {
   return id === WANDERER_PLANET.id && typeof Wanderer !== 'undefined' ? Wanderer.mapPosition() : MAP_POS[id];
@@ -15,7 +15,7 @@ G.scenes.map = {
     this.reveal = args.reveal && S.data.unlocked.includes(args.reveal) ? args.reveal : null;
     this.revealK = this.reveal ? 0 : 1;
     this.travel = null;
-    this.stellarPage = Stellar.data().launched && (args.reveal === STELLAR_PLANET.id || S.data.planet === STELLAR_PLANET.id) ? 1 : 0;
+    this.stellarPage = Stellar.data().launched && (args.reveal === STELLAR_PLANET.id || (!args.reveal && S.data.planet === STELLAR_PLANET.id)) ? 1 : 0;
     Wanderer.moveOnMap();
     const [sx, sy] = this.stellarPage && S.data.planet !== STELLAR_PLANET.id ? [175, 565] : mapPosition(S.data.planet);
     this.ship = { x: sx, y: sy - 64, rot: 0 };
@@ -29,6 +29,7 @@ G.scenes.map = {
     if (Storm.available() && !Storm.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stormAwaken'); }); return; }
     if (Wanderer.available() && !Wanderer.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('wandererAwaken'); }); return; }
     if (Stellar.available() && !Stellar.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stellarAwaken'); }); return; }
+    if (Invisible.available() && !Invisible.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('invisibleAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -46,7 +47,8 @@ G.scenes.map = {
       return;
     }
     if (Wanderer.available() && !Wanderer.data().open) { G.go('wandererAwaken'); return; }
-    for (const p of Wanderer.mapPlanets()) {
+    if (Invisible.available() && !Invisible.data().open) { G.go('invisibleAwaken'); return; }
+    for (const p of Invisible.mapPlanets()) {
       const [px, py] = mapPosition(p.id);
       if (Math.hypot(x - px, y - py) < 72) {
         if (!S.data.unlocked.includes(p.id)) {
@@ -75,6 +77,7 @@ G.scenes.map = {
       else if (p.storm && first) G.go('stormIntro');
       else if (p.wanderer && first) G.go('wandererIntro');
       else if (p.stellar && first) G.go('stellarIntro');
+      else if (p.invisible && first) G.go('invisibleIntro');
       else G.go(first ? 'arrive' : 'home', { planet: p.id });
     });
   },
@@ -159,13 +162,24 @@ G.scenes.map = {
         ctx.restore();
       }
     }
+    // После спасения звезды навигационная сеть замечает лишнюю тень над знакомой картой.
+    if (Invisible.available() && !Invisible.data().open) {
+      const [ix, iy] = MAP_POS.nevidimiya;
+      ctx.save(); ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.arc(ix, iy, 52 + Math.sin(t * 3) * 4, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#b8fff0'; ctx.stroke(); ctx.restore();
+      Art.ell(ctx, ix, iy + 8, 44, 17, 'rgba(184,255,240,0.25)'); UI.text(ctx, 'Лишняя тень', ix, iy + 78, 20, '#b8fff0', 'center', true);
+    }
+    if (Invisible.data().open) {
+      const [wx, wy] = mapPosition(WANDERER_PLANET.id), [ix, iy] = MAP_POS.nevidimiya;
+      ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(1110, 70, ix, iy); ctx.lineWidth = this.reveal === INVISIBLE_PLANET.id ? 8 : 4; ctx.strokeStyle = Invisible.data().finale ? '#fff3a0' : '#b8fff0'; ctx.stroke(); ctx.restore();
+    }
     // планеты
-    for (const p of Wanderer.mapPlanets()) {
+    for (const p of Invisible.mapPlanets()) {
       const [px, py] = mapPosition(p.id), open = S.data.unlocked.includes(p.id) && !(this.reveal === p.id && this.revealK < 1);
       const cur = p.id === S.data.planet, r = (p.wanderer ? 39 : 46) + (cur ? 6 : 0);
       ctx.save(); if (!open) ctx.globalAlpha = 0.4;
       if (open) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(t * 2 + p.order) * 0.1; Art.ell(ctx, px, py, r * 1.6, r * 1.6); ctx.fillStyle = Art.rg(ctx, px, py, r * 1.6, p.sky[2], 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
-      Art.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null);
+      if (p.invisible) Invisible.planet(ctx, px, py, r, t);
+      else Art.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null);
       ctx.restore();
       if (open) {
         const ds = dragonsOf(p.id);

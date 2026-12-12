@@ -70,9 +70,10 @@ G.scenes.ach = {
     const a = this.hitCard(x, y);
     if (a) { Voice.say(a.title + '. ' + a.desc + '.'); Sound.pop(1); }
   },
-  layout(i) { const c = i % 6, r = Math.floor(i / 6); return { x: 140 + c * 200, y: 132 + r * 68 }; },
+  layout(i) { const c = i % 6, r = Math.floor(i / 6), compact = ACH.length > 54; return { x: 140 + c * 200, y: (compact ? 122 : 132) + r * (compact ? 57 : 68) }; },
   hitCard(x, y) {
-    for (let i = 0; i < ACH.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < 31) return ACH[i]; }
+    const half = ACH.length > 54 ? 25 : 31;
+    for (let i = 0; i < ACH.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < half) return ACH[i]; }
     return null;
   },
   draw(ctx) {
@@ -87,14 +88,14 @@ G.scenes.ach = {
     if (this.tab === 'ach') {
       UI.text(ctx, 'Получено: ' + Ach.count() + ' из ' + ACH.length, 1170, 64, 19, '#ffd6f0', 'center', true);
       ACH.forEach((a, i) => {
-        const p = this.layout(i), got = !!S.data.ach[a.id], k = Ach.progress(a);
-        Art.rr(ctx, p.x - 96, p.y - 29, 192, 58, 15); ctx.fillStyle = got ? 'rgba(255,248,230,0.97)' : 'rgba(60,40,110,0.8)'; ctx.fill();
+        const p = this.layout(i), got = !!S.data.ach[a.id], k = Ach.progress(a), compact = ACH.length > 54, half = compact ? 25 : 29;
+        Art.rr(ctx, p.x - 96, p.y - half, 192, half * 2, 15); ctx.fillStyle = got ? 'rgba(255,248,230,0.97)' : 'rgba(60,40,110,0.8)'; ctx.fill();
         ctx.lineWidth = 4; ctx.strokeStyle = got ? '#ffd23f' : '#2a1650'; ctx.stroke();
-        Art.ell(ctx, p.x - 66, p.y, 23, 23, got ? '#ffd23f' : '#4a3a70'); Art.stroke(ctx, 3);
-        ctx.save(); if (!got) ctx.globalAlpha = 0.4; Art.icon(ctx, a.icon, p.x - 66, p.y, 0.48, t); ctx.restore();
-        UI.text(ctx, a.title, p.x + 28, p.y - 13, a.title.length > 18 ? 11 : a.title.length > 15 ? 13 : a.title.length > 12 ? 15 : 17, got ? '#5a3fa0' : '#d6c8ff', 'center', false);
-        if (!got && !a.ok) { UI.progress(ctx, p.x - 36, p.y + 6, 118, 20, k, '#ff7eb6'); }
-        else UI.text(ctx, got ? '★ получено' : 'ещё нет', p.x + 22, p.y + 18, 15, got ? '#ff7eb6' : '#a898d0', 'center', false);
+        Art.ell(ctx, p.x - 66, p.y, compact ? 20 : 23, compact ? 20 : 23, got ? '#ffd23f' : '#4a3a70'); Art.stroke(ctx, 3);
+        ctx.save(); if (!got) ctx.globalAlpha = 0.4; Art.icon(ctx, a.icon, p.x - 66, p.y, compact ? 0.42 : 0.48, t); ctx.restore();
+        UI.text(ctx, a.title, p.x + 28, p.y - (compact ? 10 : 13), a.title.length > 18 ? 11 : a.title.length > 15 ? 13 : a.title.length > 12 ? 15 : 17, got ? '#5a3fa0' : '#d6c8ff', 'center', false);
+        if (!got && !a.ok) { UI.progress(ctx, p.x - 36, p.y + 6, 118, compact ? 16 : 20, k, '#ff7eb6'); }
+        else UI.text(ctx, got ? '★ получено' : 'ещё нет', p.x + 22, p.y + (compact ? 15 : 18), compact ? 13 : 15, got ? '#ff7eb6' : '#a898d0', 'center', false);
       });
     } else {
       UI.text(ctx, 'Сложность игр', 640, 170, 30, '#fff', 'center', true);

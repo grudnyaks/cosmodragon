@@ -57,6 +57,9 @@ const ACH = (function () {
     { id: 'stellar7', title: 'Проводник тепла', desc: 'Выиграй все 7 игр Горячей звезды', icon: 'star', goal: 7, val: () => typeof Stellar !== 'undefined' ? Stellar.count() : 0 },
     { id: 'stellarDone', title: 'Сердце горячей звезды', desc: 'Зажги звезду пузырями Лучика', icon: 'galaxy', ok: () => st('stellarDone') >= 1 },
     { id: 'lightGarden', title: 'Садовник звёзд', desc: 'Вырасти 7 цветов и создай 7 звёзд в световом саду', icon: 'glow', ok: () => S.data.garden && S.data.garden.flowers.length >= 7 && S.data.garden.stars.length >= 7 },
+    { id: 'invisibleOpen', title: 'Лишняя тень', desc: 'Найди вход на Невидимию по следам и стуку', icon: 'flashlight', ok: () => st('invisibleOpen') >= 1 },
+    { id: 'invisible7', title: 'Зоркий искатель', desc: 'Выиграй все 7 игр Невидимии', icon: 'star', goal: 7, val: () => typeof Invisible !== 'undefined' ? Invisible.count() : 0 },
+    { id: 'invisibleDone', title: 'Я тебя нашёл!', desc: 'Заверши большие прятки и прояви Невидимию', icon: 'glow', ok: () => st('invisibleDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }
