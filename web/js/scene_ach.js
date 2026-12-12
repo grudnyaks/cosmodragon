@@ -70,7 +70,7 @@ G.scenes.ach = {
     const a = this.hitCard(x, y);
     if (a) { Voice.say(a.title + '. ' + a.desc + '.'); Sound.pop(1); }
   },
-  layout(i) { const c = i % 6, r = Math.floor(i / 6), compact = ACH.length > 54; return { x: 140 + c * 200, y: (compact ? 122 : 132) + r * (compact ? 57 : 68) }; },
+  layout(i) { const c = i % 6, r = Math.floor(i / 6), compact = ACH.length > 54; return { x: 140 + c * 200, y: (compact ? 122 : 132) + r * (compact ? 54 : 68) }; },
   hitCard(x, y) {
     const half = ACH.length > 54 ? 25 : 31;
     for (let i = 0; i < ACH.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < half) return ACH[i]; }

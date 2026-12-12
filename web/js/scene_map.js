@@ -4,7 +4,7 @@ const MAP_POS = {
   nyam: [170, 600], water: [480, 600], fire: [790, 600], wind: [1100, 600],
   ice: [1100, 390], rainbow: [790, 390], jungle: [480, 390], flower: [170, 390],
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
-  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95], malyandria: [1190, 55],
+  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95], malyandria: [1190, 55], perliya: [1200, 475],
 };
 function mapPosition(id) {
   return id === WANDERER_PLANET.id && typeof Wanderer !== 'undefined' ? Wanderer.mapPosition() : MAP_POS[id];
@@ -31,6 +31,7 @@ G.scenes.map = {
     if (Stellar.available() && !Stellar.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stellarAwaken'); }); return; }
     if (Invisible.available() && !Invisible.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('invisibleAwaken'); }); return; }
     if (Malyandria.available() && !Malyandria.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('malyandriaAwaken'); }); return; }
+    if (Mermaid.available() && !Mermaid.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mermaidAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -50,7 +51,8 @@ G.scenes.map = {
     if (Wanderer.available() && !Wanderer.data().open) { G.go('wandererAwaken'); return; }
     if (Invisible.available() && !Invisible.data().open) { G.go('invisibleAwaken'); return; }
     if (Malyandria.available() && !Malyandria.data().open) { G.go('malyandriaAwaken'); return; }
-    for (const p of Malyandria.mapPlanets()) {
+    if (Mermaid.available() && !Mermaid.data().open) { G.go('mermaidAwaken'); return; }
+    for (const p of Mermaid.mapPlanets()) {
       const [px, py] = mapPosition(p.id);
       if (Math.hypot(x - px, y - py) < 72) {
         if (!S.data.unlocked.includes(p.id)) {
@@ -81,6 +83,7 @@ G.scenes.map = {
       else if (p.stellar && first) G.go('stellarIntro');
       else if (p.invisible && first) G.go('invisibleIntro');
       else if (p.malyandria && first) G.go('malyandriaIntro');
+      else if (p.mermaid && first) G.go('mermaidIntro');
       else G.go(first ? 'arrive' : 'home', { planet: p.id });
     });
   },
@@ -184,14 +187,19 @@ G.scenes.map = {
       const [ix, iy] = MAP_POS.nevidimiya, [ax, ay] = MAP_POS.malyandria;
       ctx.save(); ctx.setLineDash([5, 8]); ctx.beginPath(); ctx.moveTo(ix, iy); ctx.quadraticCurveTo(1070, 15, ax, ay); ctx.lineWidth = this.reveal === MALYANDRIA_PLANET.id ? 8 : 4; ctx.strokeStyle = Malyandria.data().finale ? '#ffd23f' : '#ff9ad5'; ctx.stroke(); ctx.restore();
     }
+    if (Mermaid.data().open) {
+      const [ax, ay] = MAP_POS.malyandria, [px, py] = MAP_POS.perliya;
+      ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(1270, 245, px, py); ctx.lineWidth = this.reveal === MERMAID_PLANET.id ? 8 : 4; ctx.strokeStyle = Mermaid.data().finale ? '#8ff5e8' : '#7ee8ff'; ctx.stroke(); ctx.restore();
+    }
     // планеты
-    for (const p of Malyandria.mapPlanets()) {
+    for (const p of Mermaid.mapPlanets()) {
       const [px, py] = mapPosition(p.id), open = S.data.unlocked.includes(p.id) && !(this.reveal === p.id && this.revealK < 1);
       const cur = p.id === S.data.planet, r = (p.wanderer ? 39 : 46) + (cur ? 6 : 0);
       ctx.save(); if (!open) ctx.globalAlpha = 0.4;
       if (open) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(t * 2 + p.order) * 0.1; Art.ell(ctx, px, py, r * 1.6, r * 1.6); ctx.fillStyle = Art.rg(ctx, px, py, r * 1.6, p.sky[2], 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
       if (p.invisible) Invisible.planet(ctx, px, py, r, t);
       else if (p.malyandria) Malyandria.planet(ctx, px, py, r, t);
+      else if (p.mermaid) Mermaid.planet(ctx, px, py, r, t);
       else Depth.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null, t);
       ctx.restore();
       if (open) {

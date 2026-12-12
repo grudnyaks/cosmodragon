@@ -10,7 +10,7 @@ const MG = {
       this.lvl = GL(key); this.won = false; this.over = false; this.score = 0; this.T = 0;
       UI.homeButton(this);
       this.again = UI.add(this, { x: 640, y: 250, r: 64, icon: 'replay', color: '#41d982', pulse: true, hidden: true, onTap: () => G.go(key) });
-      this.dr = buddy();
+      this.dr = def.noDragon ? null : buddy();
       def.init && def.init.call(this, args || {});
       const say = typeof def.say === 'function' ? def.say.call(this) : def.say;
       if (say) Voice.say(say);
@@ -18,7 +18,7 @@ const MG = {
     sc.win = function (text, n) {
       if (this.won || this.over) return;
       this.won = true; GW(key);
-      Sound.win(); Sound.purr(1.4, { dragon: this.dr });
+      Sound.win(); if (this.dr) Sound.purr(1.4, { dragon: this.dr }); else Sound.chime(1.25);
       UI.reward(n || 6, 640, 400);
       for (let i = 0; i < 3; i++) setTimeout(() => G.burst(M.rnd(250, 1050), M.rnd(150, 400), { kind: 'confetti', n: 30, speed: 380 }), i * 250);
       Voice.say(text || 'Ура! Получилось!');

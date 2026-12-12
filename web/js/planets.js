@@ -221,6 +221,26 @@ const MALYANDRIA_PLANET = {
   intro: [], beaconText: 'Теперь у общего черновика галактики есть собственный маяк! Здесь всегда можно придумать и нарисовать что-то новое.'
 };
 
+// Перлия — самостоятельный подводный мир русалок; местных драконов здесь нет.
+const MERMAID_PLANET = {
+  id: 'perliya', mermaid: true, order: 19,
+  name: 'Перлия', of: 'планеты Перлия', mult: 1,
+  sky: ['#061c4c', '#087f9f', '#8ff5e8'], ground: ['#f5dca8', '#74c9bd', '#246b83'],
+  mount: '#55b7bd', mount2: '#285778', treatName: 'морские бусинки', treatGen: 'морских бусинок',
+  obstacle: 'jelly', critter: 'fish', beacon: ['#8ff5e8', '#ff9ad5'],
+  treats: ['pearl', 'shell', 'fishjelly', 'starfish', 'bubbletea', 'jelly'],
+  games: [
+    g('mercurrent', 'route', '#7ee8ff', 'Оживи течения'),
+    g('mercoral', 'palette', '#ff7eb6', 'Разбуди кораллы'),
+    g('merrescue', 'catch', '#41d982', 'Пузырьки для рыб'),
+    g('mercompass', 'puzzle', '#ffd23f', 'Жемчужный компас'),
+    g('merink', 'flashlight', '#b07cff', 'Чернильный след'),
+    g('merlights', 'fireflies', '#ff9a3c', 'Рыбы-фонарики'),
+    g('merbeam', 'crystals', '#7ee8ff', 'Луч в ракушках')
+  ],
+  intro: [], beaconText: 'Маяк Перлии сияет над живым морем! Жемчужина Жизни согревает кораллы, а русалки снова поют среди ярких течений.'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -312,6 +332,7 @@ PLANET_BY_ID[WANDERER_PLANET.id] = WANDERER_PLANET;
 PLANET_BY_ID[STELLAR_PLANET.id] = STELLAR_PLANET;
 PLANET_BY_ID[INVISIBLE_PLANET.id] = INVISIBLE_PLANET;
 PLANET_BY_ID[MALYANDRIA_PLANET.id] = MALYANDRIA_PLANET;
+PLANET_BY_ID[MERMAID_PLANET.id] = MERMAID_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

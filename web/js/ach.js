@@ -63,6 +63,9 @@ const ACH = (function () {
     { id: 'malyandriaOpen', title: 'Новый автор', desc: 'Создай портал на планету-черновик', icon: 'galaxy', ok: () => st('malyandriaOpen') >= 1 },
     { id: 'malyandria7', title: 'Семь идей', desc: 'Выиграй все 7 творческих игр Маляндрии', icon: 'star', goal: 7, val: () => typeof Malyandria !== 'undefined' ? Malyandria.count() : 0 },
     { id: 'malyandriaDone', title: 'Общий черновик', desc: 'Верни жителям Маляндрии их собственные идеи', icon: 'glow', ok: () => st('malyandriaDone') >= 1 },
+    { id: 'mermaidOpen', title: 'Зов из океана', desc: 'Открой подводную планету русалок', icon: 'galaxy', ok: () => st('mermaidOpen') >= 1 },
+    { id: 'mermaid7', title: 'Семь морских следов', desc: 'Выиграй все 7 игр Перлии', icon: 'star', goal: 7, val: () => typeof Mermaid !== 'undefined' ? Mermaid.count() : 0 },
+    { id: 'mermaidDone', title: 'Жемчужина Жизни', desc: 'Верни жемчужину и подари Блику собственный свет', icon: 'glow', ok: () => st('mermaidDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

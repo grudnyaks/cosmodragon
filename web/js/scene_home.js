@@ -85,6 +85,9 @@ G.scenes.home = {
     else if (typeof Malyandria !== 'undefined' && Malyandria.available() && !Malyandria.data().open) setTimeout(() => {
       if (G.scene === this && !this.busy) G.go('malyandriaAwaken');
     }, 900);
+    else if (typeof Mermaid !== 'undefined' && Mermaid.available() && !Mermaid.data().open) setTimeout(() => {
+      if (G.scene === this && !this.busy) G.go('mermaidAwaken');
+    }, 900);
     else if (P().secret) setTimeout(() => {
       if (G.scene !== this || this.busy) return;
       if (Mirror.finalDue()) G.go('mirrorStory', { chapter: 4 });
