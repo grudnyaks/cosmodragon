@@ -33,6 +33,8 @@ const World = {
       }
     });
     if (pd.id === 'wind') Depth.layer(ctx, 0.62, () => World.islands(ctx, t));
+    // Три разнесённых силуэта создают более глубокий, но по-прежнему лёгкий ландшафт.
+    Depth.layer(ctx, 0.24, () => { ctx.save(); ctx.globalAlpha = 0.42; World.ridge(ctx, 445, 0.008, 38, pd.mount2, 1.0, false); ctx.restore(); });
     // дальние и ближние горы
     Depth.layer(ctx, 0.38, () => World.ridge(ctx, 470, 0.011, 30, pd.mount2, 1.0, pd.id === 'fire'));
     if (pd.id === 'water') Depth.layer(ctx, 0.55, () => World.sea(ctx, t));

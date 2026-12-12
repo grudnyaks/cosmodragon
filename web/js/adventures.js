@@ -38,11 +38,17 @@ const ADV_STORIES = [
     count: () => Invisible.count(), planet: () => INVISIBLE_PLANET,
     hint: 'Лишняя тень появится после спасения Горячей звезды.'
   },
+  {
+    id: 'malyandria', title: 'Маляндрия', color: '#ff8fc8', dragon: 'mazok',
+    open: () => Malyandria.available() || Malyandria.data().open, done: () => Malyandria.data().finale,
+    count: () => Malyandria.count(), planet: () => MALYANDRIA_PLANET,
+    hint: 'Неизвестный альбомный лист появится после финала Невидимии.'
+  },
 ];
 
 const Adventures = {
   data(id) {
-    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : Stellar.data();
+    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : id === 'malyandria' ? Malyandria.data() : Stellar.data();
   },
   status(s) {
     if (s.id === 'intro') return s.status();
@@ -59,7 +65,7 @@ const Adventures = {
     if (s.id === 'intro') { G.go('intro'); return; }
     const d = this.data(s.id);
     if (!d.open) {
-      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : 'stellarAwaken');
+      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : 'stellarAwaken');
       return;
     }
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
@@ -70,21 +76,29 @@ const Adventures = {
     else if (p.wanderer && first) G.go('wandererIntro');
     else if (p.stellar && first) G.go('stellarIntro');
     else if (p.invisible && first) G.go('invisibleIntro');
+    else if (p.malyandria && first) G.go('malyandriaIntro');
     else G.go('home', { planet: s.id });
   },
   cards: [[250, 225], [640, 225], [1030, 225], [250, 475], [640, 475], [1030, 475]],
+  page: 0,
+  visible() { return ADV_STORIES.slice(this.page * 6, this.page * 6 + 6); },
+  card(i, count) { return count === 1 ? [640, 350] : this.cards[i]; },
 };
 
 G.scenes.adventures = {
   enter() {
-    UI.homeButton(this);
+    Adventures.page = 0; UI.homeButton(this);
     UI.add(this, { x: G.view.x1 - 70, y: 70, r: 46, icon: 'galaxy', color: '#8f6cf2', place: b => { b.x = G.view.x1 - 70; }, onTap: () => G.go('map') });
+    this.nextPage = UI.add(this, { x: 1090, y: 640, w: 250, h: 58, label: 'Ещё истории', icon: 'next', iconX: 88, fontSize: 23, color: '#ff7eb6', hidden: ADV_STORIES.length <= 6, onTap: () => { Adventures.page = 1; this.syncPages(); Sound.pop(1.1); } });
+    this.prevPage = UI.add(this, { x: 190, y: 640, w: 250, h: 58, label: 'Назад', icon: 'back', iconX: -88, fontSize: 23, color: '#8f6cf2', hidden: true, onTap: () => { Adventures.page = 0; this.syncPages(); Sound.pop(1); } });
     Voice.say('Это книга приключений. Здесь живут все открытые истории. Выбери карточку, чтобы продолжить или вспомнить любимую сказку!');
   },
+  syncPages() { this.nextPage.hidden = Adventures.page !== 0; this.prevPage.hidden = Adventures.page !== 1; },
   down(x, y) {
-    for (let i = 0; i < ADV_STORIES.length; i++) {
-      const c = Adventures.cards[i];
-      if (Math.abs(x - c[0]) < 175 && Math.abs(y - c[1]) < 94) { Adventures.visit(ADV_STORIES[i]); return; }
+    const visible = Adventures.visible();
+    for (let i = 0; i < visible.length; i++) {
+      const c = Adventures.card(i, visible.length);
+      if (Math.abs(x - c[0]) < 175 && Math.abs(y - c[1]) < 94) { Adventures.visit(visible[i]); return; }
     }
   },
   draw(ctx) {
@@ -93,9 +107,10 @@ G.scenes.adventures = {
     ctx.fillStyle = bg; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); Art.stars(ctx, 712, 160, t);
     UI.text(ctx, 'Книга приключений', 640, 48, 40, '#fff3c0', 'center', true);
     const beacons = PLANETS.filter(p => PS(p.id).beacon).length;
-    UI.text(ctx, 'Обычные маяки: ' + beacons + ' / 12  •  Истории: ' + ADV_STORIES.slice(1).filter(s => s.done()).length + ' / 5', 640, 99, 23, '#d8f5ff', 'center', false);
-    for (let i = 0; i < ADV_STORIES.length; i++) {
-      const s = ADV_STORIES[i], c = Adventures.cards[i], open = s.open(), done = s.done();
+    UI.text(ctx, 'Обычные маяки: ' + beacons + ' / 12  •  Истории: ' + ADV_STORIES.slice(1).filter(s => s.done()).length + ' / ' + (ADV_STORIES.length - 1), 640, 99, 23, '#d8f5ff', 'center', false);
+    const visible = Adventures.visible();
+    for (let i = 0; i < visible.length; i++) {
+      const s = visible[i], c = Adventures.card(i, visible.length), open = s.open(), done = s.done();
       ctx.save(); ctx.globalAlpha = open ? 1 : 0.58;
       Art.rr(ctx, c[0] - 175, c[1] - 94 + 7, 350, 188, 30); ctx.fillStyle = 'rgba(15,8,40,0.45)'; ctx.fill();
       Art.rr(ctx, c[0] - 175, c[1] - 94, 350, 188, 30); ctx.fillStyle = open ? 'rgba(255,252,238,0.96)' : 'rgba(95,79,130,0.92)'; ctx.fill();
@@ -109,7 +124,7 @@ G.scenes.adventures = {
       else if (open && s.id !== 'intro') Art.sparkle(ctx, c[0] + 145, c[1] - 65, 12, s.color, 0.9);
       ctx.restore();
     }
-    UI.text(ctx, 'Выбери историю • Пройденные сказки остаются навсегда', 640, 640, 22, '#fff3c0', 'center', false);
+    UI.text(ctx, 'Выбери историю • Пройденные сказки остаются навсегда', 640, 610, 21, '#fff3c0', 'center', false);
   },
 };
 

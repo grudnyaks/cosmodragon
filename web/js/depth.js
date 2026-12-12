@@ -9,8 +9,8 @@ const Depth = {
     const p = G.pointer, v = G.view;
     const inside = p.down && p.st != null && p.x >= v.x0 && p.x <= v.x1 && p.y >= v.y0 && p.y <= v.y1;
     const strength = p.down ? 1 : 0.42;
-    const tx = inside ? M.clamp((p.x - 640) / 640, -1, 1) * 10 * strength : this.hover ? this.hoverX * 4.2 : 0;
-    const ty = inside ? M.clamp((p.y - 350) / 350, -1, 1) * 6 * strength : this.hover ? this.hoverY * 2.5 : 0;
+    const tx = inside ? M.clamp((p.x - 640) / 640, -1, 1) * 14 * strength : this.hover ? this.hoverX * 5.4 : 0;
+    const ty = inside ? M.clamp((p.y - 350) / 350, -1, 1) * 8 * strength : this.hover ? this.hoverY * 3.2 : 0;
     const k = 1 - Math.exp(-Math.max(0, dt) * 3.8);
     this.x += (tx - this.x) * k; this.y += (ty - this.y) * k;
   },
@@ -39,9 +39,21 @@ const Depth = {
     g.addColorStop(1, 'rgba(5,3,32,0.3)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.45, r * 0.02, x - r * 0.2, y - r * 0.2, r * 0.95);
     g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(0.36, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    // Отражённый холодный свет снизу и тонкие облачные полосы усиливают объём.
+    g = ctx.createRadialGradient(x + r * 0.35, y + r * 0.65, 0, x + r * 0.3, y + r * 0.55, r * 0.7);
+    g.addColorStop(0, 'rgba(126,232,255,0.16)'); g.addColorStop(1, 'rgba(126,232,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.save(); ctx.globalAlpha = 0.13; ctx.lineCap = 'round';
+    const drift = Math.sin((t || 0) * 0.35 + x * 0.01) * r * 0.08 + this.x * 0.12;
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath(); ctx.moveTo(x - r * 0.9, y - r * 0.18 + i * r * 0.38);
+      ctx.bezierCurveTo(x - r * 0.35 + drift, y - r * 0.35 + i * r * 0.38, x + r * 0.25 + drift, y + i * r * 0.38, x + r * 0.9, y - r * 0.12 + i * r * 0.38);
+      ctx.lineWidth = Math.max(1.2, r * 0.09); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    }
+    ctx.restore(); ctx.restore();
     ctx.save(); ctx.globalAlpha *= 0.5; ctx.beginPath(); ctx.arc(x, y, r * 0.94, Math.PI * 1.08, Math.PI * 1.62);
-    ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.restore();
+    ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0.1, 1.12); ctx.strokeStyle = '#7ee8ff'; ctx.stroke(); ctx.restore();
   },
   haze(ctx, t) {
     const v = G.view;

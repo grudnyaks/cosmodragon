@@ -10,12 +10,19 @@ const S = {
   wandererDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, mapSlot: 0 }; },
   stellarDefaults() { return { stage: 'new', open: false, parts: 0, built: false, launched: false, met: false, chapter: 0, pending: false, finale: false }; },
   invisibleDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, nextHide: '' }; },
+  malyandriaDefaults() {
+    return {
+      stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, worldName: 'Маляндрия',
+      portal: { star: [], door: '', constellation: [] },
+      creations: { hills: [], bridges: [], mixes: [], flag: [], stars: [], islands: [], creatures: [] }
+    };
+  },
   gardenDefaults() { return { flowers: [], stars: [], created: 0 }; },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), invisible: this.invisibleDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -33,6 +40,7 @@ const S = {
     this.data.planets[WANDERER_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[WANDERER_PLANET.id] || {});
     this.data.planets[STELLAR_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[STELLAR_PLANET.id] || {});
     this.data.planets[INVISIBLE_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[INVISIBLE_PLANET.id] || {});
+    this.data.planets[MALYANDRIA_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[MALYANDRIA_PLANET.id] || {});
     this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
     this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
@@ -41,6 +49,10 @@ const S = {
     this.data.invisible = Object.assign(this.invisibleDefaults(), this.data.invisible || {});
     this.data.invisible.chapter = Math.max(0, Math.min(4, Math.floor(Number(this.data.invisible.chapter) || 0)));
     if (!['', 'star', 'rocket', 'kosmik'].includes(this.data.invisible.nextHide)) this.data.invisible.nextHide = '';
+    this.data.malyandria = Object.assign(this.malyandriaDefaults(), this.data.malyandria || {});
+    this.data.malyandria.chapter = Math.max(0, Math.min(4, Math.floor(Number(this.data.malyandria.chapter) || 0)));
+    if (!['Маляндрия', 'Рисундрия', 'Чудография'].includes(this.data.malyandria.worldName)) this.data.malyandria.worldName = 'Маляндрия';
+    MALYANDRIA_PLANET.name = this.data.malyandria.worldName;
     this.data.newyear = Object.assign(this.newYearDefaults(), this.data.newyear || {});
     this.data.newyear.shards = Object.assign({ beacon: false, mirror: false, garden: false }, this.data.newyear.shards || {});
     this.data.garden = Object.assign(this.gardenDefaults(), this.data.garden || {});
@@ -89,6 +101,7 @@ const S = {
     if (this.data.wanderer.open && !this.data.unlocked.includes(WANDERER_PLANET.id)) this.data.unlocked.push(WANDERER_PLANET.id);
     if (this.data.stellar.launched && !this.data.unlocked.includes(STELLAR_PLANET.id)) this.data.unlocked.push(STELLAR_PLANET.id);
     if (this.data.invisible.open && !this.data.unlocked.includes(INVISIBLE_PLANET.id)) this.data.unlocked.push(INVISIBLE_PLANET.id);
+    if (this.data.malyandria.open && !this.data.unlocked.includes(MALYANDRIA_PLANET.id)) this.data.unlocked.push(MALYANDRIA_PLANET.id);
     if (!PLANET_BY_ID[this.data.planet] || !this.data.unlocked.includes(this.data.planet)) this.data.planet = 'nyam';
     this.data.villain = Object.assign(this.villainDefaults(), this.data.villain || {});
     this.data.thief = Object.assign(this.thiefDefaults(), this.data.thief || {});
@@ -111,8 +124,9 @@ const S = {
   // Это нужно при частично записанном старом прогрессе; незавершённые истории не пропускаются.
   reconcileProgress() {
     const d = this.data, st = d.stats || (d.stats = {});
-    const m = d.mirror, s = d.storm, w = d.wanderer, z = d.stellar, n = d.invisible;
-    const nDone = n.finale || n.stage === 'done' || (st.invisibleDone || 0) > 0 || PS(INVISIBLE_PLANET.id).beacon;
+    const m = d.mirror, s = d.storm, w = d.wanderer, z = d.stellar, n = d.invisible, a = d.malyandria;
+    const aDone = a.finale || a.stage === 'done' || (st.malyandriaDone || 0) > 0 || PS(MALYANDRIA_PLANET.id).beacon;
+    const nDone = n.finale || n.stage === 'done' || (st.invisibleDone || 0) > 0 || PS(INVISIBLE_PLANET.id).beacon || aDone;
     const zDone = z.finale || z.stage === 'done' || (st.stellarDone || 0) > 0 || PS(STELLAR_PLANET.id).beacon || nDone;
     const wDone = w.finale || w.stage === 'done' || (st.wandererDone || 0) > 0 || PS(WANDERER_PLANET.id).beacon || zDone;
     const sDone = s.finale || s.stage === 'done' || (st.stormDone || 0) > 0 || PS(STORM_PLANET.id).beacon || wDone;
@@ -136,6 +150,10 @@ const S = {
     if (nDone) {
       Object.assign(n, { open: true, met: true, finale: true, pending: false, stage: 'done', chapter: 4 });
       st.invisibleOpen = Math.max(1, st.invisibleOpen || 0); st.invisibleDone = Math.max(1, st.invisibleDone || 0);
+    }
+    if (aDone) {
+      Object.assign(a, { open: true, met: true, finale: true, pending: false, stage: 'done', chapter: 4 });
+      st.malyandriaOpen = Math.max(1, st.malyandriaOpen || 0); st.malyandriaDone = Math.max(1, st.malyandriaDone || 0);
     }
     // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
     for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;
@@ -184,6 +202,7 @@ function GW(key) {
   else if (S.data.planet === WANDERER_PLANET.id && typeof Wanderer !== 'undefined') Wanderer.afterWin(key);
   else if (S.data.planet === STELLAR_PLANET.id && typeof Stellar !== 'undefined') Stellar.afterWin(key);
   else if (S.data.planet === INVISIBLE_PLANET.id && typeof Invisible !== 'undefined') Invisible.afterWin(key);
+  else if (S.data.planet === MALYANDRIA_PLANET.id && typeof Malyandria !== 'undefined') Malyandria.afterWin(key);
 }
 function stat(k, n) {
   const st = S.data.stats; st[k] = (st[k] || 0) + (n == null ? 1 : n);

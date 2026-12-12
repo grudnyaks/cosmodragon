@@ -60,6 +60,9 @@ const ACH = (function () {
     { id: 'invisibleOpen', title: 'Лишняя тень', desc: 'Найди вход на Невидимию по следам и стуку', icon: 'flashlight', ok: () => st('invisibleOpen') >= 1 },
     { id: 'invisible7', title: 'Зоркий искатель', desc: 'Выиграй все 7 игр Невидимии', icon: 'star', goal: 7, val: () => typeof Invisible !== 'undefined' ? Invisible.count() : 0 },
     { id: 'invisibleDone', title: 'Я тебя нашёл!', desc: 'Заверши большие прятки и прояви Невидимию', icon: 'glow', ok: () => st('invisibleDone') >= 1 },
+    { id: 'malyandriaOpen', title: 'Новый автор', desc: 'Создай портал на планету-черновик', icon: 'galaxy', ok: () => st('malyandriaOpen') >= 1 },
+    { id: 'malyandria7', title: 'Семь идей', desc: 'Выиграй все 7 творческих игр Маляндрии', icon: 'star', goal: 7, val: () => typeof Malyandria !== 'undefined' ? Malyandria.count() : 0 },
+    { id: 'malyandriaDone', title: 'Общий черновик', desc: 'Верни жителям Маляндрии их собственные идеи', icon: 'glow', ok: () => st('malyandriaDone') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

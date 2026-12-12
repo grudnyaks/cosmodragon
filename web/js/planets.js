@@ -201,6 +201,26 @@ const INVISIBLE_PLANET = {
   intro: [], beaconText: 'Невидимия больше не прячется одна! Находка сияет, а друзья продолжают весёлые прятки уже вместе.'
 };
 
+// Маляндрия — отдельная творческая планета, не входит в двенадцать обычных миров.
+const MALYANDRIA_PLANET = {
+  id: 'malyandria', malyandria: true, order: 18,
+  name: 'Маляндрия', of: 'планеты Маляндрия', mult: 1,
+  sky: ['#514579', '#c7b4df', '#fff6dc'], ground: ['#fffdf4', '#e9ddf2', '#b7a4cf'],
+  mount: '#e6d8ed', mount2: '#aa96c1', treatName: 'цветные крошки', treatGen: 'цветных крошек',
+  obstacle: 'blot', critter: 'butterfly', beacon: ['#ff8fc8', '#7ee8ff'],
+  treats: ['starcandy', 'rainbowstar', 'dragee', 'mooncookie', 'glowberry', 'icecrystal'],
+  games: [
+    g('malpaint', 'puzzle', '#ff7eb6', 'Раскрась холмы'),
+    g('malbridge', 'route', '#ffd23f', 'Нарисуй мосты'),
+    g('malmix', 'crystals', '#b07cff', 'Волшебные краски'),
+    g('malflag', 'map', '#ff9a3c', 'Флаг планеты'),
+    g('malstars', 'constellation', '#7ee8ff', 'Своё созвездие'),
+    g('malislands', 'fireflies', '#41d982', 'Придумай острова'),
+    g('malcreatures', 'flashlight', '#ff8fc8', 'Оживи эскизы')
+  ],
+  intro: [], beaconText: 'Теперь у общего черновика галактики есть собственный маяк! Здесь всегда можно придумать и нарисовать что-то новое.'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -274,8 +294,13 @@ const DRAGONS = [
     body: '#ffb52e', hi: '#fff3a0', shade: '#e85b35', belly: '#fff4c8', bellyHi: '#ffffff', spot: '#7ee8ff', horn: '#d8fbff', hornShade: '#65b8d8',
     wing: '#ff8a55', wingMem: '#b8fff0', iris: ['#ffffff', '#41d9e8', '#165a98'], claw: '#fff3a0', tip: 'glow', marks: 'stars', extra: 'crystals' },
   { id: 'nahodka', planet: 'nevidimiya', name: 'Находка', acc: 'Находку', gen: 'Находки', dat: 'Находке', voice: 'wind',
-    body: '#78d8c8', hi: '#d8fff4', shade: '#426b9c', belly: '#f1e8ff', bellyHi: '#ffffff', spot: '#ff9ad5', horn: '#fff3a0', hornShade: '#b08a4a',
-    wing: '#776ac2', wingMem: '#b8fff0', iris: ['#ffffff', '#ff8ad8', '#4a277a'], claw: '#fff3a0', tip: 'star', marks: 'stars', wingType: 'feather', extra: 'antennae' },
+    body: '#78d8c8', hi: '#d8fff4', shade: '#426b9c', belly: '#f1e8ff', bellyHi: '#ffffff', spot: '#ff9ad5',
+    horn: '#fff3a0', hornShade: '#b08a4a', wing: '#776ac2', wingMem: '#b8fff0', iris: ['#ffffff', '#ff8ad8', '#4a277a'],
+    claw: '#fff3a0', tip: 'star', marks: 'stars', wingType: 'feather', extra: 'antennae' },
+  { id: 'mazok', planet: 'malyandria', name: 'Мазок', acc: 'Мазка', gen: 'Мазка', dat: 'Мазку', voice: 'rainbow',
+    body: '#f6e7ff', hi: '#ffffff', shade: '#9d79bd', belly: '#fff4c8', bellyHi: '#ffffff', spot: '#ff7eb6',
+    horn: '#7ee8ff', hornShade: '#6b7bb8', wing: '#b07cff', wingMem: '#ffd6ec', iris: ['#ffffff', '#41d9c8', '#4a277a'],
+    claw: '#ffd23f', tip: 'star', marks: 'freckles', wingType: 'feather', extra: 'antennae' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -286,6 +311,7 @@ PLANET_BY_ID[STORM_PLANET.id] = STORM_PLANET;
 PLANET_BY_ID[WANDERER_PLANET.id] = WANDERER_PLANET;
 PLANET_BY_ID[STELLAR_PLANET.id] = STELLAR_PLANET;
 PLANET_BY_ID[INVISIBLE_PLANET.id] = INVISIBLE_PLANET;
+PLANET_BY_ID[MALYANDRIA_PLANET.id] = MALYANDRIA_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {
