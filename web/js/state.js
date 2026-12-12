@@ -9,11 +9,12 @@ const S = {
   stormDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, battles: 0, pending: false, friend: false, finale: false }; },
   wandererDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, mapSlot: 0 }; },
   stellarDefaults() { return { stage: 'new', open: false, parts: 0, built: false, launched: false, met: false, chapter: 0, pending: false, finale: false }; },
+  gardenDefaults() { return { flowers: [], stars: [], created: 0 }; },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), lairGames: [],
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -21,6 +22,7 @@ const S = {
   load() {
     let d = {};
     try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { d = {}; }
+    const legacyStoryBeacons = d.beaconV2 !== true;
     if (d.v === 3) { d.v = 4; d.unlocked = ['nyam']; d.planet = 'nyam'; if (d.planets && d.planets.nyam) d.planets.nyam.earned = d.planets.nyam.treats || 0; }
     else if (d.v !== 4) d = this.migrate(d);
     this.data = Object.assign(this.defaults(), d);
@@ -36,6 +38,36 @@ const S = {
     this.data.stellar.parts = Math.max(0, Math.min(20, Math.floor(Number(this.data.stellar.parts) || 0)));
     this.data.newyear = Object.assign(this.newYearDefaults(), this.data.newyear || {});
     this.data.newyear.shards = Object.assign({ beacon: false, mirror: false, garden: false }, this.data.newyear.shards || {});
+    this.data.garden = Object.assign(this.gardenDefaults(), this.data.garden || {});
+    const gardenItems = (items, kind, max) => (Array.isArray(items) ? items : []).slice(0, max).map((o, i) => {
+      if (!o || !Number.isFinite(Number(o.x)) || !Number.isFinite(Number(o.y))) return null;
+      const star = kind === 'star';
+      return {
+        x: Math.max(110, Math.min(1170, Number(o.x))),
+        y: Math.max(star ? 125 : 385, Math.min(star ? 360 : 585, Number(o.y))),
+        color: /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : (star ? '#fff3a0' : ['#ff7eb6', '#7ee8ff', '#ffd23f', '#b07cff'][i % 4]),
+        size: Math.max(0.7, Math.min(1.4, Number(o.size) || 1)),
+        phase: Number(o.phase) || i * 0.73,
+      };
+    }).filter(Boolean);
+    this.data.garden.flowers = gardenItems(this.data.garden.flowers, 'flower', 60);
+    this.data.garden.stars = gardenItems(this.data.garden.stars, 'star', 40);
+    this.data.garden.created = Math.max(0, Math.min(1000000, Math.floor(Number(this.data.garden.created) || 0)));
+    // До новой цели маяк включался самим финалом. Такие старые маяки не гасим.
+    if (legacyStoryBeacons) {
+      const st = this.data.stats || {};
+      const legacyDone = (block, id, statKey) => block.finale || block.stage === 'done' || (st[statKey] || 0) > 0 || PS(id).beacon;
+      // Как и прежнее восстановление, завершённый поздний эпизод доказывает финалы всех предыдущих.
+      const zDone = legacyDone(this.data.stellar, STELLAR_PLANET.id, 'stellarDone');
+      const wDone = legacyDone(this.data.wanderer, WANDERER_PLANET.id, 'wandererDone') || zDone;
+      const sDone = legacyDone(this.data.storm, STORM_PLANET.id, 'stormDone') || wDone;
+      const mDone = legacyDone(this.data.mirror, SECRET_PLANET.id, 'mirrorDone') || sDone;
+      if (mDone) PS(SECRET_PLANET.id).beacon = true;
+      if (sDone) PS(STORM_PLANET.id).beacon = true;
+      if (wDone) PS(WANDERER_PLANET.id).beacon = true;
+      if (zDone) PS(STELLAR_PLANET.id).beacon = true;
+    }
+    this.data.beaconV2 = true;
     this.data.lairGames = Array.isArray(this.data.lairGames) ? this.data.lairGames.filter(k => ['shipunSnake', 'shipunCatch', 'shipunKeys'].includes(k)) : [];
     // Победы в удалённых музыкальных повторениях переносим в новые механики.
     for (const id in this.data.planets) {
@@ -79,19 +111,19 @@ const S = {
     const mDone = m.finale || m.stage === 'done' || (st.mirrorDone || 0) > 0 || PS(SECRET_PLANET.id).beacon || sDone;
     if (mDone) {
       Object.assign(m, { open: true, finale: true, stage: 'done', chapter: Math.max(5, m.chapter || 0) });
-      PS(SECRET_PLANET.id).beacon = true; st.mirrorOpen = Math.max(1, st.mirrorOpen || 0); st.mirrorDone = Math.max(1, st.mirrorDone || 0);
+      st.mirrorOpen = Math.max(1, st.mirrorOpen || 0); st.mirrorDone = Math.max(1, st.mirrorDone || 0);
     }
     if (sDone) {
       Object.assign(s, { open: true, met: true, finale: true, friend: true, pending: false, stage: 'done', chapter: Math.max(5, s.chapter || 0), battles: Math.max(3, s.battles || 0) });
-      PS(STORM_PLANET.id).beacon = true; st.stormOpen = Math.max(1, st.stormOpen || 0); st.stormDone = Math.max(1, st.stormDone || 0);
+      st.stormOpen = Math.max(1, st.stormOpen || 0); st.stormDone = Math.max(1, st.stormDone || 0);
     }
     if (wDone) {
       Object.assign(w, { open: true, met: true, finale: true, pending: false, stage: 'done', chapter: Math.max(4, w.chapter || 0) });
-      PS(WANDERER_PLANET.id).beacon = true; st.wandererOpen = Math.max(1, st.wandererOpen || 0); st.wandererDone = Math.max(1, st.wandererDone || 0);
+      st.wandererOpen = Math.max(1, st.wandererOpen || 0); st.wandererDone = Math.max(1, st.wandererDone || 0);
     }
     if (zDone) {
       Object.assign(z, { open: true, parts: 20, built: true, launched: true, met: true, finale: true, pending: false, stage: 'done', chapter: Math.max(4, z.chapter || 0) });
-      PS(STELLAR_PLANET.id).beacon = true; st.stellarOpen = Math.max(1, st.stellarOpen || 0); st.stellarLaunch = Math.max(1, st.stellarLaunch || 0); st.stellarDone = Math.max(1, st.stellarDone || 0);
+      st.stellarOpen = Math.max(1, st.stellarOpen || 0); st.stellarLaunch = Math.max(1, st.stellarLaunch || 0); st.stellarDone = Math.max(1, st.stellarDone || 0);
     }
     // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
     for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;

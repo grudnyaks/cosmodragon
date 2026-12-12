@@ -65,7 +65,7 @@ const Stellar = {
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    PS(STELLAR_PLANET.id).beacon = true; S.save(); stat('stellarDone'); Ach.check();
+    S.save(); stat('stellarDone'); Ach.check();
   },
   homeLine() {
     const d = this.data(), n = this.count();
@@ -326,6 +326,8 @@ G.scenes.stellarFinale = {
     UI.homeButton(this);
     this.nextBtn = UI.add(this, { x: 1190, y: 640, r: 50, icon: 'next', color: '#41d982', pulse: true, hidden: !this.done,
       onTap: () => { Voice.stop(); G.go('home', { planet: STELLAR_PLANET.id }); } });
+    this.gardenBtn = UI.add(this, { x: 640, y: 640, w: 330, h: 68, label: 'В световой сад', icon: 'glow', iconX: -132, fontSize: 25, color: '#41d982', pulse: true, hidden: !this.done,
+      onTap: () => { Voice.stop(); G.go('lightGarden'); } });
     Voice.say(this.done ? 'Сердце звезды горит! Световые сады проснулись, а Лучик больше не один.' : 'Семь тепловых потоков готовы! Коснись каждого большого пузыря, чтобы наполнить его живым теплом.');
   },
   node(i) { const a = -Math.PI / 2 + i * Math.PI * 2 / 7; return [640 + Math.cos(a) * 375, 385 + Math.sin(a) * 205]; },
@@ -341,7 +343,7 @@ G.scenes.stellarFinale = {
         }
       }
     } else if (Math.hypot(x - 640, y - 385) < 100) {
-      this.done = true; Stellar.finish(); this.nextBtn.hidden = false; Sound.magic(); Sound.win();
+      this.done = true; Stellar.finish(); this.nextBtn.hidden = false; this.gardenBtn.hidden = false; Sound.magic(); Sound.win();
       for (let i = 0; i < 5; i++) setTimeout(() => G.burst(M.rnd(240, 1040), M.rnd(160, 500), { kind: 'confetti', n: 45, speed: 320 }), i * 180);
       Voice.say('Получилось! Живое тепло прошло сквозь пыль, и сердце звезды снова зажглось! Лучик согревает световые сады и празднует вместе с новыми друзьями!');
     }

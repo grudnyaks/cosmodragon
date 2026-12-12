@@ -56,6 +56,7 @@ const ACH = (function () {
     { id: 'rocket20', title: 'Двадцать деталей', desc: 'Собери и запусти прочную ракету', icon: 'rocket', goal: 20, val: () => st('rocketParts') },
     { id: 'stellar7', title: 'Проводник тепла', desc: 'Выиграй все 7 игр Горячей звезды', icon: 'star', goal: 7, val: () => typeof Stellar !== 'undefined' ? Stellar.count() : 0 },
     { id: 'stellarDone', title: 'Сердце горячей звезды', desc: 'Зажги звезду пузырями Лучика', icon: 'galaxy', ok: () => st('stellarDone') >= 1 },
+    { id: 'lightGarden', title: 'Садовник звёзд', desc: 'Вырасти 7 цветов и создай 7 звёзд в световом саду', icon: 'glow', ok: () => S.data.garden && S.data.garden.flowers.length >= 7 && S.data.garden.stars.length >= 7 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

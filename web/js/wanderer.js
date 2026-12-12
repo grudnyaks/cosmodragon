@@ -62,7 +62,7 @@ const Wanderer = {
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    PS(WANDERER_PLANET.id).beacon = true; S.save(); stat('wandererDone');
+    S.save(); stat('wandererDone');
   },
   homeLine() {
     const d = this.data(), n = this.count();

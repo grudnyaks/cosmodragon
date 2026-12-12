@@ -410,8 +410,8 @@ G.scenes.newyearSecret = {
   home.enter = function () {
     oldEnter.apply(this, arguments);
     if (NewYear.active() || NewYear.hasMemory()) {
-      this.nyBtn = UI.add(this, { x: G.view.x0 + 52 + 8 * 78, y: 56, r: 35, color: NewYear.active() ? '#4f9bd8' : '#7868a8', pulse: NewYear.active() && !NewYear.data().complete,
-        place: b => { b.x = G.view.x0 + 52 + 8 * 78; b.y = 56; },
+      this.nyBtn = UI.add(this, { x: G.view.x0 + 52 + 9 * 78, y: 56, r: 35, color: NewYear.active() ? '#4f9bd8' : '#7868a8', pulse: NewYear.active() && !NewYear.data().complete,
+        place: b => { b.x = G.view.x0 + 52 + 9 * 78; b.y = 56; },
         draw: ctx => NewYear.active() ? NewYear.snowflakeIcon(ctx, 0, 0, 0.85, '#ffffff') : NewYear.snowGlobe(ctx, 0, 0, 0.13, G.t, NewYear.data().secret),
         onTap: () => { Voice.stop(); G.go(NewYear.active() ? 'newyear' : 'newyearMemory'); } });
       if (NewYear.active() && NewYear.data().stage === 0) setTimeout(() => { if (G.scene === this && !this.busy) G.toast('На маяке появился снежный след!', 'star'); }, 2400);

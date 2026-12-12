@@ -20,6 +20,7 @@ G.scenes.map = {
     const [sx, sy] = this.stellarPage && S.data.planet !== STELLAR_PLANET.id ? [175, 565] : mapPosition(S.data.planet);
     this.ship = { x: sx, y: sy - 64, rot: 0 };
     UI.homeButton(this);
+    UI.add(this, { x: 190, y: 665, w: 300, h: 62, label: 'Приключения', icon: 'memory', iconX: -112, fontSize: 23, color: '#ff7eb6', onTap: () => { Voice.stop(); G.go('adventures'); } });
     this.pageBtn = UI.add(this, { x: 1090, y: 665, w: 300, h: 62, label: this.stellarPage ? 'Основная карта' : 'Звёздное поле', icon: 'galaxy', iconX: -112, fontSize: 23, color: '#ff8a3c', pulse: true, hidden: !Stellar.data().launched,
       onTap: () => this.setPage(this.stellarPage ? 0 : 1) });
     this.workBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Мастерская: ' + Stellar.data().parts + ' / 20', icon: 'rocket', iconX: -140, fontSize: 23, color: '#8f6cf2', pulse: Stellar.data().built, hidden: !(Stellar.data().open && !Stellar.data().launched),

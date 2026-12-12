@@ -50,7 +50,8 @@ G.scenes.home = {
     UI.add(this, { x: tx(4), y: 56, r: 33, icon: 'trophy', color: '#ff7eb6', onTap: () => { Voice.stop(); G.go('ach'); } });
     UI.add(this, { x: tx(5), y: 56, r: 33, icon: 'hat', color: '#ffd23f', onTap: () => { Voice.stop(); G.go('wardrobe'); } });
     UI.add(this, { x: tx(6), y: 56, r: 33, icon: 'palette', color: '#41d982', onTap: () => { Voice.stop(); G.go('paint'); } });
-    this.updBtn = UI.add(this, { x: tx(7), y: 56, r: 33, icon: 'update', color: '#41d982', pulse: true, hidden: !G.updateReady, onTap: () => { if (window.Android && Android.reload) Android.reload(); else location.reload(); } });
+    UI.add(this, { x: tx(7), y: 56, r: 33, icon: 'memory', color: '#ff7eb6', pulse: Stellar.data().finale, onTap: () => { Voice.stop(); G.go('adventures'); } });
+    this.updBtn = UI.add(this, { x: tx(8), y: 56, r: 33, icon: 'update', color: '#41d982', pulse: true, hidden: !G.updateReady, onTap: () => { if (window.Android && Android.reload) Android.reload(); else location.reload(); } });
     this.rescueBtn = UI.add(this, { x: 640, y: 180, w: 470, h: 84, label: 'Спасти дракончиков!', icon: 'sword', iconX: -185, fontSize: 32, color: '#ff3b5c', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go(V().villain === 'comet' ? 'comet' : 'rescue'); } });
     // маяк планеты
@@ -60,6 +61,8 @@ G.scenes.home = {
       onTap: () => { Voice.stop(); G.go('map', { reveal: nx && nx.id }); } });
     this.stellarBtn = UI.add(this, { x: 640, y: 180, w: 520, h: 84, label: 'Прочная ракета', icon: 'rocket', iconX: -205, fontSize: 30, color: '#ff8a3c', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go('stellarWorkshop'); } });
+    this.gardenBtn = UI.add(this, { x: 640, y: 180, w: 430, h: 80, label: 'Световой сад', icon: 'glow', iconX: -165, fontSize: 30, color: '#41d982', pulse: true, hidden: true,
+      onTap: () => { Voice.stop(); G.go('lightGarden'); } });
     // злодеи: Шипун (или Шкода) — по победам; воришка — на дальних планетах
     if (Egg.due()) setTimeout(() => { if (G.scene === this && !this.busy) G.go('hatch'); }, 1200);
     // Если Зазеркалье было пройдено до обновления, подхватываем следующую историю без обязательного поиска на карте.
@@ -102,6 +105,12 @@ G.scenes.home = {
   present() { return this.here.filter(d => !isTaken(d.id) && !this.drs[d.id].carried).map(d => d.id); },
   hello() {
     if (G.scene !== this || this.busy) return;
+    const storyDone = P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().stellar ? Stellar.data().finale : false;
+    if (storyDone && !PS().beacon) {
+      const left = Math.max(0, BEACON_GOAL - (PS().earned || 0));
+      Voice.say(left ? 'История завершена! Собери ещё ' + left + ' ' + P().treatGen + ', чтобы зажечь местный маяк. Следующее приключение уже можно искать в книге!' : 'Все угощения для маяка собраны! Нажми на большую кнопку и зажги его!');
+      return;
+    }
     if (P().secret) { Voice.say(Mirror.homeLine()); return; }
     if (P().storm) { Voice.say(Storm.homeLine()); return; }
     if (P().wanderer) { Voice.say(Wanderer.homeLine()); return; }
@@ -144,10 +153,10 @@ G.scenes.home = {
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
-    if (P().secret && !Mirror.data().finale) return Voice.say('Этот маяк пока смотрит только в нашу сторону. Играй с Зеркаликом — вместе вы направите свет на обе стороны!');
-    if (P().storm && !Storm.data().finale) return Voice.say('Маяк Цветляндии зажжётся, когда Грозовик раскается и вернёт всех дракончиков. Защищай Ягодку и играй в цветочные игры!');
-    if (P().wanderer && !Wanderer.data().finale) return Voice.say('Этот маяк зажжётся, когда все двенадцать огней соединятся в навигационную сеть. Помоги Рулю восстановить карту!');
-    if (P().stellar && !Stellar.data().finale) return Voice.say('Маяк зажжётся вместе с сердцем звезды. Восстанови семь тепловых потоков и наполни пузыри Лучика живым теплом!');
+    if (P().secret && !Mirror.data().finale) return Voice.say('Сначала помоги Зеркалику завершить историю. После финала собери сто угощений и зажги местный маяк!');
+    if (P().storm && !Storm.data().finale) return Voice.say('Сначала защити Ягодку и заверши историю. После финала собери сто угощений для местного маяка!');
+    if (P().wanderer && !Wanderer.data().finale) return Voice.say('Сначала помоги Рулю восстановить карту. После финала собери сто угощений и зажги местный маяк!');
+    if (P().stellar && !Stellar.data().finale) return Voice.say('Сначала зажги сердце звезды. После финала собери сто угощений для местного маяка!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -155,7 +164,7 @@ G.scenes.home = {
   },
   lightBeacon() {
     const ps = PS();
-    if (ps.beacon || this.busy || !this.canLight()) return;
+    if (ps.beacon || this.busy || !this.canLight() || (ps.earned || 0) < BEACON_GOAL) return;
     ps.beacon = true; this.bc.light = 0;
     const nx = nextPlanet(P().id);
     if (nx && !S.data.unlocked.includes(nx.id)) S.data.unlocked.push(nx.id);
@@ -340,6 +349,7 @@ G.scenes.home = {
     const sd = Stellar.data();
     this.stellarBtn.label = sd.built ? 'Запустить прочную ракету!' : 'Детали ракеты: ' + sd.parts + ' / 20';
     this.stellarBtn.hidden = !(sd.open && !sd.launched && !P().stellar && !this.busy && this.rescueBtn.hidden && this.beaconBtn.hidden && this.flyBtn.hidden);
+    this.gardenBtn.hidden = !(P().stellar && sd.finale && !this.busy && this.beaconBtn.hidden);
     this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open) || (Wanderer.available() && !Wanderer.data().open) || (Stellar.available() && !Stellar.data().open) || (sd.built && !sd.launched));
   },
   draw(ctx) {
@@ -392,9 +402,12 @@ G.scenes.home = {
   // маяк: башня наполняется светом по мере сбора вкусняшек
   drawBeacon(ctx, t) {
     const ps = PS(), pd = P(), story = pd.secret || pd.storm || pd.wanderer || pd.stellar;
-    // В сюжетных эпизодах маяк зависит от семи уникальных игр и финала, а не от угощений.
-    const value = pd.secret ? Mirror.count() : pd.storm ? Storm.count() : pd.wanderer ? Wanderer.count() : pd.stellar ? Stellar.count() : (ps.earned || 0);
-    const goal = story ? 7 : BEACON_GOAL, k = Math.min(1, value / goal), lit = ps.beacon;
+    const finale = pd.secret ? Mirror.data().finale : pd.storm ? Storm.data().finale : pd.wanderer ? Wanderer.data().finale : pd.stellar ? Stellar.data().finale : false;
+    // До финала показываем семь сюжетных игр, после него — долгую цель из угощений.
+    const games = pd.secret ? Mirror.count() : pd.storm ? Storm.count() : pd.wanderer ? Wanderer.count() : pd.stellar ? Stellar.count() : 0;
+    const storyGames = story && !finale;
+    const value = storyGames ? games : (ps.earned || 0);
+    const goal = storyGames ? 7 : BEACON_GOAL, k = Math.min(1, value / goal), lit = ps.beacon;
     Art.beacon(ctx, BEACON_X, 520, 0.72, lit, t, pd.beacon);
     if (!lit) {
       const x = BEACON_X, y0 = 470, h = 120;

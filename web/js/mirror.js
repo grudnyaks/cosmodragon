@@ -56,7 +56,7 @@ const Mirror = {
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.stage = 'done'; d.chapter = 5;
-    PS('mirror').beacon = true; S.save(); stat('mirrorDone');
+    S.save(); stat('mirrorDone');
   },
   arch(ctx, x, y, s, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);

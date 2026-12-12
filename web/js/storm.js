@@ -63,7 +63,7 @@ const Storm = {
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.friend = true; d.pending = false; d.stage = 'done'; d.chapter = 5;
-    PS(STORM_PLANET.id).beacon = true; S.save(); stat('stormDone');
+    S.save(); stat('stormDone');
   },
   homeLine() {
     const d = this.data(), n = this.count();
