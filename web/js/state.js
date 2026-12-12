@@ -151,7 +151,7 @@ function PS(id) { return S.data.planets[id || S.data.planet]; }
 function PD() { return dragonsOf(S.data.planet); }
 function T() { return S.data.thief; }
 // сколько вкусняшек нужно, чтобы зажечь маяк планеты
-const BEACON_GOAL = 100;
+const BEACON_GOAL = 50;
 function V() { return S.data.villain; }
 function isTaken(id) { return V().taken.includes(id); }
 // Дракончик-напарник в мини-играх: тот, кого гладили последним, если он не у Змея

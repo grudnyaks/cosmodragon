@@ -213,6 +213,7 @@ const G = {
     // каждая часть кадра защищена: ошибка в одной не стирает остальные
     const safe = (f) => { ctx.save(); try { f(); } catch (e) { if (!G.errLog) G.errLog = []; if (G.errLog.length < 20) G.errLog.push(G.sceneName + ': ' + e.message); console.error(e); } ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
     if (s) {
+      if (typeof Depth !== 'undefined') safe(() => Depth.update(dt));
       safe(() => s.update && s.update(dt));
       safe(() => s.draw && s.draw(ctx));
       safe(() => { if (s.buttons) for (const b of s.buttons) if (!b.hidden) UI.drawButton(ctx, b); });

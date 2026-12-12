@@ -166,11 +166,11 @@ G.scenes.home = {
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
-    if (P().secret && !Mirror.data().finale) return Voice.say('Сначала помоги Зеркалику завершить историю. После финала собери сто угощений и зажги местный маяк!');
-    if (P().storm && !Storm.data().finale) return Voice.say('Сначала защити Ягодку и заверши историю. После финала собери сто угощений для местного маяка!');
-    if (P().wanderer && !Wanderer.data().finale) return Voice.say('Сначала помоги Рулю восстановить карту. После финала собери сто угощений и зажги местный маяк!');
-    if (P().stellar && !Stellar.data().finale) return Voice.say('Сначала зажги сердце звезды. После финала собери сто угощений для местного маяка!');
-    if (P().invisible && !Invisible.data().finale) return Voice.say('Сначала заверши большие прятки и найди Находку. После финала собери сто угощений для местного маяка!');
+    if (P().secret && !Mirror.data().finale) return Voice.say('Сначала помоги Зеркалику завершить историю. После финала собери ' + BEACON_GOAL + ' угощений и зажги местный маяк!');
+    if (P().storm && !Storm.data().finale) return Voice.say('Сначала защити Ягодку и заверши историю. После финала собери ' + BEACON_GOAL + ' угощений для местного маяка!');
+    if (P().wanderer && !Wanderer.data().finale) return Voice.say('Сначала помоги Рулю восстановить карту. После финала собери ' + BEACON_GOAL + ' угощений и зажги местный маяк!');
+    if (P().stellar && !Stellar.data().finale) return Voice.say('Сначала зажги сердце звезды. После финала собери ' + BEACON_GOAL + ' угощений для местного маяка!');
+    if (P().invisible && !Invisible.data().finale) return Voice.say('Сначала заверши большие прятки и найди Находку. После финала собери ' + BEACON_GOAL + ' угощений для местного маяка!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -380,6 +380,7 @@ G.scenes.home = {
     else if (P().invisible) Invisible.hideout(ctx, CAVE_X, 610, 1, t);
     else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
     const rk = this.rk;
+    if (!Egg.hatched()) Depth.shadow(ctx, 170, World.GROUND + 29, 92, 19, 0.24 * Math.max(0.15, 1 - rk.lift / 500));
     if (Egg.hatched()) {
       // вместо ракеты — звёздный дракон Космик и скорлупки рядом
       for (const [sx, r] of [[70, 0.4], [250, -0.6], [110, 2.4]]) { ctx.save(); ctx.translate(sx, World.GROUND + 18); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-8, -16); ctx.lineTo(10, -10); ctx.lineTo(22, 6); ctx.lineTo(0, 10); ctx.closePath(); ctx.fillStyle = '#eef0f8'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#6a6e8a'; ctx.stroke(); ctx.restore(); }

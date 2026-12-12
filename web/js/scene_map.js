@@ -115,8 +115,13 @@ G.scenes.map = {
     const t = G.t, v = G.view;
     const g = ctx.createLinearGradient(0, v.y0, 0, v.y1); g.addColorStop(0, '#04021a'); g.addColorStop(1, '#1a0f4a');
     ctx.fillStyle = g; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-    for (const [nx, ny, r, c] of [[300, 200, 300, '#ff7eb6'], [900, 400, 360, '#4fb7ff'], [640, 650, 300, '#b07cff']]) { ctx.save(); ctx.globalAlpha = 0.16; Art.ell(ctx, nx, ny, r, r * 0.6); ctx.fillStyle = Art.rg(ctx, nx, ny, r, c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
-    Art.stars(ctx, 91, 200, t);
+    Depth.layer(ctx, 0.24, () => {
+      for (const [nx, ny, r, c] of [[300, 200, 300, '#ff7eb6'], [900, 400, 360, '#4fb7ff'], [640, 650, 300, '#b07cff']]) { ctx.save(); ctx.globalAlpha = 0.16; Art.ell(ctx, nx, ny, r, r * 0.6); ctx.fillStyle = Art.rg(ctx, nx, ny, r, c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
+    });
+    Depth.layer(ctx, 0.18, () => Art.stars(ctx, 91, 70, t));
+    Depth.layer(ctx, 0.48, () => Art.stars(ctx, 137, 70, t * 1.04));
+    Depth.layer(ctx, 0.9, () => Art.stars(ctx, 211, 60, t * 1.08));
+    Depth.atmosphere(ctx, t);
     if (this.stellarPage) { this.drawStellarPage(ctx); return; }
     UI.text(ctx, 'Карта галактики', 640, 52, 38, '#ffd6f0', 'center', true);
     // лучи маяков между планетами
@@ -179,7 +184,7 @@ G.scenes.map = {
       ctx.save(); if (!open) ctx.globalAlpha = 0.4;
       if (open) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(t * 2 + p.order) * 0.1; Art.ell(ctx, px, py, r * 1.6, r * 1.6); ctx.fillStyle = Art.rg(ctx, px, py, r * 1.6, p.sky[2], 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
       if (p.invisible) Invisible.planet(ctx, px, py, r, t);
-      else Art.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null);
+      else Depth.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null, t);
       ctx.restore();
       if (open) {
         const ds = dragonsOf(p.id);

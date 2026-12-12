@@ -33,7 +33,8 @@
     const lift = o.lift || 0, fly = !!o.flying;
     ctx.save(); ctx.translate(x, y);
     // тень на земле
-    ctx.save(); ctx.globalAlpha = 0.28 * Math.max(0.3, 1 - lift / 400); ell(ctx, 0, 0, 105 * s * (1 - lift / 600), 17 * s, '#0a0520'); ctx.restore();
+    if (typeof Depth !== 'undefined') Depth.shadow(ctx, 0, 0, 112 * s * Math.max(0.25, 1 - lift / 600), 20 * s, 0.3 * Math.max(0.3, 1 - lift / 400));
+    else { ctx.save(); ctx.globalAlpha = 0.28 * Math.max(0.3, 1 - lift / 400); ell(ctx, 0, 0, 105 * s * (1 - lift / 600), 17 * s, '#0a0520'); ctx.restore(); }
     ctx.translate(0, -lift);
     ctx.scale(s * (1 + sq * 0.12 + breathe * 0.3), s * (1 - sq * 0.12 + breathe));
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -462,7 +463,8 @@
       default: armL = 0.35 + Math.sin(t * 2) * 0.05; armR = -0.35 - Math.sin(t * 2) * 0.05;
     }
     ctx.save(); ctx.translate(x, y);
-    ctx.save(); ctx.globalAlpha = 0.28; ell(ctx, 0, 0, 46 * s * (1 - lift / 300), 9 * s, '#0a0520'); ctx.restore();
+    if (typeof Depth !== 'undefined') Depth.shadow(ctx, 0, 0, 50 * s * Math.max(0.3, 1 - lift / 300), 11 * s, 0.28 * Math.max(0.35, 1 - lift / 260));
+    else { ctx.save(); ctx.globalAlpha = 0.28; ell(ctx, 0, 0, 46 * s * (1 - lift / 300), 9 * s, '#0a0520'); ctx.restore(); }
     ctx.translate(0, -lift); ctx.scale(s * (sx === 1 ? 1 : (Math.abs(sx) < 0.15 ? 0.15 * Math.sign(sx || 1) : sx)), s);
     if (o.flip) ctx.scale(-1, 1);
     ctx.rotate(rot);

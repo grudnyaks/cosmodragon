@@ -11,34 +11,43 @@ const World = {
     const g = ctx.createLinearGradient(0, v.y0, 0, World.GROUND);
     g.addColorStop(0, pd.sky[0]); g.addColorStop(0.55, pd.sky[1]); g.addColorStop(1, pd.sky[2]);
     ctx.fillStyle = g; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-    if (['nyam', 'fire', 'ice'].includes(pd.id)) Art.stars(ctx, 11 + pd.order, lit ? 140 : 70, t, World.GROUND - 120);
-    if (pd.id === 'ice') World.aurora(ctx, t);
+    if (['nyam', 'fire', 'ice'].includes(pd.id)) Depth.layer(ctx, 0.22, () => Art.stars(ctx, 11 + pd.order, lit ? 140 : 70, t, World.GROUND - 120));
+    if (pd.id === 'ice') Depth.layer(ctx, 0.3, () => World.aurora(ctx, t));
     // светило и лучи
     const sun = { nyam: [250, 130, 62, '#ffd0f0', '#ff7eb6', 'rgba(255,240,180,0.8)'], water: [1000, 120, 70, '#fff8d0', '#ffd23f'], fire: [980, 150, 90, '#ffe08a', '#ff5a1a'],
       wind: [220, 110, 66, '#ffffff', '#ffe68a'], ice: [1020, 110, 40, '#ffffff', '#bfe8ff', 'rgba(255,255,255,0.6)'], rainbow: [230, 120, 60, '#fff8d0', '#ffb3e0'], jungle: [1050, 100, 70, '#fffbd0', '#ffe14a'] }[pd.id];
-    World.rays(ctx, sun[0], sun[1], t, pd.id === 'fire' ? '#ffb070' : '#fff6d0');
-    ctx.save(); ctx.globalAlpha = 0.5; Art.ell(ctx, sun[0], sun[1], sun[2] * 1.8, sun[2] * 1.8); ctx.fillStyle = Art.rg(ctx, sun[0], sun[1], sun[2] * 1.8, sun[3], 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore();
-    Art.planet(ctx, sun[0], sun[1], sun[2], sun[3], sun[4], sun[5] || null);
+    Depth.layer(ctx, 0.38, () => {
+      World.rays(ctx, sun[0], sun[1], t, pd.id === 'fire' ? '#ffb070' : '#fff6d0');
+      ctx.save(); ctx.globalAlpha = 0.5; Art.ell(ctx, sun[0], sun[1], sun[2] * 1.8, sun[2] * 1.8); ctx.fillStyle = Art.rg(ctx, sun[0], sun[1], sun[2] * 1.8, sun[3], 'rgba(255,255,255,0)', 0, 0); ctx.fill(); ctx.restore();
+      Art.planet(ctx, sun[0], sun[1], sun[2], sun[3], sun[4], sun[5] || null);
+    });
     if (pd.id === 'rainbow') World.rainbowArc(ctx, 640, World.GROUND + 80, 520, 0.55);
     // облака
     const cloudCols = { fire: ['#8a4a4a', '#5a2a30'], ice: ['#e8f6ff', '#a8c8e8'], rainbow: ['#ffffff', '#ffc8e8'], jungle: ['#f4fff0', '#c8e8c0'] }[pd.id] || ['#ffffff', '#c8d4f0'];
     const nC = pd.id === 'wind' ? 6 : 3;
-    for (let i = 0; i < nC; i++) {
-      const sp = 8 + i * 4, w = v.x1 - v.x0 + 400;
-      const cx = v.x0 - 200 + ((i * 397 + t * sp) % w), cy = 90 + (i % 3) * 70 + (pd.id === 'wind' ? (i % 2) * 140 : 0);
-      ctx.save(); ctx.globalAlpha = pd.id === 'fire' ? 0.7 : 0.92; Art.cloud(ctx, cx, cy, 0.7 + (i % 3) * 0.25, cloudCols[0], cloudCols[1]); ctx.restore();
-    }
-    if (pd.id === 'wind') World.islands(ctx, t);
+    Depth.layer(ctx, 0.85, () => {
+      for (let i = 0; i < nC; i++) {
+        const sp = 8 + i * 4, w = v.x1 - v.x0 + 400;
+        const cx = v.x0 - 200 + ((i * 397 + t * sp) % w), cy = 90 + (i % 3) * 70 + (pd.id === 'wind' ? (i % 2) * 140 : 0);
+        ctx.save(); ctx.globalAlpha = pd.id === 'fire' ? 0.7 : 0.92; Art.cloud(ctx, cx, cy, 0.7 + (i % 3) * 0.25, cloudCols[0], cloudCols[1]); ctx.restore();
+      }
+    });
+    if (pd.id === 'wind') Depth.layer(ctx, 0.62, () => World.islands(ctx, t));
     // дальние и ближние горы
-    World.ridge(ctx, 470, 0.011, 30, pd.mount2, 1.0, pd.id === 'fire');
-    if (pd.id === 'water') World.sea(ctx, t);
-    else World.ridge(ctx, 505, 0.017, 22, pd.mount, 0.8, false);
-    if (pd.id === 'fire') World.volcanoes(ctx, t);
+    Depth.layer(ctx, 0.38, () => World.ridge(ctx, 470, 0.011, 30, pd.mount2, 1.0, pd.id === 'fire'));
+    if (pd.id === 'water') Depth.layer(ctx, 0.55, () => World.sea(ctx, t));
+    else Depth.layer(ctx, 0.72, () => World.ridge(ctx, 505, 0.017, 22, pd.mount, 0.8, false));
+    if (pd.id === 'fire') Depth.layer(ctx, 0.68, () => World.volcanoes(ctx, t));
+    Depth.haze(ctx, t);
     if (opt.beacon) Art.beacon(ctx, 1150, 505, 0.8, lit, t, pd.beacon);
     // земля
     World.ground(ctx, World.GROUND, t, pd.ground, pd.id);
-    if (!opt.noDecor) World.decor(ctx, t, pd.id);
+    if (!opt.noDecor) Depth.layer(ctx, 1.08, () => World.decor(ctx, t, pd.id));
     World.ambient(ctx, t, pd.id);
+    if (opt.depth !== false) {
+      Depth.atmosphere(ctx, t);
+      if (!opt.noDecor) Depth.foreground(ctx, t, pd);
+    }
   },
   rays(ctx, x, y, t, c) {
     ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = c;
