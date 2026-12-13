@@ -4,6 +4,7 @@
 const MAL_NAMES = ['Маляндрия', 'Рисундрия', 'Чудография'];
 const MAL_COLORS = ['#ff7eb6', '#ffd23f', '#41d982', '#7ee8ff', '#b07cff', '#ff9a3c'];
 const MAL_SHAPES = ['star', 'heart', 'dot'];
+const MAL_IDEA_POINTS = [[350, 300], [560, 225], [760, 225], [950, 310]];
 
 function malPoint(p) {
   if (!Array.isArray(p) || p.length < 2 || !Number.isFinite(Number(p[0])) || !Number.isFinite(Number(p[1]))) return null;
@@ -257,13 +258,16 @@ G.scenes.malyandriaFinale = {
   enter() {
     if (Malyandria.data().finale) { this.replay = true; this.phase = 3; this.ideas = 4; }
     else { this.replay = false; this.phase = 0; this.ideas = 0; }
+    // Сцены живут всю сессию: при повторном входе очищаем и счётчик, и все четыре цели.
+    // Иначе после выхода домой круги выглядели нажатыми, но уже не принимали касания.
+    for (let i = 0; i < MAL_IDEA_POINTS.length; i++) this['idea' + i] = false;
     this.named = false; UI.homeButton(this);
     UI.add(this, { x: 1200, y: 620, r: 50, icon: 'next', color: '#ff7eb6', pulse: true, hidden: !this.replay, onTap: () => G.go('home') });
-    Voice.say(this.replay ? 'Смотри, каким стал твой мир! Можно вернуться домой или выбрать любую игру и нарисовать новую деталь.' : 'Все твои идеи ожили! Коснись четырёх пустых пузырей и верни жителям их собственные карандаши.');
+    Voice.say(this.replay ? 'Смотри, каким стал твой мир! Можно вернуться домой или выбрать любую игру и нарисовать новую деталь.' : 'Все твои идеи ожили! Коснись каждого светящегося круга с надписью «Коснись» и верни жителям их собственные карандаши.');
   },
   down(x, y) {
     if (this.phase === 0) {
-      const pts = [[350, 300], [560, 225], [760, 225], [950, 310]];
+      const pts = MAL_IDEA_POINTS;
       for (let i = 0; i < 4; i++) if (!(this['idea' + i]) && Math.hypot(x - pts[i][0], y - pts[i][1]) < 75) {
         this['idea' + i] = true; this.ideas++; Sound.pop(0.9 + i * 0.1); G.burst(pts[i][0], pts[i][1], { kind: 'star', n: 12, colors: MAL_COLORS });
         if (this.ideas === 4) { this.phase = 1; Sound.magic(); Voice.say('Теперь жители придумывают сами! Выбери имя, которым планета будет гордиться.'); }
@@ -285,10 +289,20 @@ G.scenes.malyandriaFinale = {
     Art.dragon(ctx, 185, 610, 0.67, { kind: 'mazok', t, happy: this.phase >= 1 }); Art.dragon(ctx, 1100, 610, 0.53, { kind: 'kosmik', t: t + 1, happy: true });
     if (this.phase === 0) {
       UI.text(ctx, 'Дай жителям их идеи: ' + this.ideas + ' / 4', 640, 55, 35, '#fff3c0', 'center', true);
-      const pts = [[350, 300], [560, 225], [760, 225], [950, 310]];
+      const pts = MAL_IDEA_POINTS;
       pts.forEach((p, i) => {
-        Art.ell(ctx, p[0], p[1], 67, 57, this['idea' + i] ? MAL_COLORS[i] : 'rgba(255,253,244,0.88)'); ctx.lineWidth = 4; ctx.strokeStyle = '#79588d'; ctx.stroke();
-        if (this['idea' + i]) Art.icon(ctx, i % 2 ? 'star' : 'brush', p[0], p[1], 0.8, t); else Art.sparkle(ctx, p[0], p[1], 25 + Math.sin(t * 3 + i) * 4, '#b07cff');
+        const done = this['idea' + i];
+        if (!done) {
+          const pulse = 3 + Math.sin(t * 4 + i) * 3;
+          ctx.save(); ctx.globalAlpha = 0.22; Art.ell(ctx, p[0], p[1], 82 + pulse, 72 + pulse, '#fff3a0'); ctx.restore();
+          ctx.save(); ctx.setLineDash([11, 8]); ctx.lineDashOffset = -t * 24; Art.ell(ctx, p[0], p[1], 75 + pulse, 65 + pulse); ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); ctx.restore();
+        }
+        Art.ell(ctx, p[0], p[1], 67, 57, done ? MAL_COLORS[i] : '#fffdf4'); ctx.lineWidth = 4; ctx.strokeStyle = '#79588d'; ctx.stroke();
+        if (done) Art.icon(ctx, i % 2 ? 'star' : 'brush', p[0], p[1], 0.8, t);
+        else {
+          Art.sparkle(ctx, p[0], p[1] - 25, 16 + Math.sin(t * 3 + i) * 3, '#b07cff');
+          UI.text(ctx, 'КОСНИСЬ', p[0], p[1] + 15, 18, '#694b82', 'center', false);
+        }
       });
     } else {
       UI.text(ctx, this.phase === 1 ? 'Как назовём планету?' : this.phase === 2 ? 'Один последний штрих — твой!' : Malyandria.data().worldName + ' создана вместе!', 640, 55, 35, '#fff3c0', 'center', true);
@@ -297,6 +311,11 @@ G.scenes.malyandriaFinale = {
       if (this.phase === 2) Art.sparkle(ctx, 640, 340, 45 + Math.sin(t * 3) * 5, '#b07cff');
       if (this.phase === 3) { Art.roundStar(ctx, 640, 335, 72, '#ffd23f', '#694b82'); UI.text(ctx, Malyandria.data().worldName, 640, 430, 27, '#694b82', 'center', true); }
       if (this.phase === 1) for (let i = 0; i < 3; i++) { Art.rr(ctx, 292 + i * 240, 487, 216, 96, 28); ctx.fillStyle = MAL_COLORS[i]; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#694b82'; ctx.stroke(); UI.text(ctx, MAL_NAMES[i], 400 + i * 240, 547, 25, '#392747', 'center', true); }
+    }
+    if (this.phase < 3) {
+      const hint = this.phase === 0 ? 'Коснись каждого светящегося круга' : this.phase === 1 ? 'Теперь выбери одно из трёх имён внизу' : 'Коснись большого листа в центре';
+      Art.rr(ctx, 320, 99, 640, 56, 28); ctx.fillStyle = 'rgba(255,253,244,0.96)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
+      UI.text(ctx, hint, 640, 128, 25, '#51345f', 'center', false);
     }
     if (this.phase === 3) UI.text(ctx, 'Жители придумывают сами • Любой новый рисунок меняет мир', 640, 520, 26, '#fff3c0', 'center', true);
   },
