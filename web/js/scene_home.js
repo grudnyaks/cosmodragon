@@ -45,7 +45,7 @@ G.scenes.home = {
     const tx = i => G.view.x0 + 52 + i * 78;
     UI.add(this, { x: tx(0), y: 56, r: 33, icon: S.data.music ? 'music' : 'musicOff', color: '#38d6c3', onTap() { Sound.setMusic(!S.data.music); this.icon = S.data.music ? 'music' : 'musicOff'; } });
     this.mapBtn = UI.add(this, { x: tx(1), y: 56, r: 33, icon: 'galaxy', color: '#8f6cf2', onTap: () => { Voice.stop(); G.go('map'); } });
-    UI.add(this, { x: tx(2), y: 56, r: 33, icon: 'book', color: '#ff9a3c', onTap: () => { Voice.stop(); G.go('intro'); } });
+    UI.add(this, { x: tx(2), y: 56, r: 33, icon: 'book', color: '#ff9a3c', onTap: () => { Voice.stop(); G.go(P().kostraniya ? 'kostraniyaIntro' : 'intro'); } });
     UI.add(this, { x: tx(3), y: 56, r: 33, icon: 'snake', color: '#5b3a8c', onTap: () => { Voice.stop(); G.go('story'); } });
     UI.add(this, { x: tx(4), y: 56, r: 33, icon: 'trophy', color: '#ff7eb6', onTap: () => { Voice.stop(); G.go('ach'); } });
     UI.add(this, { x: tx(5), y: 56, r: 33, icon: 'hat', color: '#ffd23f', onTap: () => { Voice.stop(); G.go('wardrobe'); } });
@@ -67,6 +67,8 @@ G.scenes.home = {
       onTap: () => { Voice.stop(); G.go('invisibleFinale'); } });
     this.malyandriaBtn = UI.add(this, { x: 640, y: 180, w: 470, h: 80, label: 'Наш общий рисунок', icon: 'memory', iconX: -182, fontSize: 29, color: '#ff7eb6', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go('malyandriaFinale'); } });
+    this.kostraniyaBtn = UI.add(this, { x: 640, y: 180, w: 470, h: 80, label: 'Праздник тёплого пара', icon: 'glow', iconX: -182, fontSize: 28, color: '#ff9a3c', pulse: true, hidden: true,
+      onTap: () => { Voice.stop(); G.go('kostraniyaFinale'); } });
     // злодеи: Шипун (или Шкода) — по победам; воришка — на дальних планетах
     if (Egg.due()) setTimeout(() => { if (G.scene === this && !this.busy) G.go('hatch'); }, 1200);
     // Если Зазеркалье было пройдено до обновления, подхватываем следующую историю без обязательного поиска на карте.
@@ -87,6 +89,9 @@ G.scenes.home = {
     }, 900);
     else if (typeof Mermaid !== 'undefined' && Mermaid.available() && !Mermaid.data().open) setTimeout(() => {
       if (G.scene === this && !this.busy) G.go('mermaidAwaken');
+    }, 900);
+    else if (typeof Kostraniya !== 'undefined' && Kostraniya.available() && !Kostraniya.data().open) setTimeout(() => {
+      if (G.scene === this && !this.busy) G.go('kostraniyaAwaken');
     }, 900);
     else if (P().secret) setTimeout(() => {
       if (G.scene !== this || this.busy) return;
@@ -123,14 +128,20 @@ G.scenes.home = {
       else if (Malyandria.data().pending) G.go('malyandriaStory', { chapter: Malyandria.data().chapter });
       else this.hello();
     }, 1000);
-    else if (Villain.due() && this.here.length && !P().secret && !P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria) setTimeout(() => this.kidnap(), 1600);
+    else if (P().kostraniya) setTimeout(() => {
+      if (G.scene !== this || this.busy) return;
+      if (Kostraniya.finalDue()) G.go('kostraniyaFinale');
+      else if (Kostraniya.data().pending) G.go('kostraniyaStory', { chapter: Kostraniya.data().chapter });
+      else this.hello();
+    }, 1000);
+    else if (Villain.due() && this.here.length && !P().secret && !P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria && !P().kostraniya) setTimeout(() => this.kidnap(), 1600);
     else if (typeof Thief !== 'undefined' && Thief.due()) setTimeout(() => Thief.appear(this), 1600);
     else setTimeout(() => this.hello(), 700);
   },
   present() { return this.here.filter(d => !isTaken(d.id) && !this.drs[d.id].carried).map(d => d.id); },
   hello() {
     if (G.scene !== this || this.busy) return;
-    const storyDone = P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().stellar ? Stellar.data().finale : P().invisible ? Invisible.data().finale : P().malyandria ? Malyandria.data().finale : false;
+    const storyDone = P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().stellar ? Stellar.data().finale : P().invisible ? Invisible.data().finale : P().malyandria ? Malyandria.data().finale : P().kostraniya ? Kostraniya.data().finale : false;
     if (storyDone && !PS().beacon) {
       const left = Math.max(0, BEACON_GOAL - (PS().earned || 0));
       Voice.say(left ? 'История завершена! Собери ещё ' + left + ' ' + P().treatGen + ', чтобы зажечь местный маяк. Следующее приключение уже можно искать в книге!' : 'Все угощения для маяка собраны! Нажми на большую кнопку и зажги его!');
@@ -142,6 +153,7 @@ G.scenes.home = {
     if (P().stellar) { Voice.say(Stellar.homeLine()); return; }
     if (P().invisible) { Voice.say(Invisible.homeLine()); return; }
     if (P().malyandria) { Voice.say(Malyandria.homeLine()); return; }
+    if (P().kostraniya) { Voice.say(Kostraniya.homeLine()); return; }
     const v = V();
     if (v.taken.length) { Voice.say(v.keys >= 3 ? (v.villain === 'comet' ? 'Все звёзды собраны! Нажми на красную кнопку и поймай комету!' : 'Все ключи найдены! Нажми на красную кнопку, чтобы спасти дракончиков!') : Villain.where() + ' ' + Villain.task(v.taken)); return; }
     if (!this.here.length) { Voice.say(typeof Thief !== 'undefined' ? Thief.emptyLine() : 'Гнездо пустое.'); return; }
@@ -167,7 +179,12 @@ G.scenes.home = {
       if (Malyandria.finalDue() || Malyandria.data().finale) return G.go('malyandriaFinale');
       return Voice.say('Это большой авторский лист. Твой первый рисунок-портал всегда остаётся рядом с мольбертом!');
     }
-    if (!P().secret && !P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
+    if (P().kostraniya && Math.abs(x - CAVE_X) < 125 && y > 380 && y < 650) {
+      Sound.chime(1.15); if (Kostraniya.data().pending) return G.go('kostraniyaStory', { chapter: Kostraniya.data().chapter });
+      if (Kostraniya.finalDue() || Kostraniya.data().finale) return G.go('kostraniyaFinale');
+      return Voice.say('Это большой паровой цветок. Семь костровых полян наполнят его водой и теплом!');
+    }
+    if (!P().secret && !P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria && !P().kostraniya && Math.abs(x - CAVE_X) < 110 && y > 420 && y < 640) return this.tapCave();
     if (Math.abs(x - 390) < 55 && y > 420 && y < 630) return this.tapAstro();
     if (Math.abs(x - BEACON_X) < 50 && y > 300 && y < 530) return this.tapBeacon();
     if (Math.abs(x - 170) < 85 && y > 120 - this.rk.lift && y < 600 - this.rk.lift) return this.tapRocket();
@@ -182,7 +199,7 @@ G.scenes.home = {
     G.wait(0.7, () => { this.busy = false; Voice.stop(); G.go('lair'); });
   },
   // ---------- маяк ----------
-  canLight() { return P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().stellar ? Stellar.data().finale : P().invisible ? Invisible.data().finale : P().malyandria ? Malyandria.data().finale : P().id !== 'night' || T().friend; },
+  canLight() { return P().secret ? Mirror.data().finale : P().storm ? Storm.data().finale : P().wanderer ? Wanderer.data().finale : P().stellar ? Stellar.data().finale : P().invisible ? Invisible.data().finale : P().malyandria ? Malyandria.data().finale : P().kostraniya ? Kostraniya.data().finale : P().id !== 'night' || T().friend; },
   tapBeacon() {
     const ps = PS(), left = Math.max(0, BEACON_GOAL - (ps.earned || 0));
     Sound.chime(ps.beacon ? 1.2 : 0.7);
@@ -192,6 +209,7 @@ G.scenes.home = {
     if (P().stellar && !Stellar.data().finale) return Voice.say('Сначала зажги сердце звезды. После финала собери ' + BEACON_GOAL + ' угощений для местного маяка!');
     if (P().invisible && !Invisible.data().finale) return Voice.say('Сначала заверши большие прятки и найди Находку. После финала собери ' + BEACON_GOAL + ' угощений для местного маяка!');
     if (P().malyandria && !Malyandria.data().finale) return Voice.say('Сначала заверши общий рисунок и верни жителям их идеи. После финала собери ' + BEACON_GOAL + ' цветных крошек для местного маяка!');
+    if (P().kostraniya && !Kostraniya.data().finale) return Voice.say('Сначала восстанови костровые поляны и разбуди паровой цветок. После финала собери ' + BEACON_GOAL + ' тёплых искорок для маяка!');
     if (ps.beacon) return Voice.say('Маяк сияет! Его луч показывает путь к новой планете.');
     if (!this.canLight()) return Voice.say('Маяк Сумрака не загорается… Кто-то унёс его свет. Может быть, воришка в чёрном шлеме знает, где он?');
     if (!left) return this.lightBeacon();
@@ -277,7 +295,10 @@ G.scenes.home = {
     d.happyT = 1.8;
     G.burst(d.x, d.y - 200 - d.lift, { kind: 'heart', n: 5, colors: ['#ff5e9a', '#ff9ad5', '#ffb3d0'], up: true, g: -80, speed: 160, size: 20 });
     d.squash = 0.6; G.tween(d, { squash: 0 }, 0.6, G.ease.outElastic);
-    if (d.taps % 4 === 0) {
+    if (d.taps % 4 === 0 && id === 'plesk') {
+      Sound.pop(0.7); d.water = 1; G.tween(d, { water: 0 }, 1.25, G.ease.linear); Voice.say('Плеск: Ш-ш-ш-plash! Тушу только опасные искры, а добрый костёр в каменном круге берегу!');
+      G.burst(d.x + 95, d.y - 105, { kind: 'dot', n: 14, colors: ['#7ee8ff', '#d8fbff'], speed: 120 });
+    } else if (d.taps % 4 === 0) {
       Sound.fire(); d.fire = 0.01; G.tween(d, { fire: 1 }, 0.3, G.ease.outQuad, () => G.tween(d, { fire: 0 }, 0.5, G.ease.linear, null, 0.4));
     } else if (d.taps % 2 === 0) {
       d.flying = true;
@@ -375,7 +396,7 @@ G.scenes.home = {
     this.cave.talk = Math.max(0, this.cave.talk - dt);
     this.updBtn.hidden = !G.updateReady;
     const v = V();
-    this.rescueBtn.hidden = P().secret || P().storm || P().wanderer || P().stellar || P().invisible || P().malyandria || !(v.taken.length && v.keys >= 3 && !this.busy);
+    this.rescueBtn.hidden = P().secret || P().storm || P().wanderer || P().stellar || P().invisible || P().malyandria || P().kostraniya || !(v.taken.length && v.keys >= 3 && !this.busy);
     if (v.taken.length) this.rescueBtn.label = 'Спасти ' + (v.taken.length > 1 ? 'дракончиков' : Care.custom(v.taken[0]) ? Care.name(v.taken[0]) : DRAGON_BY_ID[v.taken[0]].acc) + '!';
     this.feedBtn.hidden = !this.present().length || this.busy;
     const ps = PS(), nx = nextPlanet(P().id);
@@ -387,7 +408,8 @@ G.scenes.home = {
     this.gardenBtn.hidden = !(P().stellar && sd.finale && !this.busy && this.beaconBtn.hidden);
     this.invisibleBtn.hidden = !(P().invisible && Invisible.data().finale && !this.busy && this.beaconBtn.hidden);
     this.malyandriaBtn.hidden = !(P().malyandria && Malyandria.data().finale && !this.busy && this.beaconBtn.hidden);
-    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open) || (Wanderer.available() && !Wanderer.data().open) || (Stellar.available() && !Stellar.data().open) || (Invisible.available() && !Invisible.data().open) || (Malyandria.available() && !Malyandria.data().open) || (sd.built && !sd.launched));
+    this.kostraniyaBtn.hidden = !(P().kostraniya && Kostraniya.data().finale && !this.busy && this.beaconBtn.hidden);
+    this.mapBtn.pulse = !!((nx && S.data.unlocked.includes(nx.id) && !PS(nx.id).visited) || (Egg.hatched() && !Mirror.data().open) || (Storm.available() && !Storm.data().open) || (Wanderer.available() && !Wanderer.data().open) || (Stellar.available() && !Stellar.data().open) || (Invisible.available() && !Invisible.data().open) || (Malyandria.available() && !Malyandria.data().open) || (Mermaid.available() && !Mermaid.data().open) || (Kostraniya.available() && !Kostraniya.data().open) || (Homeland.available() && !Homeland.data().open) || (sd.built && !sd.launched));
   },
   draw(ctx) {
     const t = G.t, v = V();
@@ -401,6 +423,7 @@ G.scenes.home = {
     else if (P().stellar) Stellar.core(ctx, CAVE_X, 610, 1, t);
     else if (P().invisible) Invisible.hideout(ctx, CAVE_X, 610, 1, t);
     else if (P().malyandria) Malyandria.hideout(ctx, CAVE_X, 610, 1, t);
+    else if (P().kostraniya) Kostraniya.camp(ctx, CAVE_X, 610, 1, t);
     else Art.lair(ctx, CAVE_X, 612, 1, t, { peek: this.cave.peek, talk: this.cave.talk > 0, friend: v.friend, eyes: !this.sp });
     const rk = this.rk;
     if (!Egg.hatched()) Depth.shadow(ctx, 170, World.GROUND + 29, 92, 19, 0.24 * Math.max(0.15, 1 - rk.lift / 500));
@@ -420,6 +443,7 @@ G.scenes.home = {
       }
       Art.dragon(ctx, d.x, d.y, homeDragonScale(), { kind: D.id, t: t + (D.id === 'light' ? 1.3 : 0), blink: d.blink, mouth: d.mouth, look: d.look, squash: d.squash,
         happy: d.happyT > 0 && d.mouth < 0.1, lift: d.lift, flying: d.flying, fire: d.fire, tilt: d.tilt, mood: d.happyT > 0 ? 'happy' : undefined });
+      if (D.id === 'plesk' && d.water > 0) { kostJet(ctx, d.x + 65, d.y - 150, CAVE_X - 20, 535, t, d.water); kostFlame(ctx, CAVE_X - 20, 585, 0.45, t, false, true); }
     }
     if (this.sp) {
       const pts = this.serpentPts(this.sp.head, this.sp.y, t);
@@ -437,14 +461,14 @@ G.scenes.home = {
       Art.astronaut(ctx, f.x, f.y + 120, 0.9, { t, dark: true, jet: 1, eyes: true, tail: T().ch >= 2, flip: !f.flip });
       if (f.sack > 0) Art.sack(ctx, f.x + (f.flip ? -60 : 60), f.y + 60, 0.5 + f.sack * 0.4, t);
     }
-    if (!P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria && v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
+    if (!P().storm && !P().wanderer && !P().stellar && !P().invisible && !P().malyandria && !P().kostraniya && v.taken.length && !this.sp && !this.cm) this.drawKeys(ctx, t);
   },
   // маяк: башня наполняется светом по мере сбора вкусняшек
   drawBeacon(ctx, t) {
-    const ps = PS(), pd = P(), story = pd.secret || pd.storm || pd.wanderer || pd.stellar || pd.invisible || pd.malyandria;
-    const finale = pd.secret ? Mirror.data().finale : pd.storm ? Storm.data().finale : pd.wanderer ? Wanderer.data().finale : pd.stellar ? Stellar.data().finale : pd.invisible ? Invisible.data().finale : pd.malyandria ? Malyandria.data().finale : false;
+    const ps = PS(), pd = P(), story = pd.secret || pd.storm || pd.wanderer || pd.stellar || pd.invisible || pd.malyandria || pd.kostraniya;
+    const finale = pd.secret ? Mirror.data().finale : pd.storm ? Storm.data().finale : pd.wanderer ? Wanderer.data().finale : pd.stellar ? Stellar.data().finale : pd.invisible ? Invisible.data().finale : pd.malyandria ? Malyandria.data().finale : pd.kostraniya ? Kostraniya.data().finale : false;
     // До финала показываем семь сюжетных игр, после него — долгую цель из угощений.
-    const games = pd.secret ? Mirror.count() : pd.storm ? Storm.count() : pd.wanderer ? Wanderer.count() : pd.stellar ? Stellar.count() : pd.invisible ? Invisible.count() : pd.malyandria ? Malyandria.count() : 0;
+    const games = pd.secret ? Mirror.count() : pd.storm ? Storm.count() : pd.wanderer ? Wanderer.count() : pd.stellar ? Stellar.count() : pd.invisible ? Invisible.count() : pd.malyandria ? Malyandria.count() : pd.kostraniya ? Kostraniya.count() : 0;
     const storyGames = story && !finale;
     const value = storyGames ? games : (ps.earned || 0);
     const goal = storyGames ? 7 : BEACON_GOAL, k = Math.min(1, value / goal), lit = ps.beacon;

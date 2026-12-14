@@ -4,7 +4,7 @@ const MAP_POS = {
   nyam: [170, 600], water: [480, 600], fire: [790, 600], wind: [1100, 600],
   ice: [1100, 390], rainbow: [790, 390], jungle: [480, 390], flower: [170, 390],
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
-  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95], malyandria: [1190, 55], perliya: [1200, 475],
+  mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95], malyandria: [1190, 55], perliya: [1200, 475], kostraniya: [1190, 285], shipunland: [355, 250],
 };
 function mapPosition(id) {
   return id === WANDERER_PLANET.id && typeof Wanderer !== 'undefined' ? Wanderer.mapPosition() : MAP_POS[id];
@@ -15,9 +15,9 @@ G.scenes.map = {
     this.reveal = args.reveal && S.data.unlocked.includes(args.reveal) ? args.reveal : null;
     this.revealK = this.reveal ? 0 : 1;
     this.travel = null;
-    this.stellarPage = Stellar.data().launched && (args.reveal === STELLAR_PLANET.id || (!args.reveal && S.data.planet === STELLAR_PLANET.id)) ? 1 : 0;
+    this.stellarPage = Stellar.data().launched && ([STELLAR_PLANET.id, HOMELAND_PLANET.id].includes(args.reveal) || (!args.reveal && [STELLAR_PLANET.id, HOMELAND_PLANET.id].includes(S.data.planet))) ? 1 : 0;
     Wanderer.moveOnMap();
-    const [sx, sy] = this.stellarPage && S.data.planet !== STELLAR_PLANET.id ? [175, 565] : mapPosition(S.data.planet);
+    const [sx, sy] = this.stellarPage && ![STELLAR_PLANET.id, HOMELAND_PLANET.id].includes(S.data.planet) ? [175, 565] : mapPosition(S.data.planet);
     this.ship = { x: sx, y: sy - 64, rot: 0 };
     UI.homeButton(this);
     UI.add(this, { x: 190, y: 665, w: 300, h: 62, label: 'Приключения', icon: 'memory', iconX: -112, fontSize: 23, color: '#ff7eb6', onTap: () => { Voice.stop(); G.go('adventures'); } });
@@ -32,6 +32,8 @@ G.scenes.map = {
     if (Invisible.available() && !Invisible.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('invisibleAwaken'); }); return; }
     if (Malyandria.available() && !Malyandria.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('malyandriaAwaken'); }); return; }
     if (Mermaid.available() && !Mermaid.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mermaidAwaken'); }); return; }
+    if (Kostraniya.available() && !Kostraniya.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('kostraniyaAwaken'); }); return; }
+    if (this.stellarPage && Homeland.available() && !Homeland.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('homelandAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -42,17 +44,23 @@ G.scenes.map = {
   down(x, y) {
     if (this.travel) return;
     if (this.stellarPage) {
-      const [px, py] = mapPosition(STELLAR_PLANET.id);
-      if (Math.hypot(x - px, y - py) < 115) {
-        if (S.data.planet === STELLAR_PLANET.id) G.go('home'); else this.fly(STELLAR_PLANET);
-      } else Voice.say('Это новое звёздное поле. Нажми на большую яркую звезду, чтобы отправиться к Лучику!');
+      if (Homeland.available() && !Homeland.data().open) { G.go('homelandAwaken'); return; }
+      for (const p of [STELLAR_PLANET].concat(Homeland.data().open ? [HOMELAND_PLANET] : [])) {
+        const [px, py] = mapPosition(p.id);
+        if (Math.hypot(x - px, y - py) < 115) {
+          if (S.data.planet === p.id) G.go('home'); else this.fly(p);
+          return;
+        }
+      }
+      Voice.say(Homeland.data().open ? 'На звёздном поле два маршрута: к Лучику на Горячую звезду или к семье Шипуна на Шипляндию!' : 'Нажми на большую яркую звезду, чтобы отправиться к Лучику!');
       return;
     }
     if (Wanderer.available() && !Wanderer.data().open) { G.go('wandererAwaken'); return; }
     if (Invisible.available() && !Invisible.data().open) { G.go('invisibleAwaken'); return; }
     if (Malyandria.available() && !Malyandria.data().open) { G.go('malyandriaAwaken'); return; }
     if (Mermaid.available() && !Mermaid.data().open) { G.go('mermaidAwaken'); return; }
-    for (const p of Mermaid.mapPlanets()) {
+    if (Kostraniya.available() && !Kostraniya.data().open) { G.go('kostraniyaAwaken'); return; }
+    for (const p of Kostraniya.mapPlanets()) {
       const [px, py] = mapPosition(p.id);
       if (Math.hypot(x - px, y - py) < 72) {
         if (!S.data.unlocked.includes(p.id)) {
@@ -70,7 +78,7 @@ G.scenes.map = {
   fly(p) {
     const [tx, ty] = mapPosition(p.id);
     this.travel = { from: { x: this.ship.x, y: this.ship.y }, to: { x: tx, y: ty - 64 }, k: 0, p, snake: 0 };
-    Sound.whoosh(); Voice.say(p.stellar ? 'Летим к Горячей звезде! Прочная ракета готова к тёплому маршруту!' : 'Летим на планету ' + p.name + '!');
+    Sound.whoosh(); Voice.say(p.stellar ? 'Летим к Горячей звезде! Прочная ракета готова к тёплому маршруту!' : p.homeland ? 'Летим на Шипляндию! Шипун возвращается домой вместе с друзьями!' : 'Летим на планету ' + p.name + '!');
     // Шипун незаметно заползает в ракету
     G.wait(0.6, () => { if (this.travel) { this.travel.snake = 1; Sound.hiss(); } });
     G.tween(this.travel, { k: 1 }, 2.6, G.ease.inOutQuad, () => {
@@ -84,26 +92,37 @@ G.scenes.map = {
       else if (p.invisible && first) G.go('invisibleIntro');
       else if (p.malyandria && first) G.go('malyandriaIntro');
       else if (p.mermaid && first) G.go('mermaidIntro');
+      else if (p.kostraniya && first) G.go('kostraniyaIntro');
+      else if (p.homeland && first) G.go('homelandIntro');
       else G.go(first ? 'arrive' : 'home', { planet: p.id });
     });
   },
   setPage(n) {
     if (this.travel || !Stellar.data().launched) return;
     this.stellarPage = n; this.pageBtn.label = n ? 'Основная карта' : 'Звёздное поле';
-    const pos = n ? (S.data.planet === STELLAR_PLANET.id ? mapPosition(STELLAR_PLANET.id) : [175, 565]) : (S.data.planet === STELLAR_PLANET.id ? [1080, 590] : mapPosition(S.data.planet));
+    const starCurrent = [STELLAR_PLANET.id, HOMELAND_PLANET.id].includes(S.data.planet);
+    const pos = n ? (starCurrent ? mapPosition(S.data.planet) : [175, 565]) : (starCurrent ? [1080, 590] : mapPosition(S.data.planet));
     this.ship.x = pos[0]; this.ship.y = pos[1] - 64; this.ship.rot = 0; Sound.whoosh();
-    Voice.say(n ? 'Новое звёздное поле! Большая яркая звезда — цель нашей экспедиции.' : 'Возвращаемся к двенадцати знакомым планетам и сюжетным мирам.');
+    Voice.say(n ? (Homeland.data().open ? 'Звёздное поле! Здесь Горячая звезда Лучика и родная Шипляндия.' : 'Звёздное поле! Большая яркая звезда — цель нашей экспедиции.') : 'Возвращаемся к двенадцати знакомым планетам и сюжетным мирам.');
+    if (n && Homeland.available() && !Homeland.data().open) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('homelandAwaken'); });
   },
   drawStellarPage(ctx) {
     const t = G.t;
     for (const [x, y, r, c] of [[300,320,340,'#ff7a70'], [910,360,400,'#ffd23f'], [700,650,280,'#b07cff']]) { ctx.save(); ctx.globalAlpha = 0.15; Art.ell(ctx, x, y, r, r * 0.55); ctx.fillStyle = Art.rg(ctx, x, y, r, c, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore(); }
-    UI.text(ctx, 'Новое звёздное поле', 640, 54, 39, '#fff3c0', 'center', true);
+    UI.text(ctx, 'Звёздное поле', 640, 54, 39, '#fff3c0', 'center', true);
     ctx.save(); ctx.setLineDash([12, 15]); ctx.beginPath(); ctx.moveTo(180, 540); ctx.bezierCurveTo(320, 120, 640, 610, 800, 410); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,240,190,0.6)'; ctx.stroke(); ctx.restore();
     Art.roundStar(ctx, 175, 565, 34, '#7ee8ff', '#23385f'); UI.text(ctx, 'Знакомая галактика', 175, 630, 22, '#d8f5ff', 'center', true);
     const [x, y] = mapPosition(STELLAR_PLANET.id); Stellar.star(ctx, x, y, 105, t, Stellar.data().finale || !PS(STELLAR_PLANET.id).visited);
     UI.text(ctx, 'Горячая звезда', x, y + 145, 29, '#fff3c0', 'center', true);
     UI.text(ctx, Stellar.data().finale ? 'Сердце сияет' : Stellar.data().met ? 'Тепло: ' + Stellar.count() + ' / 7' : 'Слабый сигнал помощи', x, y + 180, 22, '#ffffff', 'center', true);
     if (Stellar.data().met) Art.dragon(ctx, x + 140, y + 80, 0.3, { kind: 'luchik', t, happy: Stellar.data().finale, fire: Math.sin(t * 3) > 0.5 ? 0.5 : 0 });
+    if (Homeland.data().open) {
+      const [hx, hy] = mapPosition(HOMELAND_PLANET.id);
+      ctx.save(); ctx.setLineDash([8, 12]); ctx.beginPath(); ctx.moveTo(180, 535); ctx.quadraticCurveTo(180, 260, hx, hy); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(216,232,138,0.65)'; ctx.stroke(); ctx.restore();
+      Homeland.planet(ctx, hx, hy, 86, t); Art.serpentCoil(ctx, hx + 95, hy + 70, 0.2, t, { friend: true });
+      UI.text(ctx, 'Шипляндия', hx, hy + 125, 28, '#fff3c0', 'center', true);
+      UI.text(ctx, Homeland.data().finale ? 'Семейный фонарь сияет' : Homeland.data().met ? 'Семейные находки: ' + Homeland.count() + ' / 7' : 'Знакомый сигнал Шипуна', hx, hy + 158, 20, '#ffffff', 'center', true);
+    }
     for (let i = 0; i < 6; i++) Art.bubble(ctx, 380 + i * 95, 190 + Math.sin(t + i) * 35, 10 + i % 3 * 5, t + i);
     const sh = this.ship, tr = this.travel;
     Stellar.rocket(ctx, sh.x, sh.y + 100, 0.27, { t, parts: 20, flame: tr ? 1 : 0.25 });
@@ -191,8 +210,12 @@ G.scenes.map = {
       const [ax, ay] = MAP_POS.malyandria, [px, py] = MAP_POS.perliya;
       ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(1270, 245, px, py); ctx.lineWidth = this.reveal === MERMAID_PLANET.id ? 8 : 4; ctx.strokeStyle = Mermaid.data().finale ? '#8ff5e8' : '#7ee8ff'; ctx.stroke(); ctx.restore();
     }
+    if (Kostraniya.data().open) {
+      const [px, py] = MAP_POS.perliya, [kx, ky] = MAP_POS.kostraniya;
+      ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(1270, 385, kx, ky); ctx.lineWidth = this.reveal === KOSTRANIYA_PLANET.id ? 8 : 4; ctx.strokeStyle = Kostraniya.data().finale ? '#ffd23f' : '#7ee8ff'; ctx.stroke(); ctx.restore();
+    }
     // планеты
-    for (const p of Mermaid.mapPlanets()) {
+    for (const p of Kostraniya.mapPlanets()) {
       const [px, py] = mapPosition(p.id), open = S.data.unlocked.includes(p.id) && !(this.reveal === p.id && this.revealK < 1);
       const cur = p.id === S.data.planet, r = (p.wanderer ? 39 : 46) + (cur ? 6 : 0);
       ctx.save(); if (!open) ctx.globalAlpha = 0.4;
@@ -200,6 +223,7 @@ G.scenes.map = {
       if (p.invisible) Invisible.planet(ctx, px, py, r, t);
       else if (p.malyandria) Malyandria.planet(ctx, px, py, r, t);
       else if (p.mermaid) Mermaid.planet(ctx, px, py, r, t);
+      else if (p.kostraniya) Kostraniya.planet(ctx, px, py, r, t);
       else Depth.planet(ctx, px, py, r, p.sky[2], p.ground[1], ['nyam', 'ice', 'robo'].includes(p.id) ? 'rgba(255,240,200,0.7)' : null, t);
       ctx.restore();
       if (open) {

@@ -11,7 +11,7 @@ function applyUpdate() {
 }
 window.onUpdateReady = function () {
   G.updateReady = true;
-  if (['home', 'mermaidHome', 'map'].includes(G.sceneName) && !(G.scene && G.scene.busy)) {
+  if (['home', 'mermaidHome', 'homelandHome', 'map'].includes(G.sceneName) && !(G.scene && G.scene.busy)) {
     G.toast('Новая версия игры!', 'update');
     setTimeout(applyUpdate, 2500);
   }
@@ -26,7 +26,8 @@ setInterval(() => {
 function restDue() { return S.data.breakMin > 0 && S.data.playSec >= S.data.breakMin * 60; }
 G.go = function (name, args) {
   if (name === 'home' && P().mermaid) name = 'mermaidHome';
-  if (G.updateReady && (name === 'home' || name === 'mermaidHome' || name === 'map')) { applyUpdate(); return; }
+  if (name === 'home' && P().homeland) name = 'homelandHome';
+  if (G.updateReady && (name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name === 'map')) { applyUpdate(); return; }
   if (name !== 'rest' && G.sceneName !== 'rest' && restDue()) { _go('rest'); return; }
   _go(name, args);
 };
@@ -44,6 +45,6 @@ if (qs.has('mute')) S.data.voice = false;
 NewYear.init();
 S.save();
 
-const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? (P().mermaid ? 'mermaidHome' : 'home') : 'intro') : 'intro');
+const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? (P().mermaid ? 'mermaidHome' : P().homeland ? 'homelandHome' : 'home') : 'intro') : 'intro');
 G.start(first, {});
 G.run();

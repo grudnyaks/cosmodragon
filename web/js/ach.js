@@ -66,6 +66,15 @@ const ACH = (function () {
     { id: 'mermaidOpen', title: 'Зов из океана', desc: 'Открой подводную планету русалок', icon: 'galaxy', ok: () => st('mermaidOpen') >= 1 },
     { id: 'mermaid7', title: 'Семь морских следов', desc: 'Выиграй все 7 игр Перлии', icon: 'star', goal: 7, val: () => typeof Mermaid !== 'undefined' ? Mermaid.count() : 0 },
     { id: 'mermaidDone', title: 'Жемчужина Жизни', desc: 'Верни жемчужину и подари Блику собственный свет', icon: 'glow', ok: () => st('mermaidDone') >= 1 },
+    { id: 'kostraniyaOpen', title: 'Тёплый дым', desc: 'Открой костровые поляны Кострании', icon: 'galaxy', ok: () => st('kostraniyaOpen') >= 1 },
+    { id: 'kostraniya7', title: 'Вода и огонь', desc: 'Выиграй все 7 игр Кострании', icon: 'star', goal: 7, val: () => typeof Kostraniya !== 'undefined' ? Kostraniya.count() : 0 },
+    { id: 'kostraniyaDone', title: 'Паровой цветок', desc: 'Помоги Плеску соединить воду и добрый огонь', icon: 'glow', ok: () => st('kostraniyaDone') >= 1 },
+    { id: 'homelandOpen', title: 'Семейный сигнал', desc: 'Открой родную Шипляндию', icon: 'galaxy', ok: () => st('homelandOpen') >= 1 },
+    { id: 'homeland7', title: 'Дорога домой', desc: 'Выиграй все 7 семейных игр Шипляндии', icon: 'star', goal: 7, val: () => typeof Homeland !== 'undefined' ? Homeland.count() : 0 },
+    { id: 'homelandDone', title: 'Дома всегда ждут', desc: 'Зажги семейный фонарь и верни Шипуна домой', icon: 'glow', ok: () => st('homelandDone') >= 1 },
+    { id: 'gather1', title: 'Первый гость', desc: 'Пригласи дракона в Большой зал друзей', icon: 'duo', ok: () => st('dragonsGathered') >= 1 },
+    { id: 'gather6', title: 'Дружная пещера', desc: 'Собери 6 драконов в Большом зале друзей', icon: 'duo', goal: 6, val: () => S.data.homeland ? S.data.homeland.gathered.length : 0 },
+    { id: 'gatherAll', title: 'Вся драконья семья', desc: 'Собери всех драконов галактики в Большом зале', icon: 'galaxy', goal: DRAGONS.length, val: () => S.data.homeland ? S.data.homeland.gathered.length : 0 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

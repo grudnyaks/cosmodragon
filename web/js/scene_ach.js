@@ -1,6 +1,12 @@
 // Достижения и настройки для взрослых
 'use strict';
 const DIFFS = [[0, 'Легко'], [2, 'Средне'], [4, 'Сложно'], [6, 'Очень сложно']];
+function achGrid() {
+  const compact = ACH.length > 54, rows = Math.ceil(ACH.length / 6);
+  const step = compact ? Math.min(54, 550 / Math.max(1, rows - 1)) : 68;
+  const half = compact ? Math.min(25, (step - 4) / 2) : 29;
+  return { compact, step, half };
+}
 G.scenes.ach = {
   enter(args) {
     this.tab = args.tab || 'ach';
@@ -70,9 +76,9 @@ G.scenes.ach = {
     const a = this.hitCard(x, y);
     if (a) { Voice.say(a.title + '. ' + a.desc + '.'); Sound.pop(1); }
   },
-  layout(i) { const c = i % 6, r = Math.floor(i / 6), compact = ACH.length > 54; return { x: 140 + c * 200, y: (compact ? 122 : 132) + r * (compact ? 54 : 68) }; },
+  layout(i) { const c = i % 6, r = Math.floor(i / 6), grid = achGrid(); return { x: 140 + c * 200, y: (grid.compact ? 122 : 132) + r * grid.step }; },
   hitCard(x, y) {
-    const half = ACH.length > 54 ? 25 : 31;
+    const half = achGrid().half + 2;
     for (let i = 0; i < ACH.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < half) return ACH[i]; }
     return null;
   },
@@ -87,8 +93,9 @@ G.scenes.ach = {
     }
     if (this.tab === 'ach') {
       UI.text(ctx, 'Получено: ' + Ach.count() + ' из ' + ACH.length, 1170, 64, 19, '#ffd6f0', 'center', true);
+      const grid = achGrid();
       ACH.forEach((a, i) => {
-        const p = this.layout(i), got = !!S.data.ach[a.id], k = Ach.progress(a), compact = ACH.length > 54, half = compact ? 25 : 29;
+        const p = this.layout(i), got = !!S.data.ach[a.id], k = Ach.progress(a), compact = grid.compact, half = grid.half;
         Art.rr(ctx, p.x - 96, p.y - half, 192, half * 2, 15); ctx.fillStyle = got ? 'rgba(255,248,230,0.97)' : 'rgba(60,40,110,0.8)'; ctx.fill();
         ctx.lineWidth = 4; ctx.strokeStyle = got ? '#ffd23f' : '#2a1650'; ctx.stroke();
         Art.ell(ctx, p.x - 66, p.y, compact ? 20 : 23, compact ? 20 : 23, got ? '#ffd23f' : '#4a3a70'); Art.stroke(ctx, 3);

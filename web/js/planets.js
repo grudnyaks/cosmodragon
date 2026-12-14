@@ -241,6 +241,46 @@ const MERMAID_PLANET = {
   intro: [], beaconText: 'Маяк Перлии сияет над живым морем! Жемчужина Жизни согревает кораллы, а русалки снова поют среди ярких течений.'
 };
 
+// Кострания — самостоятельный мир тёплых костров и водяного дракона Плеска.
+const KOSTRANIYA_PLANET = {
+  id: 'kostraniya', kostraniya: true, order: 20,
+  name: 'Кострания', of: 'планеты Кострания', mult: 1,
+  sky: ['#17133f', '#80405f', '#ffad67'], ground: ['#7b4b58', '#43354f', '#25243e'],
+  mount: '#c66b5d', mount2: '#56344e', treatName: 'тёплые искорки', treatGen: 'тёплых искорок',
+  obstacle: 'blot', critter: 'butterfly', beacon: ['#ffb13b', '#7ee8ff'],
+  treats: ['starcandy', 'glowberry', 'sun', 'heartcandy', 'dragee', 'rainbowstar'],
+  games: [
+    g('kostspark', 'kostspark', '#ffd23f', 'Верни блуждающие искры'),
+    g('kostwater', 'kostwater', '#7ee8ff', 'Водяная струя Плеска'),
+    g('kostwood', 'kostwood', '#ff9a3c', 'Сложи безопасный костёр'),
+    g('kostchannels', 'kostchannels', '#41d982', 'Ручьи для тёплых садов'),
+    g('kostshield', 'kostshield', '#b07cff', 'Защити светлячков'),
+    g('kostkettles', 'kostkettles', '#ff7eb6', 'Чайники для праздника'),
+    g('koststeam', 'koststeam', '#fff3a0', 'Большой паровой цветок')
+  ],
+  intro: [], beaconText: 'Маяк Кострании сияет! Добрые костры горят в каменных кругах, а вода Плеска помогает тёплым садам расти.'
+};
+
+// Шипляндия находится на отдельном звёздном поле. В Большой пещере живёт семья Шипуна.
+const HOMELAND_PLANET = {
+  id: 'shipunland', homeland: true, order: 21,
+  name: 'Шипляндия', of: 'планеты Шипляндия', mult: 1,
+  sky: ['#100d30', '#393068', '#7f76a8'], ground: ['#625277', '#352e55', '#1d1a36'],
+  mount: '#82719b', mount2: '#3e355b', treatName: 'семейные блестяшки', treatGen: 'семейных блестяшек',
+  obstacle: 'blot', critter: 'butterfly', beacon: ['#d8e88a', '#ff9ad5'],
+  treats: ['mooncookie', 'starcandy', 'glowberry', 'heartcandy', 'pearl', 'rainbowstar'],
+  games: [
+    g('familytrail', 'familytrail', '#d8e88a', 'Дорога к дому'),
+    g('familyecho', 'familyecho', '#7ee8ff', 'Пещерное эхо'),
+    g('familykeys', 'familykeys', '#ffd23f', 'Старые ключи'),
+    g('familybraid', 'familybraid', '#ff9ad5', 'Семейный клубок'),
+    g('familylantern', 'familylantern', '#b07cff', 'Кристаллы большого фонаря'),
+    g('familyfeast', 'familyfeast', '#41d982', 'Ужин для всей семьи'),
+    g('familyphoto', 'familyphoto', '#ff9a3c', 'Семейный портрет')
+  ],
+  intro: [], beaconText: 'Семейный маяк Шипляндии зажжён! В Большой пещере всегда ждут Шипуна, его друзей и всех драконов галактики.'
+};
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -321,6 +361,10 @@ const DRAGONS = [
     body: '#f6e7ff', hi: '#ffffff', shade: '#9d79bd', belly: '#fff4c8', bellyHi: '#ffffff', spot: '#ff7eb6',
     horn: '#7ee8ff', hornShade: '#6b7bb8', wing: '#b07cff', wingMem: '#ffd6ec', iris: ['#ffffff', '#41d9c8', '#4a277a'],
     claw: '#ffd23f', tip: 'star', marks: 'freckles', wingType: 'feather', extra: 'antennae' },
+  { id: 'plesk', planet: 'kostraniya', name: 'Плеск', acc: 'Плеска', gen: 'Плеска', dat: 'Плеску', voice: 'water',
+    body: '#278fc9', hi: '#a8f4ff', shade: '#174d89', belly: '#d8fbff', bellyHi: '#ffffff', spot: '#7ee8ff',
+    horn: '#b8fff0', hornShade: '#4d91ad', wing: '#266aa8', wingMem: '#8ce8e0', iris: ['#ffffff', '#41d9e8', '#163a78'],
+    claw: '#d8fbff', tip: 'fin', marks: 'scales', wingType: 'fin', extra: 'earfins' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -333,6 +377,8 @@ PLANET_BY_ID[STELLAR_PLANET.id] = STELLAR_PLANET;
 PLANET_BY_ID[INVISIBLE_PLANET.id] = INVISIBLE_PLANET;
 PLANET_BY_ID[MALYANDRIA_PLANET.id] = MALYANDRIA_PLANET;
 PLANET_BY_ID[MERMAID_PLANET.id] = MERMAID_PLANET;
+PLANET_BY_ID[KOSTRANIYA_PLANET.id] = KOSTRANIYA_PLANET;
+PLANET_BY_ID[HOMELAND_PLANET.id] = HOMELAND_PLANET;
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

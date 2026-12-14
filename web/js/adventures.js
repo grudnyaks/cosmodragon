@@ -50,11 +50,23 @@ const ADV_STORIES = [
     count: () => Mermaid.count(), planet: () => MERMAID_PLANET,
     hint: 'Три пузырька с просьбой о помощи появятся после финала Маляндрии.'
   },
+  {
+    id: 'kostraniya', title: 'Тёплый дождь Кострании', color: '#ff9a3c', dragon: 'plesk',
+    open: () => Kostraniya.available() || Kostraniya.data().open, done: () => Kostraniya.data().finale,
+    count: () => Kostraniya.count(), planet: () => KOSTRANIYA_PLANET,
+    hint: 'Дым над костровыми полянами появится после спасения Перлии.'
+  },
+  {
+    id: 'shipunland', title: 'Дорога домой', color: '#d8e88a', icon: 'snake',
+    open: () => Homeland.available() || Homeland.data().open, done: () => Homeland.data().finale,
+    count: () => Homeland.count(), planet: () => HOMELAND_PLANET,
+    hint: 'Три семейных сигнала прозвучат после финала Кострании.'
+  },
 ];
 
 const Adventures = {
   data(id) {
-    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : id === 'malyandria' ? Malyandria.data() : id === 'perliya' ? Mermaid.data() : Stellar.data();
+    return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : id === 'malyandria' ? Malyandria.data() : id === 'perliya' ? Mermaid.data() : id === 'kostraniya' ? Kostraniya.data() : id === 'shipunland' ? Homeland.data() : Stellar.data();
   },
   status(s) {
     if (s.id === 'intro') return s.status();
@@ -71,7 +83,7 @@ const Adventures = {
     if (s.id === 'intro') { G.go('intro'); return; }
     const d = this.data(s.id);
     if (!d.open) {
-      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : 'stellarAwaken');
+      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
       return;
     }
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
@@ -84,6 +96,8 @@ const Adventures = {
     else if (p.invisible && first) G.go('invisibleIntro');
     else if (p.malyandria && first) G.go('malyandriaIntro');
     else if (p.mermaid && first) G.go('mermaidIntro');
+    else if (p.kostraniya && first) G.go('kostraniyaIntro');
+    else if (p.homeland && first) G.go('homelandIntro');
     else G.go('home', { planet: s.id });
   },
   cards: [[250, 225], [640, 225], [1030, 225], [250, 475], [640, 475], [1030, 475]],
