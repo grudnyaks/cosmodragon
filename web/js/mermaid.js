@@ -34,9 +34,16 @@ function merMermaid(ctx, x, y, s, t, o) {
   Art.ell(ctx, -25, -139, 25, 18, variant ? '#7ee8ff' : '#ff9ad5', -0.3); Art.ell(ctx, 25, -139, 25, 18, variant ? '#ff9ad5' : '#7ee8ff', 0.3);
   Art.ell(ctx, 0, -218, 58, 64, skin); ctx.lineWidth = 4; ctx.strokeStyle = '#713f5b'; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-56, -235); ctx.quadraticCurveTo(-35, -300, 22, -276); ctx.quadraticCurveTo(62, -264, 58, -220); ctx.quadraticCurveTo(18, -250, -56, -235); ctx.fillStyle = hair; ctx.fill();
-  const look = M.clamp(o.look || 0, -1, 1) * 4;
-  Art.ell(ctx, -21, -219, 13, happy ? 8 : 17, '#ffffff'); Art.ell(ctx, 21, -219, 13, happy ? 8 : 17, '#ffffff');
-  if (!happy) { Art.ell(ctx, -20 + look, -216, 6, 10, '#173b62'); Art.ell(ctx, 22 + look, -216, 6, 10, '#173b62'); Art.ell(ctx, -18 + look, -220, 2, 3, '#ffffff'); Art.ell(ctx, 24 + look, -220, 2, 3, '#ffffff'); }
+  const look = M.clamp(o.look || 0, -1, 1) * 4, iris = variant ? '#8464c8' : '#25a7b8';
+  // Радужка и зрачок остаются видимыми и в счастливом, прищуренном выражении.
+  [-21, 21].forEach(ex => {
+    const px = ex + 1 + look;
+    Art.ell(ctx, ex, -219, 13, happy ? 8 : 17, '#ffffff');
+    Art.ell(ctx, px, happy ? -218 : -216, happy ? 6 : 7, happy ? 5 : 10, iris);
+    Art.ell(ctx, px, happy ? -218 : -215, happy ? 3 : 3.5, happy ? 3.5 : 7, '#173b62');
+    Art.ell(ctx, px + 2, happy ? -220 : -220, 2, happy ? 1.8 : 3, '#ffffff');
+    if (happy) { ctx.beginPath(); ctx.arc(ex, -219, 13, Math.PI + 0.15, Math.PI * 2 - 0.15); ctx.lineWidth = 2.5; ctx.strokeStyle = '#713f5b'; ctx.stroke(); }
+  });
   ctx.beginPath(); ctx.arc(0, -190, happy ? 20 : 14, 0.12, Math.PI - 0.12); ctx.lineWidth = 4; ctx.strokeStyle = '#9a4564'; ctx.stroke();
   Art.roundStar(ctx, 43, -263, 14, '#ffd23f', '#7a4b6c'); Art.ell(ctx, -42, -187, 12, 6, 'rgba(255,110,150,0.25)'); Art.ell(ctx, 42, -187, 12, 6, 'rgba(255,110,150,0.25)');
   ctx.restore();

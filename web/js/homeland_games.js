@@ -140,24 +140,74 @@ MG.game('familylantern', {
 
 MG.game('familyfeast', {
   noDragon: true, bg: false,
-  icon(ctx) { Art.ell(ctx, 0, 20, 40, 18, '#41d982'); Art.treat(ctx, 0, -15, 0, 0.65, 0); },
-  say: 'Приготовь семейный ужин! У каждой миски нарисовано два угощения. Перетащи в неё именно такие вкусняшки с подноса. Все вкусняшки остаются на месте при ошибке.',
+  icon(ctx) { Art.ell(ctx, 0, 20, 40, 18, '#41d982'); Art.treat(ctx, 0, 0, -15, 0.65, 0); },
+  say: 'Приготовь семейный ужин! Перетащи угощения в миски или действуй касаниями: сначала вкусняшка, потом миска. У каждой миски нарисованы два подходящих блюда. Ошибка ничего не отнимает.',
   init() {
     const wants = [[0, 1], [2, 3], [4, 5], [0, 3]], items = [];
-    wants.forEach((pair, bowl) => pair.forEach((kind, j) => { const i = items.length, x = 180 + (i % 4) * 300, y = 195 + Math.floor(i / 4) * 345; items.push({ kind, bowl, x, y, sx: x, sy: y, tx: 230 + bowl * 275, ty: 390, r: 40, done: false }); })); this.items = items; this.wants = wants; this.drag = -1;
+    wants.forEach((pair, bowl) => pair.forEach(kind => { const i = items.length, x = 180 + (i % 4) * 300, y = 195 + Math.floor(i / 4) * 345; items.push({ kind, bowl, x, y, sx: x, sy: y, tx: 230 + bowl * 275, ty: 390, r: 64, done: false }); }));
+    this.items = items; this.wants = wants; this.drag = -1; this.selected = -1; this.dragMoved = false; this.dragStart = null;
   },
-  down(x, y) { kostDragItems(this, x, y); },
-  move(x, y) { if (this.drag >= 0) { const o = this.items[this.drag]; o.x = M.clamp(x, 70, 1210); o.y = M.clamp(y, 130, 610); } },
+  bowlAt(x, y) {
+    for (let i = 0; i < 4; i++) if (Math.abs(x - (230 + i * 275)) < 140 && y > 245 && y < 490) return i;
+    return -1;
+  },
+  serve(i, x, y) {
+    const o = this.items[i]; this.selected = -1;
+    if (!o || o.done) return;
+    // Миска вместе с двумя нарисованными над ней блюдами — одна большая цель.
+    if (this.bowlAt(x, y) === o.bowl) {
+      o.done = true; o.x = o.tx + (this.items.filter(q => q.done && q.bowl === o.bowl).length === 1 ? -35 : 35); o.y = o.ty;
+      this.score++; Sound.chomp(); G.burst(o.x, o.y - 25, { kind: 'star', n: 10, colors: [HOME_COLORS[o.bowl], '#ffffff'] });
+      if (this.score === 8) this.win('Ужин готов! У каждого в миске любимые угощения, а за большим столом хватит места и гостям.');
+    } else {
+      o.x = o.sx; o.y = o.sy; Sound.boing(); Voice.say('Посмотри на два рисунка у мисок. Можно снова коснуться вкусняшки, а затем подходящей миски!');
+    }
+  },
+  down(x, y) {
+    if (this.selected >= 0) {
+      const bowl = this.bowlAt(x, y);
+      if (bowl >= 0) { this.serve(this.selected, x, y); return; }
+    }
+    if (kostDragItems(this, x, y)) {
+      this.selected = this.drag; this.dragMoved = false; this.dragStart = { x, y };
+    }
+  },
+  move(x, y) {
+    if (this.drag < 0) return;
+    if (this.dragStart && Math.hypot(x - this.dragStart.x, y - this.dragStart.y) > 24) this.dragMoved = true;
+    const o = this.items[this.drag]; o.x = M.clamp(x, 70, 1210); o.y = M.clamp(y, 130, 610);
+  },
   up(x, y) {
-    if (this.drag < 0) return; this.move(x, y); const o = this.items[this.drag]; this.drag = -1;
-    if (Math.hypot(o.x - o.tx, o.y - o.ty) < 95) { o.done = true; o.x = o.tx + (this.items.filter(q => q.done && q.bowl === o.bowl).length === 1 ? -35 : 35); o.y = o.ty; this.score++; Sound.chomp(); if (this.score === 8) this.win('Ужин готов! У каждого в миске любимые угощения, а за большим столом хватит места и гостям.'); }
-    else { o.x = o.sx; o.y = o.sy; Sound.boing(); Voice.say('Посмотри на два рисунка у миски. Это угощение предназначено другому члену семьи!'); }
+    if (this.drag < 0) return;
+    const i = this.drag, o = this.items[i];
+    if (!this.dragMoved) {
+      this.drag = -1; o.x = o.sx; o.y = o.sy; this.selected = i; Sound.pop(0.9);
+      Voice.say('Вкусняшка выбрана! Теперь коснись миски с таким же рисунком.'); return;
+    }
+    this.move(x, y); this.drag = -1; this.serve(i, o.x, o.y);
   },
   render(ctx, t) {
     homeCaveBg(ctx, t, true);
-    MG.bar(ctx, this.score / 8, 'Угощения в нужных мисках: ' + this.score + ' / 8', '#41d982'); MG.hint(ctx, 'У каждой миски нарисованы два блюда', 105);
-    this.wants.forEach((pair, i) => { const x = 230 + i * 275; Art.ell(ctx, x, 410, 105, 50, HOME_COLORS[i]); Art.ell(ctx, x, 390, 85, 32, '#40354e'); pair.forEach((kind, j) => Art.treat(ctx, x - 30 + j * 60, 300, kind, 0.42, t)); });
-    this.items.forEach(o => { if (!o.done) Art.treat(ctx, o.x, o.y, o.kind, 0.6, t); }); this.items.filter(o => o.done).forEach(o => Art.treat(ctx, o.x, o.y, o.kind, 0.45, t));
+    MG.bar(ctx, this.score / 8, 'Угощения в нужных мисках: ' + this.score + ' / 8', '#41d982');
+    MG.hint(ctx, this.selected >= 0 ? 'Теперь коснись подходящей миски' : 'Перетащи или коснись вкусняшки, затем миски', 105);
+    this.wants.forEach((pair, i) => {
+      const x = 230 + i * 275, active = this.selected >= 0 && this.items[this.selected] && this.items[this.selected].bowl === i;
+      if (active) {
+        ctx.save(); ctx.globalAlpha = 0.65 + Math.sin(t * 5) * 0.15; Art.rr(ctx, x - 125, 255, 250, 225, 55); ctx.lineWidth = 7; ctx.strokeStyle = '#fff3a0'; ctx.stroke(); ctx.restore();
+        Art.roundStar(ctx, x + 104, 274, 12 + Math.sin(t * 4) * 2, '#fff3a0', '#6b5075');
+      }
+      Art.ell(ctx, x, 410, 105, 50, HOME_COLORS[i]); Art.ell(ctx, x, 390, 85, 32, '#40354e');
+      pair.forEach((kind, j) => Art.treat(ctx, kind, x - 30 + j * 60, 300, 0.48, t));
+    });
+    this.items.forEach((o, i) => {
+      if (o.done) return;
+      if (this.selected === i) {
+        const r = 58 + Math.sin(t * 5) * 4; Art.ell(ctx, o.x, o.y, r, r, 'rgba(255,243,160,0.2)');
+        ctx.lineWidth = 5; ctx.strokeStyle = '#fff3a0'; ctx.stroke();
+      }
+      Art.treat(ctx, o.kind, o.x, o.y, this.drag === i ? 0.9 : 0.76, t);
+    });
+    this.items.filter(o => o.done).forEach(o => Art.treat(ctx, o.kind, o.x, o.y, 0.45, t));
     UI.text(ctx, 'папа', 230, 475, 19, '#fff3c0', 'center', true); UI.text(ctx, 'мама', 505, 475, 19, '#fff3c0', 'center', true); UI.text(ctx, 'Змейка', 780, 475, 19, '#fff3c0', 'center', true); UI.text(ctx, 'Шипун', 1055, 475, 19, '#fff3c0', 'center', true);
   },
 });
