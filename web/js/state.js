@@ -20,12 +20,17 @@ const S = {
   mermaidDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false, gift: '' }; },
   kostraniyaDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false, gardens: 0 }; },
   homelandDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false, gathered: [], photo: false }; },
+  frontierWorldDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false }; },
+  starfrontierDefaults() {
+    return { open: false, topotuniya: this.frontierWorldDefaults(), lentosvetiya: this.frontierWorldDefaults(), mertsaniya: this.frontierWorldDefaults() };
+  },
+  alliancesDefaults() { return { completed: [], plays: 0 }; },
   gardenDefaults() { return { flowers: [], stars: [], created: 0 }; },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -47,6 +52,7 @@ const S = {
     this.data.planets[MERMAID_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[MERMAID_PLANET.id] || {});
     this.data.planets[KOSTRANIYA_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[KOSTRANIYA_PLANET.id] || {});
     this.data.planets[HOMELAND_PLANET.id] = Object.assign(this.planetDefaults(), this.data.planets[HOMELAND_PLANET.id] || {});
+    for (const p of STARFRONTIER_PLANETS) this.data.planets[p.id] = Object.assign(this.planetDefaults(), this.data.planets[p.id] || {});
     this.data.mirror = Object.assign(this.mirrorDefaults(), this.data.mirror || {});
     this.data.storm = Object.assign(this.stormDefaults(), this.data.storm || {});
     this.data.wanderer = Object.assign(this.wandererDefaults(), this.data.wanderer || {});
@@ -69,6 +75,18 @@ const S = {
     this.data.homeland.chapter = Math.max(0, Math.min(4, Math.floor(Number(this.data.homeland.chapter) || 0)));
     this.data.homeland.gathered = Array.from(new Set((Array.isArray(this.data.homeland.gathered) ? this.data.homeland.gathered : []).filter(id => !!DRAGON_BY_ID[id])));
     this.data.homeland.photo = this.data.homeland.photo === true;
+    this.data.starfrontier = Object.assign(this.starfrontierDefaults(), this.data.starfrontier || {});
+    for (const p of STARFRONTIER_PLANETS) {
+      const w = this.data.starfrontier[p.id] = Object.assign(this.frontierWorldDefaults(), this.data.starfrontier[p.id] || {});
+      w.chapter = Math.max(0, Math.min(4, Math.floor(Number(w.chapter) || 0)));
+      if (this.data.starfrontier.open) w.open = true;
+      if (w.finale) Object.assign(w, { open: true, met: true, friend: true, pending: false, stage: 'done', chapter: 4 });
+    }
+    this.data.alliances = Object.assign(this.alliancesDefaults(), this.data.alliances || {});
+    this.data.alliances.completed = Array.from(new Set((Array.isArray(this.data.alliances.completed) ? this.data.alliances.completed : []).filter(k => {
+      const ids = String(k).split('+'); return ids.length === 2 && ids[0] !== ids[1] && ids.every(id => !!DRAGON_BY_ID[id]);
+    })));
+    this.data.alliances.plays = Math.max(0, Math.floor(Number(this.data.alliances.plays) || 0));
     this.data.newyear = Object.assign(this.newYearDefaults(), this.data.newyear || {});
     this.data.newyear.shards = Object.assign({ beacon: false, mirror: false, garden: false }, this.data.newyear.shards || {});
     this.data.garden = Object.assign(this.gardenDefaults(), this.data.garden || {});
@@ -121,6 +139,10 @@ const S = {
     if (this.data.mermaid.open && !this.data.unlocked.includes(MERMAID_PLANET.id)) this.data.unlocked.push(MERMAID_PLANET.id);
     if (this.data.kostraniya.open && !this.data.unlocked.includes(KOSTRANIYA_PLANET.id)) this.data.unlocked.push(KOSTRANIYA_PLANET.id);
     if (this.data.homeland.open && !this.data.unlocked.includes(HOMELAND_PLANET.id)) this.data.unlocked.push(HOMELAND_PLANET.id);
+    if (this.data.starfrontier.open) for (const p of STARFRONTIER_PLANETS) {
+      this.data.starfrontier[p.id].open = true;
+      if (!this.data.unlocked.includes(p.id)) this.data.unlocked.push(p.id);
+    }
     if (!PLANET_BY_ID[this.data.planet] || !this.data.unlocked.includes(this.data.planet)) this.data.planet = 'nyam';
     this.data.villain = Object.assign(this.villainDefaults(), this.data.villain || {});
     this.data.thief = Object.assign(this.thiefDefaults(), this.data.thief || {});
@@ -189,6 +211,15 @@ const S = {
       Object.assign(h, { open: true, met: true, finale: true, friend: true, pending: false, stage: 'done', chapter: 4, photo: true });
       st.homelandOpen = Math.max(1, st.homelandOpen || 0); st.homelandDone = Math.max(1, st.homelandDone || 0);
     }
+    for (const p of STARFRONTIER_PLANETS) {
+      const w = d.starfrontier[p.id], doneKey = p.frontier + 'Done', openKey = p.frontier + 'Open';
+      const wDone = w.finale || w.stage === 'done' || (st[doneKey] || 0) > 0 || PS(p.id).beacon;
+      if (wDone) {
+        d.starfrontier.open = true;
+        Object.assign(w, { open: true, met: true, finale: true, friend: true, pending: false, stage: 'done', chapter: 4 });
+        st[openKey] = Math.max(1, st[openKey] || 0); st[doneKey] = Math.max(1, st[doneKey] || 0);
+      }
+    }
     // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
     for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;
     if (!d.unlocked.includes(PLANETS[0].id)) d.unlocked.push(PLANETS[0].id);
@@ -222,7 +253,7 @@ function GW(key) {
     stat('wins', 1); S.save(); Ach.check();
     return;
   }
-  const g = PS().games, v = V(), independent = [MERMAID_PLANET.id, KOSTRANIYA_PLANET.id, HOMELAND_PLANET.id].includes(S.data.planet); g[key] = (g[key] || 0) + 1;
+  const g = PS().games, v = V(), independent = [MERMAID_PLANET.id, KOSTRANIYA_PLANET.id, HOMELAND_PLANET.id].concat(STARFRONTIER_PLANETS.map(p => p.id)).includes(S.data.planet); g[key] = (g[key] || 0) + 1;
   // В самостоятельных поздних историях старые похищения, ключи, воришка и детали ракеты не участвуют в наградах.
   if (!independent && v.taken.length && v.keys < 3) {
     v.keys++;
@@ -240,6 +271,7 @@ function GW(key) {
   else if (S.data.planet === MERMAID_PLANET.id && typeof Mermaid !== 'undefined') Mermaid.afterWin(key);
   else if (S.data.planet === KOSTRANIYA_PLANET.id && typeof Kostraniya !== 'undefined') Kostraniya.afterWin(key);
   else if (S.data.planet === HOMELAND_PLANET.id && typeof Homeland !== 'undefined') Homeland.afterWin(key);
+  else if (STARFRONTIER_BY_ID[S.data.planet] && typeof Starfrontier !== 'undefined') Starfrontier.afterWin(S.data.planet, key);
 }
 function stat(k, n) {
   const st = S.data.stats; st[k] = (st[k] || 0) + (n == null ? 1 : n);

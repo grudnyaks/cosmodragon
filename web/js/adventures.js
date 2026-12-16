@@ -62,10 +62,29 @@ const ADV_STORIES = [
     count: () => Homeland.count(), planet: () => HOMELAND_PLANET,
     hint: 'Три семейных сигнала прозвучат после финала Кострании.'
   },
+  {
+    id: 'topotuniya', title: 'Бережная сила Громика', color: '#ffd23f', frontier: 'bull',
+    open: () => Starfrontier.available() || Starfrontier.data().open, done: () => Starfrontier.data('topotuniya').finale,
+    count: () => Starfrontier.count('topotuniya'), planet: () => BULL_PLANET,
+    hint: 'Три новых сигнала появятся после возвращения Шипуна домой.'
+  },
+  {
+    id: 'lentosvetiya', title: 'Суперсила кота Ленты', color: '#7ee8ff', frontier: 'cat',
+    open: () => Starfrontier.available() || Starfrontier.data().open, done: () => Starfrontier.data('lentosvetiya').finale,
+    count: () => Starfrontier.count('lentosvetiya'), planet: () => CAT_PLANET,
+    hint: 'Три новых сигнала появятся после возвращения Шипуна домой.'
+  },
+  {
+    id: 'mertsaniya', title: 'Призрачный рассвет', color: '#b8fff0', dragon: 'mertsai',
+    open: () => Starfrontier.available() || Starfrontier.data().open, done: () => Starfrontier.data('mertsaniya').finale,
+    count: () => Starfrontier.count('mertsaniya'), planet: () => GHOST_PLANET,
+    hint: 'Три новых сигнала появятся после возвращения Шипуна домой.'
+  },
 ];
 
 const Adventures = {
   data(id) {
+    if (STARFRONTIER_BY_ID[id]) return Starfrontier.data(id);
     return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : id === 'malyandria' ? Malyandria.data() : id === 'perliya' ? Mermaid.data() : id === 'kostraniya' ? Kostraniya.data() : id === 'shipunland' ? Homeland.data() : Stellar.data();
   },
   status(s) {
@@ -83,7 +102,7 @@ const Adventures = {
     if (s.id === 'intro') { G.go('intro'); return; }
     const d = this.data(s.id);
     if (!d.open) {
-      G.go(s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
+      G.go(STARFRONTIER_BY_ID[s.id] ? 'starfrontierAwaken' : s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
       return;
     }
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
@@ -98,10 +117,12 @@ const Adventures = {
     else if (p.mermaid && first) G.go('mermaidIntro');
     else if (p.kostraniya && first) G.go('kostraniyaIntro');
     else if (p.homeland && first) G.go('homelandIntro');
+    else if (p.frontier && first) G.go(Starfrontier.introScene(s.id));
     else G.go('home', { planet: s.id });
   },
   cards: [[250, 225], [640, 225], [1030, 225], [250, 475], [640, 475], [1030, 475]],
   page: 0,
+  pageCount() { return Math.ceil(ADV_STORIES.length / 6); },
   visible() { return ADV_STORIES.slice(this.page * 6, this.page * 6 + 6); },
   card(i, count) { return count === 1 ? [640, 350] : count === 2 ? [[445, 350], [835, 350]][i] : this.cards[i]; },
 };
@@ -110,11 +131,11 @@ G.scenes.adventures = {
   enter() {
     Adventures.page = 0; UI.homeButton(this);
     UI.add(this, { x: G.view.x1 - 70, y: 70, r: 46, icon: 'galaxy', color: '#8f6cf2', place: b => { b.x = G.view.x1 - 70; }, onTap: () => G.go('map') });
-    this.nextPage = UI.add(this, { x: 1090, y: 640, w: 250, h: 58, label: 'Ещё истории', icon: 'next', iconX: 88, fontSize: 23, color: '#ff7eb6', hidden: ADV_STORIES.length <= 6, onTap: () => { Adventures.page = 1; this.syncPages(); Sound.pop(1.1); } });
-    this.prevPage = UI.add(this, { x: 190, y: 640, w: 250, h: 58, label: 'Назад', icon: 'back', iconX: -88, fontSize: 23, color: '#8f6cf2', hidden: true, onTap: () => { Adventures.page = 0; this.syncPages(); Sound.pop(1); } });
+    this.nextPage = UI.add(this, { x: 1090, y: 640, w: 250, h: 58, label: 'Ещё истории', icon: 'next', iconX: 88, fontSize: 23, color: '#ff7eb6', hidden: Adventures.pageCount() <= 1, onTap: () => { Adventures.page = Math.min(Adventures.pageCount() - 1, Adventures.page + 1); this.syncPages(); Sound.pop(1.1); } });
+    this.prevPage = UI.add(this, { x: 190, y: 640, w: 250, h: 58, label: 'Назад', icon: 'back', iconX: -88, fontSize: 23, color: '#8f6cf2', hidden: true, onTap: () => { Adventures.page = Math.max(0, Adventures.page - 1); this.syncPages(); Sound.pop(1); } });
     Voice.say('Это книга приключений. Здесь живут все открытые истории. Выбери карточку, чтобы продолжить или вспомнить любимую сказку!');
   },
-  syncPages() { this.nextPage.hidden = Adventures.page !== 0; this.prevPage.hidden = Adventures.page !== 1; },
+  syncPages() { this.nextPage.hidden = Adventures.page >= Adventures.pageCount() - 1; this.prevPage.hidden = Adventures.page <= 0; },
   down(x, y) {
     const visible = Adventures.visible();
     for (let i = 0; i < visible.length; i++) {
@@ -138,6 +159,7 @@ G.scenes.adventures = {
       ctx.lineWidth = done ? 7 : 5; ctx.strokeStyle = open ? s.color : '#796b9d'; ctx.stroke();
       Art.ell(ctx, c[0] - 116, c[1], 47, 47, open ? s.color : '#655879');
       if (s.dragon && open) Art.dragon(ctx, c[0] - 116, c[1] + 52, 0.27, { kind: s.dragon, t, happy: done });
+      else if (s.frontier && open) Starfrontier.drawCharacter(ctx, s.id, c[0] - 116, c[1] + 55, s.frontier === 'cat' ? 0.22 : 0.3, t, { happy: done, solid: true });
       else Art.icon(ctx, open ? (s.icon || 'galaxy') : 'lock', c[0] - 116, c[1], 0.9, t);
       UI.wrap(ctx, s.title, c[0] + 43, c[1] - 39, 225, 24, open ? '#422552' : '#e2d9f2', 28);
       UI.wrap(ctx, Adventures.status(s), c[0] + 43, c[1] + 43, 220, 18, open ? '#6a4678' : '#e2d9f2', 24);

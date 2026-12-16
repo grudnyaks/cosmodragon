@@ -3,6 +3,15 @@
 G.webVersion = '0';
 fetch('version.json').then(r => r.json()).then(v => { G.webVersion = String(v.web || '0'); }).catch(() => { });
 
+function currentHomeScene() {
+  if (P().mermaid) return 'mermaidHome';
+  if (P().homeland) return 'homelandHome';
+  if (P().frontier) return Starfrontier.homeScene(P().id);
+  return 'home';
+}
+function isSafeUpdateScene(name) {
+  return name === 'map' || name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name.startsWith('frontierHome_');
+}
 // Оболочка сообщает, что новая версия игры скачана: на главном экране или карте
 // перезапускаемся сразу, иначе — при следующем возврате домой.
 function applyUpdate() {
@@ -11,7 +20,7 @@ function applyUpdate() {
 }
 window.onUpdateReady = function () {
   G.updateReady = true;
-  if (['home', 'mermaidHome', 'homelandHome', 'map'].includes(G.sceneName) && !(G.scene && G.scene.busy)) {
+  if (isSafeUpdateScene(G.sceneName) && !(G.scene && G.scene.busy)) {
     G.toast('Новая версия игры!', 'update');
     setTimeout(applyUpdate, 2500);
   }
@@ -25,9 +34,8 @@ setInterval(() => {
 }, 1000);
 function restDue() { return S.data.breakMin > 0 && S.data.playSec >= S.data.breakMin * 60; }
 G.go = function (name, args) {
-  if (name === 'home' && P().mermaid) name = 'mermaidHome';
-  if (name === 'home' && P().homeland) name = 'homelandHome';
-  if (G.updateReady && (name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name === 'map')) { applyUpdate(); return; }
+  if (name === 'home') name = currentHomeScene();
+  if (G.updateReady && isSafeUpdateScene(name)) { applyUpdate(); return; }
   if (name !== 'rest' && G.sceneName !== 'rest' && restDue()) { _go('rest'); return; }
   _go(name, args);
 };
@@ -45,6 +53,6 @@ if (qs.has('mute')) S.data.voice = false;
 NewYear.init();
 S.save();
 
-const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? (P().mermaid ? 'mermaidHome' : P().homeland ? 'homelandHome' : 'home') : 'intro') : 'intro');
+const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? currentHomeScene() : 'intro') : 'intro');
 G.start(first, {});
 G.run();

@@ -281,6 +281,62 @@ const HOMELAND_PLANET = {
   intro: [], beaconText: 'Семейный маяк Шипляндии зажжён! В Большой пещере всегда ждут Шипуна, его друзей и всех драконов галактики.'
 };
 
+// Три самостоятельные истории Звёздного рубежа. Они не входят в PLANETS и не влияют на вылупление Космика.
+const BULL_PLANET = {
+  id: 'topotuniya', frontier: 'bull', order: 22, name: 'Топотуния', of: 'планеты Топотуния', mult: 1,
+  sky: ['#17284c', '#727fc0', '#ffd89a'], ground: ['#a6d779', '#669c62', '#365660'],
+  mount: '#e0b876', mount2: '#7d6a76', treatName: 'медовые колокольчики', treatGen: 'медовых колокольчиков',
+  obstacle: 'meteor', critter: 'bird', beacon: ['#ffd23f', '#ff9a3c'],
+  treats: ['honeycomb', 'honey', 'starcandy', 'cookie', 'glowberry', 'dragee'],
+  games: [
+    g('bullbells', 'bullbells', '#ffd23f', 'Колокольные холмы'),
+    g('bullstones', 'bullstones', '#ff9a3c', 'Камни для арок'),
+    g('bullpath', 'bullpath', '#7ee8ff', 'Тропа осторожных шагов'),
+    g('bullstrength', 'bullstrength', '#ff7eb6', 'Сила без спешки'),
+    g('bullseeds', 'bullseeds', '#41d982', 'Урожай для моста'),
+    g('bullarches', 'bullarches', '#b07cff', 'Повороты звёздных арок'),
+    g('bullchimes', 'bullchimes', '#fff3a0', 'Большой перезвон')
+  ],
+  intro: [], beaconText: 'Маяк Топотунии сияет! Звёздный мост крепок, колокольные холмы звенят, а Громик умеет быть сильным и бережным.'
+};
+const CAT_PLANET = {
+  id: 'lentosvetiya', frontier: 'cat', order: 23, name: 'Лентосветия', of: 'планеты Лентосветия', mult: 1,
+  sky: ['#142a62', '#477bd8', '#d8fbff'], ground: ['#e8fbff', '#8bc9e8', '#537bb8'],
+  mount: '#b8e8ff', mount2: '#637fc0', treatName: 'светлые ленточки', treatGen: 'светлых ленточек',
+  obstacle: 'wind', critter: 'butterfly', beacon: ['#7ee8ff', '#ffffff'],
+  treats: ['cloud', 'starcandy', 'mooncookie', 'rainbowstar', 'icecrystal', 'snowball'],
+  games: [
+    g('catribbons', 'catribbons', '#7ee8ff', 'Ленты по цвету'),
+    g('catstars', 'catstars', '#fff3a0', 'Звёзды на хвосте'),
+    g('catpath', 'catpath', '#ff9ad5', 'Дорога между островами'),
+    g('catstretch', 'catstretch', '#41d982', 'Мягкое растяжение'),
+    g('catparcels', 'catparcels', '#ff9a3c', 'Посылки с небес'),
+    g('catknots', 'catknots', '#b07cff', 'Волшебные узелки'),
+    g('catlights', 'catlights', '#ffffff', 'Лентосветный фестиваль')
+  ],
+  intro: [], beaconText: 'Маяк Лентосветии сияет! Длинное тело Ленты соединяет острова, а сине-белые огни бегут от самого носа до кончика хвоста.'
+};
+const GHOST_PLANET = {
+  id: 'mertsaniya', frontier: 'ghost', order: 24, name: 'Мерцания', of: 'планеты Мерцания', mult: 1,
+  sky: ['#080c30', '#343779', '#a9e8dd'], ground: ['#a9d9d0', '#686a9d', '#353455'],
+  mount: '#8da7c7', mount2: '#444879', treatName: 'мерцающие огоньки', treatGen: 'мерцающих огоньков',
+  obstacle: 'blot', critter: 'butterfly', beacon: ['#b8fff0', '#d8baff'],
+  treats: ['glowberry', 'mooncookie', 'starcandy', 'icecrystal', 'rainbowstar', 'frostberry'],
+  games: [
+    g('ghostwisps', 'ghostwisps', '#b8fff0', 'Разбуди огоньки'),
+    g('ghostkeys', 'ghostkeys', '#ffd23f', 'Ключи двух миров'),
+    g('ghostpath', 'ghostpath', '#7ee8ff', 'Тропа сквозь туман'),
+    g('ghostforms', 'ghostforms', '#ff9ad5', 'Прозрачный и осязаемый'),
+    g('ghostlights', 'ghostlights', '#b07cff', 'Ловец отражений'),
+    g('ghostdoors', 'ghostdoors', '#41d982', 'Двери-фонари'),
+    g('ghostdawn', 'ghostdawn', '#fff3a0', 'Рассветный узор')
+  ],
+  intro: [], beaconText: 'Маяк Мерцании сияет! Рассвет вернулся, а Мерцай остался собой: драконом-призраком, который умеет светиться и становиться осязаемым.'
+};
+const STARFRONTIER_PLANETS = [BULL_PLANET, CAT_PLANET, GHOST_PLANET];
+const STARFRONTIER_BY_ID = {};
+STARFRONTIER_PLANETS.forEach(p => { STARFRONTIER_BY_ID[p.id] = p; });
+
 const STORM_STOLEN = ['lutik', 'vasilek', 'myata', 'pion'];
 
 // Драконы всех планет. Внешность — собственные дизайны игры.
@@ -365,6 +421,10 @@ const DRAGONS = [
     body: '#278fc9', hi: '#a8f4ff', shade: '#174d89', belly: '#d8fbff', bellyHi: '#ffffff', spot: '#7ee8ff',
     horn: '#b8fff0', hornShade: '#4d91ad', wing: '#266aa8', wingMem: '#8ce8e0', iris: ['#ffffff', '#41d9e8', '#163a78'],
     claw: '#d8fbff', tip: 'fin', marks: 'scales', wingType: 'fin', extra: 'earfins' },
+  { id: 'mertsai', planet: 'mertsaniya', name: 'Мерцай', acc: 'Мерцая', gen: 'Мерцая', dat: 'Мерцаю', voice: 'wind', ghost: true,
+    body: '#a8d8e8', hi: '#f2ffff', shade: '#626da8', belly: '#e8e0ff', bellyHi: '#ffffff', spot: '#b8fff0',
+    horn: '#e4d5ff', hornShade: '#8b7bb8', wing: '#777bc0', wingMem: '#b8fff0', iris: ['#ffffff', '#7ee8ff', '#33417d'],
+    claw: '#e8fbff', tip: 'glow', marks: 'stars', wingType: 'feather', extra: 'antennae' },
 ];
 const DRAGON_BY_ID = {};
 DRAGONS.forEach(d => { DRAGON_BY_ID[d.id] = d; });
@@ -379,6 +439,7 @@ PLANET_BY_ID[MALYANDRIA_PLANET.id] = MALYANDRIA_PLANET;
 PLANET_BY_ID[MERMAID_PLANET.id] = MERMAID_PLANET;
 PLANET_BY_ID[KOSTRANIYA_PLANET.id] = KOSTRANIYA_PLANET;
 PLANET_BY_ID[HOMELAND_PLANET.id] = HOMELAND_PLANET;
+STARFRONTIER_PLANETS.forEach(p => { PLANET_BY_ID[p.id] = p; });
 function nextPlanet(id) { const p = PLANET_BY_ID[id]; return PLANETS[p.order + 1] || null; }
 // На Цветляндии до финала виден только Ягодка; остальных возвращает раскаявшийся Грозовик.
 function dragonsOf(pid) {

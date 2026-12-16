@@ -75,6 +75,18 @@ const ACH = (function () {
     { id: 'gather1', title: 'Первый гость', desc: 'Пригласи дракона в Большой зал друзей', icon: 'duo', ok: () => st('dragonsGathered') >= 1 },
     { id: 'gather6', title: 'Дружная пещера', desc: 'Собери 6 драконов в Большом зале друзей', icon: 'duo', goal: 6, val: () => S.data.homeland ? S.data.homeland.gathered.length : 0 },
     { id: 'gatherAll', title: 'Вся драконья семья', desc: 'Собери всех драконов галактики в Большом зале', icon: 'galaxy', goal: DRAGONS.length, val: () => S.data.homeland ? S.data.homeland.gathered.length : 0 },
+    { id: 'bullOpen', title: 'Три новых сигнала', desc: 'Открой Звёздный рубеж и путь на Топотунию', icon: 'galaxy', ok: () => st('bullOpen') >= 1 },
+    { id: 'bull7', title: 'Бережная сила', desc: 'Выиграй все 7 игр Топотунии', icon: 'star', goal: 7, val: () => typeof Starfrontier !== 'undefined' ? Starfrontier.count(BULL_PLANET.id) : 0 },
+    { id: 'bullDone', title: 'Большой перезвон', desc: 'Восстанови звёздный мост вместе с Громиком', icon: 'glow', ok: () => st('bullDone') >= 1 },
+    { id: 'catOpen', title: 'Длинный-длинный маршрут', desc: 'Открой путь на Лентосветию', icon: 'route', ok: () => st('catOpen') >= 1 },
+    { id: 'cat7', title: 'Связь между островами', desc: 'Выиграй все 7 игр Лентосветии', icon: 'star', goal: 7, val: () => typeof Starfrontier !== 'undefined' ? Starfrontier.count(CAT_PLANET.id) : 0 },
+    { id: 'catDone', title: 'Длина — суперсила', desc: 'Соедини острова и зажги фестиваль с котом Лентой', icon: 'glow', ok: () => st('catDone') >= 1 },
+    { id: 'ghostOpen', title: 'Тихое мерцание', desc: 'Открой путь на Мерцанию', icon: 'glow', ok: () => st('ghostOpen') >= 1 },
+    { id: 'ghost7', title: 'Две формы дружбы', desc: 'Выиграй все 7 игр Мерцании', icon: 'star', goal: 7, val: () => typeof Starfrontier !== 'undefined' ? Starfrontier.count(GHOST_PLANET.id) : 0 },
+    { id: 'ghostDone', title: 'Призрачный рассвет', desc: 'Верни рассвет, не меняя призрачную природу Мерцая', icon: 'glow', ok: () => st('ghostDone') >= 1 },
+    { id: 'alliance1', title: 'Первый союз', desc: 'Заверши задание двумя разными драконами', icon: 'duo', ok: () => st('alliancesCompleted') >= 1 },
+    { id: 'alliance5', title: 'Дружные способности', desc: 'Сохрани 5 разных союзов в альбоме', icon: 'duo', goal: 5, val: () => st('alliancesCompleted') },
+    { id: 'alliance10', title: 'Вместе веселее', desc: 'Заверши 10 совместных заданий, включая повторные', icon: 'trophy', goal: 10, val: () => st('alliancesPlayed') },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }

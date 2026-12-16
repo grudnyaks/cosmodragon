@@ -52,7 +52,11 @@ function homeCaveBg(ctx, t, warm) {
 const Homeland = {
   data() { return S.data.homeland; },
   available() { return Kostraniya.data().finale; },
-  normalize() { const d = this.data(); d.chapter = M.clamp(Math.floor(Number(d.chapter) || 0), 0, 4); d.gathered = Array.from(new Set((d.gathered || []).filter(id => !!DRAGON_BY_ID[id]))); },
+  normalize() {
+    const d = this.data(); d.chapter = M.clamp(Math.floor(Number(d.chapter) || 0), 0, 4);
+    const ghostDone = !!(S.data.starfrontier && S.data.starfrontier.mertsaniya && S.data.starfrontier.mertsaniya.finale);
+    d.gathered = Array.from(new Set((d.gathered || []).filter(id => !!DRAGON_BY_ID[id] && (id !== 'mertsai' || ghostDone))));
+  },
   count() { return HOMELAND_PLANET.games.filter(g => (PS(HOMELAND_PLANET.id).games[g.scene] || 0) > 0).length; },
   finalDue() { const d = this.data(); return d.open && d.met && !d.finale && this.count() >= 7; },
   afterWin(key) {
@@ -88,6 +92,7 @@ const Homeland = {
   },
   unlockedDragon(id) {
     const d = DRAGON_BY_ID[id]; if (!d || isTaken(id)) return false;
+    if (id === 'mertsai' && !(S.data.starfrontier && S.data.starfrontier.mertsaniya && S.data.starfrontier.mertsaniya.finale)) return false;
     if (this.data().gathered.includes(id)) return true;
     if (id === 'kosmik') return Egg.hatched();
     if (id === 'tenek' && !(S.data.thief && S.data.thief.friend)) return false;
@@ -224,6 +229,7 @@ G.scenes.homelandHome = {
     this.beaconBtn = UI.add(this, { x: 590, y: 172, w: 410, h: 78, label: 'Зажечь маяк!', icon: 'star', iconX: -155, fontSize: 29, color: '#ffb23a', pulse: true, hidden: true, onTap: () => this.lightBeacon() });
     this.finaleBtn = UI.add(this, { x: 590, y: 172, w: 410, h: 78, label: 'Семейный праздник', icon: 'glow', iconX: -160, fontSize: 27, color: '#ff9ad5', pulse: true, hidden: true, onTap: () => G.go('homelandFinale') });
     this.gatherBtn = UI.add(this, { x: 1040, y: 172, w: 350, h: 78, label: 'Зал друзей', icon: 'duo', iconX: -130, fontSize: 28, color: '#7ee8ff', pulse: true, onTap: () => G.go('homelandGathering') });
+    this.allianceBtn = UI.add(this, { x: 1040, y: 272, w: 350, h: 64, label: 'Союзы драконов', icon: 'duo', iconX: -130, fontSize: 25, color: '#ffd23f', pulse: true, hidden: !Alliances.available(), onTap: () => G.go('alliances') });
     setTimeout(() => { if (G.scene !== this || this.busy) return; if (Homeland.finalDue()) G.go('homelandFinale'); else if (Homeland.data().pending) G.go('homelandStory', { chapter: Homeland.data().chapter }); else this.hello(); }, 850);
   },
   hello() {
@@ -251,6 +257,7 @@ G.scenes.homelandHome = {
   update() {
     this.updBtn.hidden = !G.updateReady; const ps = PS(); this.beaconBtn.hidden = !(!ps.beacon && Homeland.data().finale && (ps.earned || 0) >= BEACON_GOAL && !this.busy);
     this.finaleBtn.hidden = !(Homeland.data().finale && this.beaconBtn.hidden && !this.busy); this.gatherBtn.label = 'Драконы: ' + Homeland.data().gathered.length + ' / ' + DRAGONS.length;
+    this.allianceBtn.hidden = !Alliances.available();
     this.mapBtn.pulse = Kostraniya.available() && !Kostraniya.data().open;
   },
   draw(ctx) {
@@ -259,7 +266,7 @@ G.scenes.homelandHome = {
     homeLantern(ctx, 640, 555, 0.62, t, d.finale, Math.min(3, Homeland.count() / 2)); Art.serpentCoil(ctx, 340, 625, 0.43, t, { friend: true });
     homeSnake(ctx, 865, 620, 0.42, t, { role: 'dad', body: '#477b72', accent: '#ffd23f' }); homeSnake(ctx, 1040, 620, 0.4, t + 1, { role: 'mom', body: '#a5588b', accent: '#ff9ad5' }); homeSnake(ctx, 1160, 625, 0.27, t + 2, { role: 'sister', body: '#4b8db8', accent: '#7ee8ff' });
     d.gathered.slice(0, 4).forEach((id, i) => Art.dragon(ctx, 450 + i * 115, 395 + (i % 2) * 20, 0.22, { kind: id, t: t + i, happy: true }));
-    if (d.photo) { Art.rr(ctx, 1040, 255, 150, 105, 16); ctx.fillStyle = '#fff3d8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#ff9ad5'; ctx.stroke(); Art.roundStar(ctx, 1115, 305, 29, '#ffd23f', '#6a4678'); UI.text(ctx, 'СЕМЬЯ', 1115, 345, 16, '#6a4678', 'center', true); }
+    if (d.photo) { Art.rr(ctx, 95, 225, 150, 105, 16); ctx.fillStyle = '#fff3d8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#ff9ad5'; ctx.stroke(); Art.roundStar(ctx, 170, 275, 29, '#ffd23f', '#6a4678'); UI.text(ctx, 'СЕМЬЯ', 170, 315, 16, '#6a4678', 'center', true); }
     if (this.bc.light > 0 && this.bc.light < 1) { ctx.save(); ctx.globalAlpha = Math.sin(this.bc.light * Math.PI) * 0.5; ctx.fillStyle = '#fffbd8'; ctx.fillRect(G.view.x0, G.view.y0, G.view.x1 - G.view.x0, G.view.y1 - G.view.y0); ctx.restore(); }
   },
   drawTop(ctx) { UI.drawCounterTopRight(ctx); },
@@ -268,6 +275,7 @@ G.scenes.homelandHome = {
 G.scenes.homelandGathering = {
   enter() {
     this.page = 0; this.pages = Math.ceil(DRAGONS.length / 6); UI.add(this, { x: G.view.x0 + 70, y: 70, r: 46, icon: 'home', color: '#ff9ad5', place: b => { b.x = G.view.x0 + 70; }, onTap: () => G.go('homelandHome') });
+    UI.add(this, { x: G.view.x1 - 70, y: 70, r: 46, icon: 'duo', color: '#ffd23f', place: b => { b.x = G.view.x1 - 70; }, onTap: () => { if (Alliances.available()) G.go('alliances'); else { Sound.boing(); Voice.say('Для союза нужно пригласить хотя бы двух драконов. Коснись их открытые карточки!'); } } });
     this.prevBtn = UI.add(this, { x: 230, y: 650, w: 250, h: 62, label: 'Назад', icon: 'back', iconX: -88, fontSize: 23, color: '#8f6cf2', hidden: true, onTap: () => { this.page = Math.max(0, this.page - 1); this.sync(); } });
     this.nextBtn = UI.add(this, { x: 1050, y: 650, w: 250, h: 62, label: 'Ещё драконы', icon: 'next', iconX: 88, fontSize: 22, color: '#7ee8ff', hidden: this.pages <= 1, onTap: () => { this.page = Math.min(this.pages - 1, this.page + 1); this.sync(); } });
     Voice.say('Это Большой зал друзей. Коснись карточку уже спасённого дракона, чтобы позвать его в пещеру. Все приглашения сохранятся! Силуэты подскажут, кого ещё предстоит встретить.');

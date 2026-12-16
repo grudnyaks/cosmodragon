@@ -235,6 +235,7 @@ const G = {
 
   // Системная кнопка «назад» на Android
   window.onAndroidBack = function () {
+    if (['mermaidHome', 'homelandHome'].includes(G.sceneName) || G.sceneName.startsWith('frontierHome_')) { G.go('map'); return true; }
     if (G.sceneName !== 'home' && G.sceneName !== 'intro') { G.go('home'); return true; }
     return false;
   };
