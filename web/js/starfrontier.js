@@ -46,6 +46,45 @@ function sfCat(ctx, x, y, s, t, o) {
   for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(90 + side * 35, -112); ctx.lineTo(90 + side * 90, -120); ctx.moveTo(90 + side * 36, -101); ctx.lineTo(90 + side * 91, -91); ctx.lineWidth = 3; ctx.strokeStyle = '#d8fbff'; ctx.stroke(); }
   if (o.happy) Art.sparkle(ctx, 145, -190, 15, '#fff3a0'); ctx.restore();
 }
+function sfTurtle(ctx, x, y, s, t, o) {
+  o = o || {}; ctx.save(); ctx.translate(x, y + Math.sin(t * 1.4) * 2); ctx.scale(s, s);
+  Depth.shadow(ctx, -5, 6, 120, 19, 0.22);
+  for (const lx of [-72, 42]) { Art.ell(ctx, lx, -24, 31, 39, '#6eaa79'); Art.ell(ctx, lx + 7, 4, 34, 12, '#d7e6a4'); }
+  Art.ell(ctx, -15, -92, 103, 91, '#5c8d72'); Art.ell(ctx, -15, -102, 84, 77, '#e4bd69');
+  Art.ell(ctx, -15, -102, 66, 61, '#fff2c4'); ctx.lineWidth = 6; ctx.strokeStyle = '#60736e'; ctx.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; Art.ell(ctx, -15 + Math.sin(a) * 51, -102 - Math.cos(a) * 48, 3.5, 3.5, '#9a7653'); }
+  const hand = Math.sin(t * 0.35) * 0.35;
+  ctx.save(); ctx.translate(-15, -102); ctx.rotate(-0.65 + hand); sfLine(ctx, [[0, 8], [0, -35]], '#48606a', 6); ctx.restore();
+  ctx.save(); ctx.translate(-15, -102); ctx.rotate(1.55 - hand * 0.5); sfLine(ctx, [[0, 6], [0, -25]], '#b26959', 5); ctx.restore(); Art.ell(ctx, -15, -102, 7, 7, '#b26959');
+  Art.ell(ctx, 79, -128, 52, 49, '#83bd83'); Art.ell(ctx, 91, -105, 39, 25, '#b9d693');
+  for (const side of [-1, 1]) { const ex = 80 + side * 20; Art.ell(ctx, ex, -142, 13, 17, '#ffffff'); Art.ell(ctx, ex + 2, -140, 6, 10, '#4f91a1'); Art.ell(ctx, ex + 3, -140, 3, 6, '#17314c'); Art.ell(ctx, ex, -146, 2.5, 3, '#ffffff'); }
+  ctx.beginPath(); ctx.arc(88, -120, o.happy ? 22 : 16, 0.2, Math.PI - 0.2); ctx.lineWidth = 4; ctx.strokeStyle = '#48604f'; ctx.stroke();
+  if (o.happy) Art.sparkle(ctx, 122, -166, 12, '#fff3a0'); ctx.restore();
+}
+function sfSheep(ctx, x, y, s, t, o) {
+  o = o || {}; ctx.save(); ctx.translate(x, y + Math.sin(t * 1.8) * 3); ctx.scale(s, s);
+  Depth.shadow(ctx, -10, 7, 125, 20, 0.2);
+  for (const lx of [-65, 35]) { Art.rr(ctx, lx - 14, -58, 28, 63, 13); ctx.fillStyle = '#705a80'; ctx.fill(); Art.ell(ctx, lx + 4, 3, 26, 10, '#4f4569'); }
+  const wool = [[-85,-105,48],[-48,-145,53],[5,-155,56],[55,-130,51],[-60,-75,55],[-5,-85,62],[48,-78,48]];
+  for (const q of wool) { Art.ell(ctx, q[0], q[1], q[2], q[2] * 0.88, '#fff8fc'); ctx.lineWidth = 4; ctx.strokeStyle = '#e2c9e8'; ctx.stroke(); }
+  Art.ell(ctx, 93, -128, 48, 56, '#8b6f99'); Art.ell(ctx, 100, -106, 37, 31, '#f0c9dc');
+  for (const side of [-1, 1]) { Art.ell(ctx, 91 + side * 45, -151, 28, 13, '#8b6f99', side * 0.45); const ex = 91 + side * 17; Art.ell(ctx, ex, -140, 12, 16, '#ffffff'); Art.ell(ctx, ex + 2, -138, 5, 9, '#55a5a0'); Art.ell(ctx, ex + 3, -138, 2.5, 5, '#27344e'); Art.ell(ctx, ex, -143, 2, 3, '#ffffff'); }
+  Art.heart(ctx, 103, -115, 7, '#79576f'); ctx.beginPath(); ctx.arc(101, -107, o.happy ? 18 : 13, 0.18, Math.PI - 0.18); ctx.lineWidth = 3; ctx.strokeStyle = '#79576f'; ctx.stroke();
+  if (o.happy) { Art.ell(ctx, 73, -111, 11, 6, 'rgba(255,140,190,0.35)'); Art.sparkle(ctx, 139, -174, 13, '#ff9ad5'); } ctx.restore();
+}
+function sfBat(ctx, x, y, s, t, o) {
+  o = o || {}; ctx.save(); ctx.translate(x, y + Math.sin(t * 2.1) * 7); ctx.scale(s, s);
+  const flap = Math.sin(t * 3.2) * 10;
+  ctx.beginPath(); ctx.moveTo(-28, -145); ctx.quadraticCurveTo(-105, -205 - flap, -145, -133); ctx.lineTo(-108, -145); ctx.lineTo(-91, -99); ctx.lineTo(-54, -127); ctx.closePath(); ctx.fillStyle = '#7668ad'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#c0b3e5'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(28, -145); ctx.quadraticCurveTo(105, -205 - flap, 145, -133); ctx.lineTo(108, -145); ctx.lineTo(91, -99); ctx.lineTo(54, -127); ctx.closePath(); ctx.fillStyle = '#7668ad'; ctx.fill(); ctx.stroke();
+  Art.ell(ctx, 0, -91, 51, 69, '#514b82'); Art.ell(ctx, 0, -82, 30, 43, '#c3b7df');
+  ctx.beginPath(); ctx.moveTo(-42, -173); ctx.lineTo(-54, -237); ctx.lineTo(-9, -190); ctx.closePath(); ctx.moveTo(42, -173); ctx.lineTo(54, -237); ctx.lineTo(9, -190); ctx.closePath(); ctx.fillStyle = '#514b82'; ctx.fill();
+  Art.ell(ctx, 0, -158, 59, 55, '#625a95'); Art.ell(ctx, 0, -137, 37, 26, '#b8a9d4');
+  for (const side of [-1, 1]) { const ex = side * 22; Art.ell(ctx, ex, -166, 15, 19, '#ffffff'); Art.ell(ctx, ex + 1, -164, 7, 11, '#79d6c7'); Art.ell(ctx, ex + 2, -164, 3.5, 7, '#24304c'); Art.ell(ctx, ex - 2, -171, 3, 3, '#ffffff'); }
+  ctx.beginPath(); ctx.arc(0, -145, o.happy ? 21 : 15, 0.18, Math.PI - 0.18); ctx.lineWidth = 4; ctx.strokeStyle = '#3d355e'; ctx.stroke();
+  for (let i = 0; i < 2; i++) { ctx.save(); ctx.globalAlpha = 0.35 - i * 0.1; ctx.beginPath(); ctx.arc(75, -130, 31 + i * 23 + Math.sin(t * 2) * 3, -0.8, 0.8); ctx.lineWidth = 5; ctx.strokeStyle = '#b8fff0'; ctx.stroke(); ctx.restore(); }
+  if (o.happy) Art.sparkle(ctx, -74, -192, 12, '#fff3a0'); ctx.restore();
+}
 function sfToken(ctx, kind, x, y, r, color, t, on) {
   ctx.save(); if (on === false) ctx.globalAlpha = 0.38;
   if (kind === 'bull') {
@@ -53,6 +92,16 @@ function sfToken(ctx, kind, x, y, r, color, t, on) {
     Art.ell(ctx, x, y + r * 0.55, r * 0.95, r * 0.25, color); Art.ell(ctx, x, y + r * 0.85, r * 0.18, r * 0.18, '#fff3a0');
   } else if (kind === 'cat') {
     ctx.beginPath(); ctx.moveTo(x - r, y); ctx.bezierCurveTo(x - r * 0.35, y - r, x + r * 0.35, y + r, x + r, y); ctx.lineWidth = r * 0.55; ctx.strokeStyle = color; ctx.stroke(); Art.roundStar(ctx, x + r * 0.75, y, r * 0.35, '#ffffff', '#397bc5');
+  } else if (kind === 'turtle') {
+    Art.ell(ctx, x, y, r, r, color); ctx.lineWidth = Math.max(2, r * 0.14); ctx.strokeStyle = '#66556d'; ctx.stroke();
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; Art.ell(ctx, x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72, r * 0.09, r * 0.09, '#66556d'); }
+    sfLine(ctx, [[x, y + r * 0.12], [x, y - r * 0.52]], '#66556d', Math.max(2, r * 0.13)); sfLine(ctx, [[x, y], [x + r * 0.42, y + r * 0.25]], '#b26959', Math.max(2, r * 0.11)); Art.ell(ctx, x, y, r * 0.12, r * 0.12, '#66556d');
+  } else if (kind === 'sheep') {
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; Art.ell(ctx, x + Math.cos(a) * r * 0.48, y + Math.sin(a) * r * 0.4, r * 0.53, r * 0.48, color); }
+    Art.ell(ctx, x, y, r * 0.68, r * 0.58, color); Art.heart(ctx, x, y, r * 0.32, '#ff9ad5');
+  } else if (kind === 'bat') {
+    Art.ell(ctx, x, y, r * 0.48, r * 0.62, color); ctx.beginPath(); ctx.moveTo(x - r * 0.25, y - r * 0.25); ctx.lineTo(x - r, y - r * 0.72); ctx.lineTo(x - r * 0.72, y + r * 0.35); ctx.closePath(); ctx.moveTo(x + r * 0.25, y - r * 0.25); ctx.lineTo(x + r, y - r * 0.72); ctx.lineTo(x + r * 0.72, y + r * 0.35); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+    ctx.beginPath(); ctx.arc(x + r * 0.5, y, r * 0.65, -0.75, 0.75); ctx.lineWidth = Math.max(2, r * 0.12); ctx.strokeStyle = '#b8fff0'; ctx.stroke();
   } else {
     ctx.save(); ctx.globalAlpha *= 0.24; Art.ell(ctx, x, y, r * 1.5, r * 1.5); ctx.fillStyle = Art.rg(ctx, x, y, r * 1.5, color, 'rgba(0,0,0,0)', 0, 0); ctx.fill(); ctx.restore();
     Art.roundStar(ctx, x, y, r * 0.72, color, '#4c4c82'); Art.sparkle(ctx, x + r * 0.45, y - r * 0.55, r * 0.25, '#ffffff');
@@ -108,12 +157,61 @@ const SF_CONFIG = {
     },
     finale: 'Рассвет вернулся! Мерцай светится сквозь утренний туман, обнимает друзей в осязаемой форме и снова становится прозрачным — просто потому, что ему так нравится!',
     home: 'Мерцай: Я могу быть тихим огоньком и тёплым другом. Обе мои формы — это я!'
+  },
+  chasoviya: {
+    short: 'Темпа', kind: 'turtle', color: '#ffd23f', done: 'Небо нашло общий ритм',
+    intro: [
+      'На Часовии живёт черепаха Темпа. На её панцире — настоящие звёздные часы, а за спиной растут цветы, которые распускаются утром и засыпают вечером.',
+      'После звёздного ветра все колокола зазвонили разом: у кого-то наступила ночь, а у кого-то ещё идёт завтрак. Темпа не успевает выслушать каждый часовой холм.',
+      'Темпа не медлительная — она внимательная. Она умеет заметить, когда лучу пора взойти, а цветку пора отдыхать. У каждого свой темп, и все темпы могут дружить!',
+      'Семь игр помогут небу составить общий распорядок. Здесь не нужно торопиться: часы ждут, а каждое выполненное задание сохраняется.'
+    ],
+    stories: {
+      1: ['Первый луч встал вовремя! Темпа не подгоняла цветы, а спокойно дождалась, когда они раскроются. Оказалось, внимательность помогает быстрее суеты.', 'На часовом холме появилась новая надпись: «Не у всех стрелки одинаковые, но для каждого найдётся место в общем дне».'],
+      2: ['Три часовых пояса снова обмениваются приветами! Утро несёт завтрак тем, у кого день, а вечер зажигает ночники, не мешая спящим.', 'Темпа поняла: ей не нужно становиться быстрее. Её спокойный шаг помогает услышать, какой холм просит помощи первым.'],
+      3: ['Пять частей неба согласованы! Осталось настроить большой часовой хор, чтобы рассвет не заглушал ночь, а день не будил тех, кто отдыхает.', 'Собери три опоры, перенеси звезду в центр и коснись сердца Часовии. Темпа начнёт день одним спокойным ударом колокола!']
+    },
+    finale: 'Получилось! Каждый колокол зазвучал в своём темпе, и получился не шум, а большой дружный хор. Темпа улыбается: «Внимательность — моя суперсила!»',
+    home: 'Темпа: Можно идти своим темпом и всё равно прийти вовремя — особенно когда рядом друзья!'
+  },
+  puhoviya: {
+    short: 'Пух', kind: 'sheep', color: '#ff9ad5', done: 'Облачные дороги восстановлены',
+    intro: [
+      'На Пуховии дома плавают в розово-белых облаках. Навстречу выходит барашек Пух: его шерсть мягкая, как подушка, и в ней сверкают маленькие звёзды.',
+      'Ветер распустил длинные облачные нити, и дороги между домами исчезли. Пух растерялся: ему казалось, что мягкая шерсть совсем не годится для крепких мостов.',
+      'Но облачные нити можно сплетать! Один клубок мягкий, а много клубков вместе держат целую дорогу. Мягкость и прочность прекрасно уживаются друг с другом.',
+      'Семь игр вернут дороги и пушистые дома. Пушинки не тают от ошибки, а уже сплетённые участки остаются на месте.'
+    ],
+    stories: {
+      1: ['Первый облачный дом вернулся! Пух свернул три клубка, а жители помогли сплести из них мягкий порог. По нему удобно идти даже босиком.', 'Барашек удивился: шерсть не стала менее мягкой, когда оказалась полезной. Она просто нашла новый способ помогать.'],
+      2: ['Три дороги уже соединяют дома! Пух научился делать плотные петли там, где нужна опора, и оставлять воздушные облака там, где хочется отдохнуть.', 'Жители повесили на перила крошечные фонарики. Теперь вечером дорога похожа на шерстяную гирлянду со звёздами.'],
+      3: ['Пять участков сияют! Остался большой праздничный мост к главному облаку. Пух больше не сомневается: он позвал друзей и приготовил самые мягкие клубки.', 'Помоги трём опорам, перенеси звезду в центр и коснись сердца Пуховии. Облачная дорога выдержит весь праздник!']
+    },
+    finale: 'Ура! Облачные нити сплелись в прочную дорогу, а на ней устроили самый мягкий праздник в галактике. Пух смеётся: «Моя мягкость умеет быть сильной!»',
+    home: 'Пух: Из мягких клубков получаются крепкие дороги, если плести их вместе!'
+  },
+  ehoniya: {
+    short: 'Эха', kind: 'bat', color: '#b8fff0', done: 'Пещеры снова отвечают',
+    intro: [
+      'За сиреневыми горами прячется Эхония. Между сталактитами летает добрая летучая мышь Эха. Её голос рисует светящиеся кольца, которые показывают дорогу в темноте.',
+      'Эха раньше боялась собственного эха: ей казалось, что кто-то невидимый повторяет каждое слово. Она стала говорить совсем тихо, и пещерные огни потеряли дорогу к её голосу.',
+      'Но эхо — это не чужой смешок. Это голос Эхи возвращается от стен и приносит весточку: «Тебя слышно, ты не одна!» А разные кольца помогают понять, где проход.',
+      'Семь игр разбудят звенящие камни и вернут ответы пещер. Можно смотреть на светящиеся кольца: слышать и запоминать звуки необязательно.'
+    ],
+    stories: {
+      1: ['Первое светящееся кольцо вернулось к Эхе! Она махнула крылом своему эху, и оно ответило таким же дружелюбным светом.', 'Эха поняла: пещера не смеётся над ней. Она бережно возвращает голос, как друг возвращает мяч.'],
+      2: ['Три грота снова переговариваются! Эха посылает короткое «привет», а по светлым кругам жители находят безопасную дорогу даже с закрытыми глазами.', 'На стене проявился старый рисунок: летучая мышь летит не за чужим голосом, а рядом с собственным отражением из звука.'],
+      3: ['Пять пещер отвечают дружно! Эха уже не прячет голос. Она предлагает собрать большую песню, в которой каждый ответ звучит вовремя и никому не мешает.', 'Позови три отражения, перенеси звезду в центр и коснись сердца Эхонии. Теперь Эха готова сказать пещерам: «Спасибо, что возвращаете мой голос!»']
+    },
+    finale: 'Эха произнесла своё имя, и пещеры ответили сотней мягких огней. Она больше не боится ответа: её собственный голос стал смелым, добрым и очень полезным!',
+    home: 'Эха: Моё эхо — это мой голос, который возвращается поздороваться. Теперь я ему рада!'
   }
 };
 
 const Starfrontier = {
   data(id) { return id ? S.data.starfrontier[id] : S.data.starfrontier; },
   available() { return Homeland.data().finale; },
+  beyondAvailable() { return this.data().open && STARFRONTIER_FIRST_WAVE.every(p => this.data(p.id).finale); },
   planet(id) { return STARFRONTIER_BY_ID[id]; },
   config(id) { return SF_CONFIG[id || S.data.planet]; },
   count(id) { const p = this.planet(id); return p.games.filter(g => (PS(p.id).games[g.scene] || 0) > 0).length; },
@@ -124,26 +222,38 @@ const Starfrontier = {
   finaleScene(id) { return 'frontierFinale_' + id; },
   open() {
     const root = this.data(); if (root.open) return; root.open = true;
-    for (const p of STARFRONTIER_PLANETS) {
-      const d = this.data(p.id); d.open = true; d.stage = 'awakened';
-      if (!S.data.unlocked.includes(p.id)) S.data.unlocked.push(p.id);
-      stat(p.frontier + 'Open');
-    }
-    stat('starfrontierOpen'); S.save(); Ach.check();
+    for (const p of STARFRONTIER_FIRST_WAVE) this.openWorld(p);
+    stat('starfrontierOpen'); Ach.check(); S.save();
   },
-  meet(id) { const d = this.data(id); d.open = true; d.met = true; d.stage = 'play'; PS(id).visited = true; S.save(); },
+  openWorld(p) {
+    const d = this.data(p.id); d.open = true; if (!d.finale) d.stage = 'awakened';
+    if (!S.data.unlocked.includes(p.id)) S.data.unlocked.push(p.id);
+    stat(p.frontier + 'Open');
+  },
+  openBeyond() {
+    const root = this.data(); if (root.beyondOpen) return;
+    root.open = true; root.beyondOpen = true;
+    for (const p of STARFRONTIER_BEYOND) this.openWorld(p);
+    stat('starfrontierBeyondOpen'); Ach.check(); S.save();
+  },
+  meet(id) {
+    const d = this.data(id); d.open = true; d.met = true;
+    d.stage = d.finale ? 'done' : 'play';
+    if (d.finale) { d.friend = true; d.pending = false; d.chapter = 4; }
+    PS(id).visited = true; S.save();
+  },
   afterWin(id, key) {
     const p = this.planet(id); if (!p || !p.games.some(g => g.scene === key)) return;
-    const d = this.data(id); if (d.finale) { S.save(); Ach.check(); return; }
+    const d = this.data(id); if (d.finale) { Ach.check(); S.save(); return; }
     const n = this.count(id), chapter = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, from = G.scene;
     if (chapter > d.chapter) { d.chapter = chapter; d.pending = true; }
-    d.stage = this.finalDue(id) ? 'finale' : 'play'; S.save(); Ach.check();
+    d.stage = this.finalDue(id) ? 'finale' : 'play'; Ach.check(); S.save();
     G.wait(2.8, () => { if (G.scene !== from || d.finale) return; if (this.finalDue(id)) G.go(this.finaleScene(id)); else if (d.pending) G.go(this.storyScene(id), { chapter: d.chapter }); });
   },
   finish(id) {
     const d = this.data(id); if (d.finale) return;
     Object.assign(d, { finale: true, friend: true, pending: false, stage: 'done', chapter: 4 });
-    S.save(); stat(pSafe(id).frontier + 'Done'); Ach.check();
+    stat(pSafe(id).frontier + 'Done'); Ach.check(); S.save();
   },
   homeLine(id) {
     const d = this.data(id), c = this.config(id), n = this.count(id);
@@ -156,6 +266,9 @@ const Starfrontier = {
     const kind = this.planet(id).frontier;
     if (kind === 'bull') sfBull(ctx, x, y, s, t, o);
     else if (kind === 'cat') sfCat(ctx, x, y, s, t, o);
+    else if (kind === 'turtle') sfTurtle(ctx, x, y, s, t, o);
+    else if (kind === 'sheep') sfSheep(ctx, x, y, s, t, o);
+    else if (kind === 'bat') sfBat(ctx, x, y, s, t, o);
     else Art.dragon(ctx, x, y, s, Object.assign({ kind: 'mertsai', t, glow: true }, o || {}));
   },
   drawPlanet(ctx, id, x, y, r, t) {
@@ -164,6 +277,9 @@ const Starfrontier = {
     ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2, 0, Math.PI * 2); ctx.clip();
     if (kind === 'bull') { for (let i = 0; i < 3; i++) sfToken(ctx, 'bull', x - r * 0.45 + i * r * 0.43, y + r * 0.12, r * 0.17, SF_COLORS[i], t, true); }
     else if (kind === 'cat') { ctx.beginPath(); ctx.moveTo(x - r, y + r * 0.3); ctx.bezierCurveTo(x - r * 0.4, y - r * 0.6, x + r * 0.2, y + r * 0.7, x + r, y - r * 0.25); ctx.lineWidth = r * 0.19; ctx.strokeStyle = '#f4fbff'; ctx.stroke(); }
+    else if (kind === 'turtle') { Art.ell(ctx, x, y, r * 0.56, r * 0.56, 'rgba(255,242,196,0.55)'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sfLine(ctx, [[x + Math.cos(a) * r * 0.38, y + Math.sin(a) * r * 0.38], [x + Math.cos(a) * r * 0.49, y + Math.sin(a) * r * 0.49]], '#8c6d59', 3); } sfLine(ctx, [[x, y], [x - r * 0.16, y - r * 0.32]], '#66556d', 5); sfLine(ctx, [[x, y], [x + r * 0.3, y + r * 0.1]], '#b26959', 4); }
+    else if (kind === 'sheep') { for (let i = 0; i < 5; i++) Art.ell(ctx, x - r * 0.62 + i * r * 0.31, y + Math.sin(i * 1.8) * r * 0.22, r * 0.3, r * 0.25, 'rgba(255,248,252,0.75)'); }
+    else if (kind === 'bat') { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - r * 0.3, y, r * (0.35 + i * 0.22), -0.85, 0.85); ctx.lineWidth = 4; ctx.strokeStyle = i % 2 ? '#b07cff' : '#b8fff0'; ctx.stroke(); } }
     else { for (let i = 0; i < 5; i++) Art.sparkle(ctx, x + Math.cos(i * 1.3) * r * 0.55, y + Math.sin(i * 1.3) * r * 0.55, r * 0.12, i % 2 ? '#d8baff' : '#b8fff0'); }
     ctx.restore();
     if (d.finale) Art.roundStar(ctx, x + r * 0.55, y - r * 0.55, r * 0.18, '#fff3a0', '#5b3a8c');
@@ -210,6 +326,44 @@ G.scenes.starfrontierAwaken = {
   },
 };
 
+G.scenes.starfrontierBeyondAwaken = {
+  enter() {
+    if (!Starfrontier.beyondAvailable()) { G.go('map'); return; }
+    if (Starfrontier.data().beyondOpen) { G.go('map', { reveal: TURTLE_PLANET.id }); return; }
+    this.signals = []; this.phase = 0; this.pts = [[365, 285], [640, 185], [915, 285]]; UI.homeButton(this);
+    Voice.say('Три спасённых мира отправили ответ дальше за звёзды. Им ответили ещё три сигнала! Коснись каждого и узнай, кто зовёт нас в новые истории.');
+  },
+  down(x, y) {
+    if (this.phase === 0) {
+      for (let i = 0; i < 3; i++) if (!this.signals.includes(i) && Math.hypot(x - this.pts[i][0], y - this.pts[i][1]) < 82) {
+        this.signals.push(i); Sound.chime(0.9 + i * 0.14); G.burst(x, y, { kind: 'star', n: 14, colors: [STARFRONTIER_BEYOND[i].beacon[0], '#ffffff'] });
+        const names = ['Темпа зовёт настроить часовые холмы', 'Пух просит помочь с облачными дорогами', 'Эха услышала тихий ответ пещер'];
+        Voice.say(this.signals.length === 3 ? 'Все три ответа услышаны! Коснись большой звёздный компас — откроются Часовия, Пуховия и Эхония!' : names[i] + '. Осталось сигналов: ' + (3 - this.signals.length) + '.');
+        if (this.signals.length === 3) { this.phase = 1; Sound.magic(); }
+        return;
+      }
+    } else if (this.phase === 1 && Math.hypot(x - 640, y - 445) < 135) {
+      this.phase = 2; Starfrontier.openBeyond(); Sound.win(); G.burst(640, 445, { kind: 'confetti', n: 80, colors: SF_COLORS, speed: 330 });
+      Voice.say('Дальний рубеж открыт! Три новые самостоятельные истории ждут на звёздном поле. Можно выбрать любую первой!');
+      G.wait(2.4, () => { if (G.scene === this) G.go('map', { reveal: TURTLE_PLANET.id }); });
+    }
+  },
+  draw(ctx) {
+    const t = G.t, v = G.view, bg = ctx.createLinearGradient(0, v.y0, 0, v.y1); bg.addColorStop(0, '#090d2b'); bg.addColorStop(1, '#6b4a78');
+    ctx.fillStyle = bg; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); Depth.layer(ctx, 0.2, () => Art.stars(ctx, 9917, 150, t));
+    UI.text(ctx, this.phase === 0 ? 'Три ответа издалека: ' + this.signals.length + ' / 3' : this.phase === 1 ? 'Коснись дальнего компаса' : 'Ещё три маршрута открыты!', 640, 55, 36, '#fff3c0', 'center', true);
+    this.pts.forEach((p, i) => {
+      const on = this.signals.includes(i), world = STARFRONTIER_BEYOND[i]; Starfrontier.drawPlanet(ctx, world.id, p[0], p[1], 66, t + i);
+      if (on) Art.roundStar(ctx, p[0] + 55, p[1] - 48, 16, '#fff3a0', '#4b396c'); else Art.sparkle(ctx, p[0], p[1], 75 + Math.sin(t * 4 + i) * 6, world.beacon[0]);
+      UI.text(ctx, world.name, p[0], p[1] + 105, 23, '#ffffff', 'center', true);
+    });
+    Art.ell(ctx, 640, 445, this.phase >= 1 ? 105 + Math.sin(t * 3) * 5 : 78, this.phase >= 1 ? 105 + Math.sin(t * 3) * 5 : 78, this.phase >= 1 ? '#7666a8' : '#393458');
+    for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 3; ctx.beginPath(); ctx.moveTo(640, 445); ctx.lineTo(640 + Math.cos(a) * 76, 445 + Math.sin(a) * 76); ctx.lineWidth = 8; ctx.strokeStyle = STARFRONTIER_BEYOND[i].beacon[0]; ctx.stroke(); }
+    Art.roundStar(ctx, 640, 445, 43, this.phase >= 1 ? '#fff3a0' : '#777090', '#382d5a');
+    if (this.phase === 1) Art.sparkle(ctx, 640, 445, 95, '#ffffff'); Depth.atmosphere(ctx, t);
+  },
+};
+
 for (const p of STARFRONTIER_PLANETS) {
   const id = p.id;
   G.scenes[Starfrontier.introScene(id)] = {
@@ -224,7 +378,7 @@ for (const p of STARFRONTIER_PLANETS) {
       Starfrontier.drawCharacter(ctx, id, id === CAT_PLANET.id ? 400 : 350, 495, id === CAT_PLANET.id ? 0.85 : 0.78, t, { happy: this.i >= 2 });
       Art.astronaut(ctx, 950, 510, 0.9, { t, anim: 'wave', at: t });
       Art.rr(ctx, 110, 500, 1060, 175, 34); ctx.fillStyle = 'rgba(255,252,240,0.97)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = SF_CONFIG[id].color; ctx.stroke();
-      UI.wrap(ctx, this.lines[this.i], 640, 538, 970, 23, '#3d3455', 31);
+      UI.wrap(ctx, this.lines[this.i], 640, 552, 970, 23, '#3d3455', 31);
     },
   };
   G.scenes[Starfrontier.storyScene(id)] = {
@@ -239,7 +393,7 @@ for (const p of STARFRONTIER_PLANETS) {
       Starfrontier.drawCharacter(ctx, id, id === CAT_PLANET.id ? 390 : 330, 495, id === CAT_PLANET.id ? 0.78 : 0.72, t, { happy: true });
       for (let i = 0; i < this.ch + 1; i++) sfToken(ctx, p.frontier, 780 + i * 95, 370 - (i % 2) * 35, 25, SF_COLORS[i], t + i, true);
       Art.rr(ctx, 100, 505, 1080, 170, 32); ctx.fillStyle = 'rgba(255,252,240,0.97)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = SF_CONFIG[id].color; ctx.stroke();
-      UI.text(ctx, 'Глава ' + this.ch + ' • ' + p.name, 640, 90, 35, '#fff3c0', 'center', true); UI.wrap(ctx, SF_CONFIG[id].stories[this.ch][this.i], 640, 543, 990, 23, '#3d3455', 31);
+      UI.text(ctx, 'Глава ' + this.ch + ' • ' + p.name, 640, 90, 35, '#fff3c0', 'center', true); UI.wrap(ctx, SF_CONFIG[id].stories[this.ch][this.i], 640, 552, 990, 23, '#3d3455', 31);
     },
   };
   G.scenes[Starfrontier.finaleScene(id)] = {
@@ -320,13 +474,13 @@ for (const p of STARFRONTIER_PLANETS) {
     },
     lightBeacon() {
       const ps = PS(id); if (ps.beacon || this.busy || !Starfrontier.data(id).finale || (ps.earned || 0) < BEACON_GOAL) return;
-      ps.beacon = true; this.bc.light = 0; S.save(); stat('beacons'); this.busy = true; Sound.magic(); G.tween(this.bc, { light: 1 }, 1.7, G.ease.inOutQuad, () => { this.busy = false; });
+      ps.beacon = true; this.bc.light = 0; stat('beacons'); S.save(); this.busy = true; Sound.magic(); G.tween(this.bc, { light: 1 }, 1.7, G.ease.inOutQuad, () => { this.busy = false; });
       for (let i = 0; i < 6; i++) setTimeout(() => { G.burst(M.rnd(250, 1050), M.rnd(120, 390), { kind: 'star', n: 20, colors: SF_COLORS, speed: 280, g: -20 }); Sound.chime(M.rnd(0.8, 1.4)); }, i * 280); Voice.say(p.beaconText);
     },
     update() {
       this.updBtn.hidden = !G.updateReady; const ps = PS(id); this.beaconBtn.hidden = !(!ps.beacon && Starfrontier.data(id).finale && (ps.earned || 0) >= BEACON_GOAL && !this.busy);
       this.finaleBtn.hidden = !(Starfrontier.data(id).finale && this.beaconBtn.hidden && !this.busy);
-      this.mapBtn.pulse = Starfrontier.available() && !Starfrontier.data().open;
+      this.mapBtn.pulse = (Starfrontier.available() && !Starfrontier.data().open) || (Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen);
     },
     draw(ctx) {
       const t = G.t, d = Starfrontier.data(id); World.bg(ctx, t, { noBeacon: true });
@@ -349,9 +503,10 @@ for (const p of STARFRONTIER_PLANETS) {
   const oldDragon = Art.dragon;
   Art.dragon = function (ctx, x, y, s, o) {
     o = o || {}; if (o.kind !== 'mertsai') return oldDragon(ctx, x, y, s, o);
-    ctx.save(); ctx.globalAlpha *= o.solid ? 0.94 : 0.68 + Math.sin((o.t || 0) * 2.2) * 0.06;
+    const outerAlpha = ctx.globalAlpha;
+    ctx.save(); ctx.globalAlpha = outerAlpha * (o.solid ? 0.94 : 0.68 + Math.sin((o.t || 0) * 2.2) * 0.06);
     oldDragon(ctx, x, y, s, Object.assign({}, o, { glow: true }));
-    ctx.globalAlpha = 1; Art.sparkle(ctx, x - 52 * s, y - 190 * s, 9 * s, '#b8fff0'); Art.sparkle(ctx, x + 65 * s, y - 120 * s, 8 * s, '#d8baff'); ctx.restore();
+    ctx.globalAlpha = outerAlpha * (o.solid ? 0.9 : 0.68); Art.sparkle(ctx, x - 52 * s, y - 190 * s, 9 * s, '#b8fff0'); Art.sparkle(ctx, x + 65 * s, y - 120 * s, 8 * s, '#d8baff'); ctx.restore();
   };
   const oldBg = World.bg;
   World.bg = function (ctx, t, opt) {
@@ -361,21 +516,30 @@ for (const p of STARFRONTIER_PLANETS) {
     const sky = ctx.createLinearGradient(0, v.y0, 0, v.y1);
     if (kind === 'bull') { sky.addColorStop(0, Art.mix('#17284c', '#647fc0', life)); sky.addColorStop(1, Art.mix('#9b7890', '#ffd89a', life)); }
     else if (kind === 'cat') { sky.addColorStop(0, Art.mix('#142a62', '#477bd8', life)); sky.addColorStop(1, Art.mix('#6c7fb0', '#d8fbff', life)); }
+    else if (kind === 'turtle') { sky.addColorStop(0, Art.mix('#172c50', '#5f8fa8', life)); sky.addColorStop(1, Art.mix('#7c8291', '#ffe1a3', life)); }
+    else if (kind === 'sheep') { sky.addColorStop(0, Art.mix('#47345f', '#c07eb5', life)); sky.addColorStop(1, Art.mix('#9d7ea5', '#fff0e8', life)); }
+    else if (kind === 'bat') { sky.addColorStop(0, Art.mix('#090d2b', '#373466', life)); sky.addColorStop(1, Art.mix('#39375d', '#9e8cc8', life)); }
     else { sky.addColorStop(0, Art.mix('#080c30', '#454888', life)); sky.addColorStop(1, Art.mix('#555979', '#a9e8dd', life)); }
     ctx.fillStyle = sky; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-    Depth.layer(ctx, 0.18, () => Art.stars(ctx, kind === 'bull' ? 8101 : kind === 'cat' ? 8102 : 8103, 100, t, 390));
+    Depth.layer(ctx, 0.18, () => Art.stars(ctx, 8101 + pd.order - 22, 100, t, 390));
     Depth.layer(ctx, 0.32, () => {
-      if (kind === 'cat') for (let i = 0; i < 7; i++) { const x = 80 + i * 205, y = 390 + (i % 3) * 55; Art.ell(ctx, x, y, 100, 30, Art.mix('#546d9f', '#d8fbff', life)); Art.ell(ctx, x, y + 12, 80, 18, '#6687b8'); }
+      if (kind === 'cat' || kind === 'sheep') for (let i = 0; i < 7; i++) { const x = 80 + i * 205, y = 390 + (i % 3) * 55; Art.ell(ctx, x, y, 100, 30, kind === 'sheep' ? Art.mix('#8e729f', '#fff8fc', life) : Art.mix('#546d9f', '#d8fbff', life)); Art.ell(ctx, x, y + 12, 80, 18, kind === 'sheep' ? '#b698c1' : '#6687b8'); }
       else { World.ridge(ctx, 470, kind === 'bull' ? 0.009 : 0.013, 35, pd.mount2, 1, false); World.ridge(ctx, 535, 0.018, 22, pd.mount, 1, false); }
     });
     Depth.layer(ctx, 0.55, () => {
       if (kind === 'bull') for (let i = 0; i < 6; i++) { const x = 90 + i * 225; Art.ell(ctx, x, 505, 110, 75, Art.mix('#5c6b63', '#a6d779', life)); sfToken(ctx, 'bull', x, 430, 24, i / 6 < life ? SF_COLORS[i] : '#756f83', t + i, true); }
+      else if (kind === 'turtle') for (let i = 0; i < 6; i++) { const x = 90 + i * 225; Art.ell(ctx, x, 505, 105, 70, Art.mix('#66756b', '#b9d693', life)); sfToken(ctx, 'turtle', x, 438, 25, i / 6 < life ? '#ffd23f' : '#777383', t + i, true); }
+      else if (kind === 'sheep') for (let i = 0; i < 7; i++) { const x = 65 + i * 195, y = 455 + (i % 2) * 35; Art.rr(ctx, x - 34, y - 55, 68, 65, 18); ctx.fillStyle = i / 7 < life ? '#f4d6e8' : '#776a89'; ctx.fill(); sfToken(ctx, 'sheep', x, y - 58, 25, i / 7 < life ? '#fff8fc' : '#777383', t + i, true); }
+      else if (kind === 'bat') for (let i = 0; i < 8; i++) { const x = 70 + i * 175, y = 475 + (i % 2) * 30; Art.crystal(ctx, x, y, 0.48, i / 8 < life ? '#b8fff0' : '#615b7c'); ctx.beginPath(); ctx.arc(x, y - 75, 24 + Math.sin(t * 2 + i) * 3, -0.8, 0.8); ctx.lineWidth = 4; ctx.strokeStyle = i / 8 < life ? '#b8fff0' : '#615b7c'; ctx.stroke(); }
       else if (kind === 'ghost') for (let i = 0; i < 8; i++) { const x = 70 + i * 175, y = 420 + (i % 2) * 55; Art.rr(ctx, x - 38, y - 90, 76, 100, 35); ctx.fillStyle = i / 8 < life ? 'rgba(184,255,240,0.32)' : 'rgba(45,43,80,0.35)'; ctx.fill(); Art.roundStar(ctx, x, y - 35, 15, i / 8 < life ? '#b8fff0' : '#6e6a8c', '#464369'); }
     });
     Depth.haze(ctx, t);
     ctx.beginPath(); ctx.moveTo(v.x0 - 30, 585); ctx.quadraticCurveTo(320, 520, 640, 585); ctx.quadraticCurveTo(960, 520, v.x1 + 30, 570); ctx.lineTo(v.x1 + 30, v.y1 + 30); ctx.lineTo(v.x0 - 30, v.y1 + 30); ctx.closePath(); ctx.fillStyle = pd.ground[1]; ctx.fill();
     if (kind === 'bull') { sfLine(ctx, [[250, 590], [490, 555], [790, 560], [1050, 590]], life > 0.5 ? '#fff3a0' : '#756f83', 24); for (let i = 0; i < 7; i++) Art.roundStar(ctx, 300 + i * 110, 563 + Math.sin(i) * 10, 10, i / 7 < life ? '#ffd23f' : '#69677a', '#4a405b'); }
     else if (kind === 'cat') { sfLine(ctx, [[50, 570], [350, 540], [640, 580], [950, 535], [1230, 570]], '#397bc5', 28); sfLine(ctx, [[50, 570], [350, 540], [640, 580], [950, 535], [1230, 570]], life > 0 ? '#f4fbff' : '#9cb5ca', 11); }
+    else if (kind === 'turtle') { sfLine(ctx, [[90, 575], [380, 545], [720, 580], [1180, 550]], life > 0 ? '#ffe1a3' : '#777383', 18); for (let i = 0; i < 7; i++) sfToken(ctx, 'turtle', 180 + i * 150, 558 + Math.sin(i) * 12, 11, i / 7 < life ? '#ffd23f' : '#777383', t + i, true); }
+    else if (kind === 'sheep') { sfLine(ctx, [[20, 575], [340, 545], [660, 585], [980, 540], [1260, 570]], life > 0 ? '#fff8fc' : '#8a7d98', 28); for (let i = 0; i < 12; i++) Art.ell(ctx, 65 + i * 110, 565 + Math.sin(i * 1.7) * 17, 35, 17, i / 12 < life ? '#fff8fc' : '#8a7d98'); }
+    else if (kind === 'bat') for (let i = 0; i < 8; i++) { const x = 100 + i * 155; ctx.beginPath(); ctx.arc(x, 555, 18 + i % 3 * 7, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = i / 8 < life ? '#b8fff0' : '#65607c'; ctx.stroke(); }
     else for (let i = 0; i < 15; i++) Art.sparkle(ctx, 40 + i * 90, 545 + Math.sin(t * 1.2 + i) * 24, 7 + i % 3, i / 15 < life ? '#b8fff0' : '#706e96');
     Depth.atmosphere(ctx, t); if (!opt.noDecor) Depth.foreground(ctx, t, pd);
   };

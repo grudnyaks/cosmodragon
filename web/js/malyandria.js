@@ -85,10 +85,10 @@ const Malyandria = {
   finalDue() { const d = this.data(); return d.open && d.met && !d.finale && this.count() >= 7; },
   afterWin(key) {
     if (!MALYANDRIA_PLANET.games.some(g => g.scene === key)) return;
-    const d = this.data(); if (d.finale) { S.save(); Ach.check(); return; }
+    const d = this.data(); if (d.finale) { Ach.check(); S.save(); return; }
     const n = this.count(), chapter = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, from = G.scene;
     if (chapter > d.chapter) { d.chapter = chapter; d.pending = true; }
-    d.stage = this.finalDue() ? 'finale' : 'play'; S.save(); Ach.check();
+    d.stage = this.finalDue() ? 'finale' : 'play'; Ach.check(); S.save();
     G.wait(2.8, () => {
       if (G.scene !== from || d.finale) return;
       if (this.finalDue()) G.go('malyandriaFinale');
@@ -99,15 +99,15 @@ const Malyandria = {
     const d = this.data(); if (d.open) return;
     d.open = true; d.stage = 'awakened';
     if (!S.data.unlocked.includes(MALYANDRIA_PLANET.id)) S.data.unlocked.push(MALYANDRIA_PLANET.id);
-    stat('malyandriaOpen'); S.save(); Ach.check();
+    stat('malyandriaOpen'); Ach.check(); S.save();
   },
   meet() {
-    const d = this.data(); d.met = true; d.stage = 'play'; PS(MALYANDRIA_PLANET.id).visited = true; S.save();
+    const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'play'; if (d.finale) { d.pending = false; d.chapter = 4; } PS(MALYANDRIA_PLANET.id).visited = true; S.save();
   },
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    MALYANDRIA_PLANET.name = d.worldName; S.save(); stat('malyandriaDone'); Ach.check();
+    MALYANDRIA_PLANET.name = d.worldName; stat('malyandriaDone'); Ach.check(); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

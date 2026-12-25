@@ -1,19 +1,18 @@
 // Достижения и настройки для взрослых
 'use strict';
 const DIFFS = [[0, 'Легко'], [2, 'Средне'], [4, 'Сложно'], [6, 'Очень сложно']];
-function achGrid() {
-  const compact = ACH.length > 54, rows = Math.ceil(ACH.length / 6);
-  const step = compact ? Math.min(54, 550 / Math.max(1, rows - 1)) : 68;
-  const half = compact ? Math.min(25, (step - 4) / 2) : 29;
-  return { compact, step, half };
-}
+const ACH_PAGE_SIZE = 54;
+function achGrid() { return { compact: true, step: 54, half: 25 }; }
 G.scenes.ach = {
   enter(args) {
     this.tab = args.tab || 'ach';
+    this.page = 0; this.pages = Math.max(1, Math.ceil(ACH.length / ACH_PAGE_SIZE));
     UI.homeButton(this);
     this.tabA = UI.add(this, { x: 500, y: 64, w: 260, h: 66, label: 'Достижения', fontSize: 26, color: '#8f6cf2', onTap: () => this.setTab('ach') });
     this.tabL = { hidden: true };
     this.tabS = UI.add(this, { x: 780, y: 64, w: 260, h: 66, label: 'Для взрослых', fontSize: 26, color: '#5a5a7a', onTap: () => this.setTab('set') });
+    this.achPrev = UI.add(this, { x: 190, y: 660, w: 230, h: 58, label: 'Назад', icon: 'back', iconX: -75, fontSize: 22, color: '#8f6cf2', hidden: true, onTap: () => { this.page = Math.max(0, this.page - 1); this.syncAchPages(); Sound.pop(0.95); } });
+    this.achNext = UI.add(this, { x: 1090, y: 660, w: 230, h: 58, label: 'Ещё', icon: 'next', iconX: 70, fontSize: 22, color: '#7ee8ff', hidden: true, onTap: () => { this.page = Math.min(this.pages - 1, this.page + 1); this.syncAchPages(); Sound.pop(1.1); } });
     this.setBtns = [];
     DIFFS.forEach(([v, name], i) => this.setBtns.push(UI.add(this, { x: 330 + i * 210, y: 230, w: 196, h: 64, label: name, fontSize: name.length > 8 ? 22 : 26, color: '#5a5a7a', diff: v,
       onTap: () => { S.data.diff = v; S.save(); this.refresh(); } })));
@@ -58,12 +57,17 @@ G.scenes.ach = {
     try { if (window.Android && Android.updateInfo) this.info = JSON.parse(Android.updateInfo()); } catch (e) { }
     if (this.msg === 'Проверяю…') this.msg = '';
   },
+  syncAchPages() {
+    this.achPrev.hidden = this.tab !== 'ach' || this.page <= 0;
+    this.achNext.hidden = this.tab !== 'ach' || this.page >= this.pages - 1;
+  },
+  visibleAchievements() { return ACH.slice(this.page * ACH_PAGE_SIZE, this.page * ACH_PAGE_SIZE + ACH_PAGE_SIZE); },
   setTab(tab) {
     this.tab = tab;
     this.tabA.color = tab === 'ach' ? '#8f6cf2' : '#5a5a7a';
     this.tabS.color = tab === 'set' ? '#8f6cf2' : '#5a5a7a';
     for (const b of this.setBtns) b.hidden = tab !== 'set';
-    this.refresh();
+    this.syncAchPages(); this.refresh();
   },
   refresh() {
     for (const b of this.setBtns) if (b.diff != null) b.color = S.data.diff === b.diff ? '#ff7eb6' : '#5a5a7a';
@@ -76,10 +80,10 @@ G.scenes.ach = {
     const a = this.hitCard(x, y);
     if (a) { Voice.say(a.title + '. ' + a.desc + '.'); Sound.pop(1); }
   },
-  layout(i) { const c = i % 6, r = Math.floor(i / 6), grid = achGrid(); return { x: 140 + c * 200, y: (grid.compact ? 122 : 132) + r * grid.step }; },
+  layout(i) { const c = i % 6, r = Math.floor(i / 6), grid = achGrid(); return { x: 140 + c * 200, y: 140 + r * grid.step }; },
   hitCard(x, y) {
-    const half = achGrid().half + 2;
-    for (let i = 0; i < ACH.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < half) return ACH[i]; }
+    const half = achGrid().half + 2, visible = this.visibleAchievements();
+    for (let i = 0; i < visible.length; i++) { const p = this.layout(i); if (Math.abs(x - p.x) < 96 && Math.abs(y - p.y) < half) return visible[i]; }
     return null;
   },
   draw(ctx) {
@@ -92,9 +96,9 @@ G.scenes.ach = {
       return;
     }
     if (this.tab === 'ach') {
-      UI.text(ctx, 'Получено: ' + Ach.count() + ' из ' + ACH.length, 1170, 64, 19, '#ffd6f0', 'center', true);
-      const grid = achGrid();
-      ACH.forEach((a, i) => {
+      UI.text(ctx, 'Получено: ' + Ach.count() + ' из ' + ACH.length + '  •  ' + (this.page + 1) + '/' + this.pages, 1120, 64, 18, '#ffd6f0', 'center', true);
+      const grid = achGrid(), visible = this.visibleAchievements();
+      visible.forEach((a, i) => {
         const p = this.layout(i), got = !!S.data.ach[a.id], k = Ach.progress(a), compact = grid.compact, half = grid.half;
         Art.rr(ctx, p.x - 96, p.y - half, 192, half * 2, 15); ctx.fillStyle = got ? 'rgba(255,248,230,0.97)' : 'rgba(60,40,110,0.8)'; ctx.fill();
         ctx.lineWidth = 4; ctx.strokeStyle = got ? '#ffd23f' : '#2a1650'; ctx.stroke();

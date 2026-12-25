@@ -46,10 +46,10 @@ const Invisible = {
     const d = this.data(); if (d.open) return;
     d.open = true; d.stage = 'arrive';
     if (!S.data.unlocked.includes(INVISIBLE_PLANET.id)) S.data.unlocked.push(INVISIBLE_PLANET.id);
-    S.save(); stat('invisibleOpen');
+    stat('invisibleOpen'); S.save();
   },
   meet() {
-    const d = this.data(); d.met = true; d.stage = 'seek'; PS(INVISIBLE_PLANET.id).visited = true; S.save();
+    const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'seek'; if (d.finale) { d.pending = false; d.chapter = 4; } PS(INVISIBLE_PLANET.id).visited = true; S.save();
   },
   choose(kind) {
     if (!this.data().finale || !['star', 'rocket', 'kosmik'].includes(kind)) return;
@@ -60,7 +60,7 @@ const Invisible = {
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    S.save(); stat('invisibleDone'); Ach.check();
+    stat('invisibleDone'); Ach.check(); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

@@ -61,21 +61,21 @@ const Homeland = {
   finalDue() { const d = this.data(); return d.open && d.met && !d.finale && this.count() >= 7; },
   afterWin(key) {
     if (!HOMELAND_PLANET.games.some(g => g.scene === key)) return;
-    const d = this.data(); if (d.finale) { S.save(); Ach.check(); return; }
+    const d = this.data(); if (d.finale) { Ach.check(); S.save(); return; }
     const n = this.count(), chapter = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, from = G.scene;
     if (chapter > d.chapter) { d.chapter = chapter; d.pending = true; }
-    d.stage = this.finalDue() ? 'finale' : 'play'; S.save(); Ach.check();
+    d.stage = this.finalDue() ? 'finale' : 'play'; Ach.check(); S.save();
     G.wait(2.8, () => { if (G.scene !== from || d.finale) return; if (this.finalDue()) G.go('homelandFinale'); else if (d.pending) G.go('homelandStory', { chapter: d.chapter }); });
   },
   open() {
     const d = this.data(); if (d.open) return; d.open = true; d.stage = 'awakened';
     if (!S.data.unlocked.includes(HOMELAND_PLANET.id)) S.data.unlocked.push(HOMELAND_PLANET.id);
-    stat('homelandOpen'); S.save(); Ach.check();
+    stat('homelandOpen'); Ach.check(); S.save();
   },
-  meet() { const d = this.data(); d.met = true; d.stage = 'play'; PS(HOMELAND_PLANET.id).visited = true; S.save(); },
+  meet() { const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'play'; if (d.finale) { d.friend = true; d.photo = true; d.pending = false; d.chapter = 4; } PS(HOMELAND_PLANET.id).visited = true; S.save(); },
   finish() {
     const d = this.data(); if (d.finale) return; d.finale = true; d.friend = true; d.photo = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    S.save(); stat('homelandDone'); Ach.check();
+    stat('homelandDone'); Ach.check(); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();
@@ -102,7 +102,7 @@ const Homeland = {
   unlockedCount() { return DRAGONS.filter(d => this.unlockedDragon(d.id)).length; },
   invite(id) {
     if (!this.unlockedDragon(id)) { Sound.boing(); Voice.say('Этот дракон ещё ждёт встречи в своей истории. Силуэт останется здесь подсказкой!'); return false; }
-    const d = this.data(); if (!d.gathered.includes(id)) { d.gathered.push(id); this.normalize(); stat('dragonsGathered'); S.save(); Ach.check(); Sound.magic(); G.burst(640, 330, { kind: 'heart', n: 18, colors: HOME_COLORS, up: true, g: -30 }); Voice.say(Care.name(id) + ' прилетел в Большой зал друзей! Место и приглашение сохранены.'); return true; }
+    const d = this.data(); if (!d.gathered.includes(id)) { d.gathered.push(id); this.normalize(); stat('dragonsGathered'); Ach.check(); S.save(); Sound.magic(); G.burst(640, 330, { kind: 'heart', n: 18, colors: HOME_COLORS, up: true, g: -30 }); Voice.say(Care.name(id) + ' прилетел в Большой зал друзей! Место и приглашение сохранены.'); return true; }
     Sound.purr(1.2, { dragon: id }); Voice.say(Care.name(id) + ' уже в пещере и рад тебя видеть!'); return true;
   },
 };
@@ -251,7 +251,7 @@ G.scenes.homelandHome = {
   },
   lightBeacon() {
     const ps = PS(); if (ps.beacon || this.busy || !Homeland.data().finale || (ps.earned || 0) < BEACON_GOAL) return;
-    ps.beacon = true; this.bc.light = 0; S.save(); stat('beacons'); this.busy = true; Sound.magic(); G.tween(this.bc, { light: 1 }, 2, G.ease.inOutQuad, () => { this.busy = false; });
+    ps.beacon = true; this.bc.light = 0; stat('beacons'); S.save(); this.busy = true; Sound.magic(); G.tween(this.bc, { light: 1 }, 2, G.ease.inOutQuad, () => { this.busy = false; });
     for (let i = 0; i < 7; i++) setTimeout(() => { G.burst(M.rnd(220, 1080), M.rnd(100, 390), { kind: 'star', n: 24, colors: HOME_COLORS, speed: 300, g: -30 }); Sound.chime(M.rnd(0.8, 1.4)); }, i * 320); Voice.say(HOMELAND_PLANET.beaconText);
   },
   update() {

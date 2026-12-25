@@ -18,7 +18,7 @@ const Alliances = {
   finish(a, b, kind) {
     const d = this.data(), key = this.key(a, b), fresh = !d.completed.includes(key);
     if (fresh) { d.completed.push(key); stat('alliancesCompleted'); }
-    d.plays++; stat('alliancesPlayed'); S.save(); Ach.check(); Sound.win(); UI.reward(4, 640, 360);
+    d.plays++; stat('alliancesPlayed'); Ach.check(); S.save(); Sound.win(); UI.reward(4, 640, 360);
     G.burst(640, 340, { kind: 'confetti', n: 85, colors: [this.ability(a).color, this.ability(b).color, '#fff3a0'], speed: 350 });
     Voice.say((fresh ? 'Новый союз сохранён в альбоме! ' : 'Любимый союз снова справился! ') + Care.name(a) + ' и ' + Care.name(b) + ' использовали обе способности и завершили задание вместе.');
   },

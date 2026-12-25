@@ -80,6 +80,24 @@ const ADV_STORIES = [
     count: () => Starfrontier.count('mertsaniya'), planet: () => GHOST_PLANET,
     hint: 'Три новых сигнала появятся после возвращения Шипуна домой.'
   },
+  {
+    id: 'chasoviya', title: 'Свой темп черепахи Темпы', color: '#ffd23f', frontier: 'turtle',
+    open: () => Starfrontier.beyondAvailable() || Starfrontier.data().beyondOpen, done: () => Starfrontier.data('chasoviya').finale,
+    count: () => Starfrontier.count('chasoviya'), planet: () => TURTLE_PLANET,
+    hint: 'Три дальних ответа появятся после финалов Топотунии, Лентосветии и Мерцании.'
+  },
+  {
+    id: 'puhoviya', title: 'Мягкая сила барашка Пуха', color: '#ff9ad5', frontier: 'sheep',
+    open: () => Starfrontier.beyondAvailable() || Starfrontier.data().beyondOpen, done: () => Starfrontier.data('puhoviya').finale,
+    count: () => Starfrontier.count('puhoviya'), planet: () => SHEEP_PLANET,
+    hint: 'Три дальних ответа появятся после финалов Топотунии, Лентосветии и Мерцании.'
+  },
+  {
+    id: 'ehoniya', title: 'Смелый голос Эхи', color: '#b8fff0', frontier: 'bat',
+    open: () => Starfrontier.beyondAvailable() || Starfrontier.data().beyondOpen, done: () => Starfrontier.data('ehoniya').finale,
+    count: () => Starfrontier.count('ehoniya'), planet: () => BAT_PLANET,
+    hint: 'Три дальних ответа появятся после финалов Топотунии, Лентосветии и Мерцании.'
+  },
 ];
 
 const Adventures = {
@@ -102,7 +120,7 @@ const Adventures = {
     if (s.id === 'intro') { G.go('intro'); return; }
     const d = this.data(s.id);
     if (!d.open) {
-      G.go(STARFRONTIER_BY_ID[s.id] ? 'starfrontierAwaken' : s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
+      G.go(STARFRONTIER_BY_ID[s.id] ? (STARFRONTIER_BY_ID[s.id].wave === 2 ? 'starfrontierBeyondAwaken' : 'starfrontierAwaken') : s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
       return;
     }
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
@@ -245,7 +263,7 @@ G.scenes.lightGarden = {
     this.addAt(x, y);
   },
   move(x, y) { if (this.tool !== 'erase') this.addAt(x, y); },
-  up() { this.last = null; if (this.dirty) { S.save(); Ach.check(); this.dirty = false; } },
+  up() { this.last = null; if (this.dirty) { Ach.check(); S.save(); this.dirty = false; } },
   exit() { if (this.dirty) S.save(); },
   update(dt) {
     if (!Stellar.data().finale) { if (G.fadeDir === 0) G.go('home'); return; }

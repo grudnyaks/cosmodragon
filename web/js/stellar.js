@@ -51,21 +51,21 @@ const Stellar = {
   },
   open() {
     const d = this.data(); if (d.open) return;
-    d.open = true; d.stage = 'build'; S.save(); stat('stellarOpen');
+    d.open = true; d.stage = 'build'; stat('stellarOpen'); S.save();
   },
   launch() {
     const d = this.data(); if (d.parts < 20 || d.launched) return false;
     d.built = true; d.launched = true; d.stage = 'flight';
     if (!S.data.unlocked.includes(STELLAR_PLANET.id)) S.data.unlocked.push(STELLAR_PLANET.id);
-    S.save(); stat('stellarLaunch'); return true;
+    stat('stellarLaunch'); S.save(); return true;
   },
   meet() {
-    const d = this.data(); d.met = true; d.stage = 'warm'; PS(STELLAR_PLANET.id).visited = true; S.save();
+    const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'warm'; if (d.finale) { d.pending = false; d.chapter = 4; } PS(STELLAR_PLANET.id).visited = true; S.save();
   },
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    S.save(); stat('stellarDone'); Ach.check();
+    stat('stellarDone'); Ach.check(); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

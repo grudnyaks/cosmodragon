@@ -50,21 +50,21 @@ const Kostraniya = {
   afterWin(key) {
     if (!KOSTRANIYA_PLANET.games.some(g => g.scene === key)) return;
     const d = this.data(); d.gardens = this.count();
-    if (d.finale) { S.save(); Ach.check(); return; }
+    if (d.finale) { Ach.check(); S.save(); return; }
     const n = this.count(), chapter = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, from = G.scene;
     if (chapter > d.chapter) { d.chapter = chapter; d.pending = true; }
-    d.stage = this.finalDue() ? 'finale' : 'play'; S.save(); Ach.check();
+    d.stage = this.finalDue() ? 'finale' : 'play'; Ach.check(); S.save();
     G.wait(2.8, () => { if (G.scene !== from || d.finale) return; if (this.finalDue()) G.go('kostraniyaFinale'); else if (d.pending) G.go('kostraniyaStory', { chapter: d.chapter }); });
   },
   open() {
     const d = this.data(); if (d.open) return; d.open = true; d.stage = 'awakened';
     if (!S.data.unlocked.includes(KOSTRANIYA_PLANET.id)) S.data.unlocked.push(KOSTRANIYA_PLANET.id);
-    stat('kostraniyaOpen'); S.save(); Ach.check();
+    stat('kostraniyaOpen'); Ach.check(); S.save();
   },
-  meet() { const d = this.data(); d.met = true; d.stage = 'play'; PS(KOSTRANIYA_PLANET.id).visited = true; S.save(); },
+  meet() { const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'play'; if (d.finale) { d.friend = true; d.pending = false; d.chapter = 4; } PS(KOSTRANIYA_PLANET.id).visited = true; S.save(); },
   finish() {
     const d = this.data(); if (d.finale) return; d.finale = true; d.friend = true; d.pending = false; d.stage = 'done'; d.chapter = 4; d.gardens = 7;
-    S.save(); stat('kostraniyaDone'); Ach.check();
+    stat('kostraniyaDone'); Ach.check(); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

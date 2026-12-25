@@ -221,7 +221,7 @@ G.scenes.home = {
     ps.beacon = true; this.bc.light = 0;
     const nx = nextPlanet(P().id);
     if (nx && !S.data.unlocked.includes(nx.id)) S.data.unlocked.push(nx.id);
-    S.save(); stat('beacons');
+    stat('beacons'); S.save();
     this.busy = true; Sound.magic();
     G.tween(this.bc, { light: 1 }, 2, G.ease.inOutQuad, () => { this.busy = false; });
     for (let i = 0; i < 8; i++) setTimeout(() => { G.burst(M.rnd(200, 1100), M.rnd(80, 350), { kind: 'star', n: 26, speed: 340, g: 120 }); Sound.chime(M.rnd(0.8, 1.4)); }, i * 350);

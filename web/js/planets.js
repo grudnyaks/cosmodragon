@@ -333,7 +333,60 @@ const GHOST_PLANET = {
   ],
   intro: [], beaconText: 'Маяк Мерцании сияет! Рассвет вернулся, а Мерцай остался собой: драконом-призраком, который умеет светиться и становиться осязаемым.'
 };
-const STARFRONTIER_PLANETS = [BULL_PLANET, CAT_PLANET, GHOST_PLANET];
+const TURTLE_PLANET = {
+  id: 'chasoviya', frontier: 'turtle', wave: 2, order: 25, name: 'Часовия', of: 'планеты Часовия', mult: 1,
+  sky: ['#172c50', '#5f8fa8', '#ffe1a3'], ground: ['#b9d693', '#64947c', '#38576a'],
+  mount: '#d8b77c', mount2: '#6f7180', treatName: 'золотые минутки', treatGen: 'золотых минуток',
+  obstacle: 'meteor', critter: 'bird', beacon: ['#ffd23f', '#7ee8ff'],
+  treats: ['sun', 'gearcookie', 'starcandy', 'honeycomb', 'dragee', 'glowberry'],
+  games: [
+    g('turtledawns', 'turtledawns', '#ffd23f', 'Лучи доброго утра'),
+    g('turtlegears', 'turtlegears', '#ff9a3c', 'Шестерёнки по цвету'),
+    g('turtlepath', 'turtlepath', '#7ee8ff', 'Дорожка солнца'),
+    g('turtlependulum', 'turtlependulum', '#ff9ad5', 'Спокойный маятник'),
+    g('turtleminutes', 'turtleminutes', '#41d982', 'Ловец минуток'),
+    g('turtlehands', 'turtlehands', '#b07cff', 'Стрелки на место'),
+    g('turtlechorus', 'turtlechorus', '#fff3a0', 'Большой часовой хор')
+  ],
+  intro: [], beaconText: 'Маяк Часовии сияет! Каждый колокол звучит в своём темпе, а вместе они складываются в добрый звёздный день.'
+};
+const SHEEP_PLANET = {
+  id: 'puhoviya', frontier: 'sheep', wave: 2, order: 26, name: 'Пуховия', of: 'планеты Пуховия', mult: 1,
+  sky: ['#47345f', '#c07eb5', '#fff0e8'], ground: ['#fff8fa', '#d7b9df', '#806caa'],
+  mount: '#f2d8ee', mount2: '#9a7fb8', treatName: 'пушистые облачка', treatGen: 'пушистых облачков',
+  obstacle: 'wind', critter: 'butterfly', beacon: ['#ff9ad5', '#ffffff'],
+  treats: ['cloud', 'marsh', 'cottoncandy', 'heartcandy', 'snowball', 'rainbowjelly'],
+  games: [
+    g('sheepclouds', 'sheepclouds', '#ffffff', 'Верни облачные дома'),
+    g('sheepblankets', 'sheepblankets', '#ff9ad5', 'Пледы по цвету'),
+    g('sheeppath', 'sheeppath', '#7ee8ff', 'Пушистая дорожка'),
+    g('sheepwool', 'sheepwool', '#ffd23f', 'Мягкие клубочки'),
+    g('sheepcatch', 'sheepcatch', '#41d982', 'Лови пушинки'),
+    g('sheeplooms', 'sheeplooms', '#b07cff', 'Звёздные прялки'),
+    g('sheepfestival', 'sheepfestival', '#fff3a0', 'Праздник облачной шерсти')
+  ],
+  intro: [], beaconText: 'Маяк Пуховии сияет! Облачные дороги восстановлены, а Пух знает: мягкость может быть очень прочной, особенно рядом с друзьями.'
+};
+const BAT_PLANET = {
+  id: 'ehoniya', frontier: 'bat', wave: 2, order: 27, name: 'Эхония', of: 'планеты Эхония', mult: 1,
+  sky: ['#090d2b', '#373466', '#9e8cc8'], ground: ['#7e78a8', '#48466f', '#292b4d'],
+  mount: '#887eb0', mount2: '#3b3b65', treatName: 'звенящие искорки', treatGen: 'звенящих искорок',
+  obstacle: 'blot', critter: 'butterfly', beacon: ['#b8fff0', '#b07cff'],
+  treats: ['glowberry', 'mooncookie', 'starcandy', 'icecrystal', 'frostberry', 'dragee'],
+  games: [
+    g('echorings', 'echorings', '#b8fff0', 'Кольца доброго эха'),
+    g('echostones', 'echostones', '#ffd23f', 'Звенящие камни'),
+    g('echopath', 'echopath', '#7ee8ff', 'Тропа ответов'),
+    g('echovoice', 'echovoice', '#ff9ad5', 'Тихий и смелый голос'),
+    g('echolights', 'echolights', '#41d982', 'Светлячки в гроте'),
+    g('echodoors', 'echodoors', '#b07cff', 'Двери звуковых лучей'),
+    g('echosong', 'echosong', '#fff3a0', 'Песня всех пещер')
+  ],
+  intro: [], beaconText: 'Маяк Эхонии сияет! Пещеры отвечают Эхе дружным эхом, а её собственный голос стал самым верным проводником.'
+};
+const STARFRONTIER_FIRST_WAVE = [BULL_PLANET, CAT_PLANET, GHOST_PLANET];
+const STARFRONTIER_BEYOND = [TURTLE_PLANET, SHEEP_PLANET, BAT_PLANET];
+const STARFRONTIER_PLANETS = STARFRONTIER_FIRST_WAVE.concat(STARFRONTIER_BEYOND);
 const STARFRONTIER_BY_ID = {};
 STARFRONTIER_PLANETS.forEach(p => { STARFRONTIER_BY_ID[p.id] = p; });
 

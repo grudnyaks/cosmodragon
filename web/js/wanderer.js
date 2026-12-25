@@ -54,15 +54,15 @@ const Wanderer = {
     const d = this.data(); if (d.open) return;
     d.open = true; d.stage = 'open';
     if (!S.data.unlocked.includes(WANDERER_PLANET.id)) S.data.unlocked.push(WANDERER_PLANET.id);
-    S.save(); stat('wandererOpen');
+    stat('wandererOpen'); S.save();
   },
   meet() {
-    const d = this.data(); d.met = true; d.stage = 'restore'; PS(WANDERER_PLANET.id).visited = true; S.save();
+    const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'restore'; if (d.finale) { d.pending = false; d.chapter = 4; } PS(WANDERER_PLANET.id).visited = true; S.save();
   },
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.pending = false; d.stage = 'done'; d.chapter = 4;
-    S.save(); stat('wandererDone');
+    stat('wandererDone'); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

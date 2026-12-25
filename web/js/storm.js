@@ -50,20 +50,20 @@ const Storm = {
   open() {
     const d = this.data(); d.open = true; d.stage = 'open';
     if (!S.data.unlocked.includes(STORM_PLANET.id)) S.data.unlocked.push(STORM_PLANET.id);
-    S.save(); stat('stormOpen');
+    stat('stormOpen'); S.save();
   },
   meet() {
-    const d = this.data(); d.met = true; d.stage = 'protect'; PS(STORM_PLANET.id).visited = true; S.save();
+    const d = this.data(); d.met = true; d.stage = d.finale ? 'done' : 'protect'; if (d.finale) { d.friend = true; d.pending = false; d.chapter = 5; } PS(STORM_PLANET.id).visited = true; S.save();
   },
   protect(round) {
     const d = this.data();
     if (round <= d.battles) return;
-    d.battles = round; d.pending = false; d.chapter = Math.max(d.chapter, round); S.save(); stat('stormProtect');
+    d.battles = round; d.pending = false; d.chapter = Math.max(d.chapter, round); stat('stormProtect'); S.save();
   },
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.friend = true; d.pending = false; d.stage = 'done'; d.chapter = 5;
-    S.save(); stat('stormDone');
+    stat('stormDone'); S.save();
   },
   homeLine() {
     const d = this.data(), n = this.count();

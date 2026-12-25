@@ -109,7 +109,7 @@ G.scenes.unmask = {
     UI.add(this, { x: G.view.x1 - 80, y: G.view.y1 - 80, r: 50, icon: 'next', color: '#38d6c3', pulse: true, onTap: () => this.next() });
     th.friend = true; th.active = false;
     S.data.unlocked.includes('night') || S.data.unlocked.push('night');
-    S.save(); stat('tenek');
+    stat('tenek'); S.save();
     G.tween(this, { k: 1 }, 1.6, G.ease.inOutQuad, null, 0.6);
     this.say();
   },
@@ -120,7 +120,7 @@ G.scenes.unmask = {
     const s = this.slides[this.i];
     if (!s) { Voice.stop(); G.go('home'); return; }
     if (s.text.includes('загорелся')) {
-      const ps = PS('night'); ps.beacon = true; ps.earned = Math.max(ps.earned || 0, BEACON_GOAL); S.save(); stat('beacons');
+      const ps = PS('night'); ps.beacon = true; ps.earned = Math.max(ps.earned || 0, BEACON_GOAL); stat('beacons'); S.save();
       Sound.magic(); G.tween(this, { lit: 1 }, 2.5, G.ease.inOutQuad);
       for (let i = 0; i < 8; i++) setTimeout(() => { G.burst(M.rnd(200, 1100), M.rnd(80, 350), { kind: 'star', n: 26, speed: 340, g: 120 }); Sound.chime(M.rnd(0.8, 1.4)); }, i * 350);
     }

@@ -6,6 +6,7 @@ const MAP_POS = {
   sand: [170, 180], robo: [480, 180], shroom: [790, 180], night: [1100, 180],
   mirror: [640, 350], cvetlyandia: [640, 560], strannica: [1020, 200], zvezda: [855, 365], nevidimiya: [930, 95], malyandria: [1190, 55], perliya: [1200, 475], kostraniya: [1190, 285], shipunland: [355, 250],
   mertsaniya: [585, 175], topotuniya: [1080, 165], lentosvetiya: [1080, 490],
+  chasoviya: [650, 500], puhoviya: [150, 420], ehoniya: [770, 135],
 };
 function mapPosition(id) {
   return id === WANDERER_PLANET.id && typeof Wanderer !== 'undefined' ? Wanderer.mapPosition() : MAP_POS[id];
@@ -14,7 +15,7 @@ function isStellarMapId(id) { return id === STELLAR_PLANET.id || id === HOMELAND
 function stellarMapPlanets() {
   const list = [STELLAR_PLANET];
   if (Homeland.data().open) list.push(HOMELAND_PLANET);
-  if (Starfrontier.data().open) list.push(...STARFRONTIER_PLANETS);
+  if (Starfrontier.data().open) list.push(...STARFRONTIER_PLANETS.filter(p => Starfrontier.data(p.id).open));
   return list;
 }
 G.scenes.map = {
@@ -43,6 +44,7 @@ G.scenes.map = {
     if (Kostraniya.available() && !Kostraniya.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('kostraniyaAwaken'); }); return; }
     if (this.stellarPage && Homeland.available() && !Homeland.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('homelandAwaken'); }); return; }
     if (this.stellarPage && Starfrontier.available() && !Starfrontier.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('starfrontierAwaken'); }); return; }
+    if (this.stellarPage && Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) { G.wait(0.6, () => { if (G.scene === this) G.go('starfrontierBeyondAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -55,6 +57,7 @@ G.scenes.map = {
     if (this.stellarPage) {
       if (Homeland.available() && !Homeland.data().open) { G.go('homelandAwaken'); return; }
       if (Starfrontier.available() && !Starfrontier.data().open) { G.go('starfrontierAwaken'); return; }
+      if (Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) { G.go('starfrontierBeyondAwaken'); return; }
       for (const p of stellarMapPlanets()) {
         const [px, py] = mapPosition(p.id), radius = p.frontier ? 92 : 115;
         if (Math.hypot(x - px, y - py) < radius) {
@@ -62,7 +65,7 @@ G.scenes.map = {
           return;
         }
       }
-      Voice.say(Starfrontier.data().open ? 'Звёздный рубеж открыт! Выбирай Топотунию, Лентосветию или Мерцанию в любом порядке. Горячая звезда и Шипляндия тоже остаются на карте.' : Homeland.data().open ? 'На звёздном поле два маршрута: к Лучику на Горячую звезду или к семье Шипуна на Шипляндию!' : 'Нажми на большую яркую звезду, чтобы отправиться к Лучику!');
+      Voice.say(Starfrontier.data().beyondOpen ? 'Дальний рубеж открыт! Выбирай любую из шести самостоятельных планет. Горячая звезда и Шипляндия тоже остаются на карте.' : Starfrontier.data().open ? 'Звёздный рубеж открыт! Выбирай Топотунию, Лентосветию или Мерцанию в любом порядке. Горячая звезда и Шипляндия тоже остаются на карте.' : Homeland.data().open ? 'На звёздном поле два маршрута: к Лучику на Горячую звезду или к семье Шипуна на Шипляндию!' : 'Нажми на большую яркую звезду, чтобы отправиться к Лучику!');
       return;
     }
     if (Wanderer.available() && !Wanderer.data().open) { G.go('wandererAwaken'); return; }
@@ -114,9 +117,10 @@ G.scenes.map = {
     const starCurrent = isStellarMapId(S.data.planet);
     const pos = n ? (starCurrent ? mapPosition(S.data.planet) : [175, 565]) : (starCurrent ? [1080, 590] : mapPosition(S.data.planet));
     this.ship.x = pos[0]; this.ship.y = pos[1] - 64; this.ship.rot = 0; Sound.whoosh();
-    Voice.say(n ? (Starfrontier.data().open ? 'Звёздное поле! Здесь пять маршрутов, включая Топотунию, Лентосветию и Мерцанию. Выбирай любой!' : Homeland.data().open ? 'Звёздное поле! Здесь Горячая звезда Лучика и родная Шипляндия.' : 'Звёздное поле! Большая яркая звезда — цель нашей экспедиции.') : 'Возвращаемся к двенадцати знакомым планетам и сюжетным мирам.');
+    Voice.say(n ? (Starfrontier.data().open ? 'Звёздное поле! Здесь маршрутов: ' + stellarMapPlanets().length + '. Выбирай любой из открытых миров!' : Homeland.data().open ? 'Звёздное поле! Здесь Горячая звезда Лучика и родная Шипляндия.' : 'Звёздное поле! Большая яркая звезда — цель нашей экспедиции.') : 'Возвращаемся к двенадцати знакомым планетам и сюжетным мирам.');
     if (n && Homeland.available() && !Homeland.data().open) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('homelandAwaken'); });
     else if (n && Starfrontier.available() && !Starfrontier.data().open) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('starfrontierAwaken'); });
+    else if (n && Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('starfrontierBeyondAwaken'); });
   },
   drawStellarPage(ctx) {
     const t = G.t;
@@ -129,8 +133,12 @@ G.scenes.map = {
         [HOMELAND_PLANET.id, GHOST_PLANET.id, 470, 105],
         [GHOST_PLANET.id, BULL_PLANET.id, 835, 80],
         [STELLAR_PLANET.id, CAT_PLANET.id, 1040, 355],
+        [GHOST_PLANET.id, BAT_PLANET.id, 630, 45],
+        [BAT_PLANET.id, BULL_PLANET.id, 920, 15],
+        [CAT_PLANET.id, TURTLE_PLANET.id, 900, 585],
+        [TURTLE_PLANET.id, SHEEP_PLANET.id, 350, 610],
       ];
-      for (const [from, to, cx, cy] of routes) { const a = mapPosition(from), b = mapPosition(to); ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(cx, cy, b[0], b[1]); ctx.lineWidth = this.reveal === to ? 7 : 4; ctx.strokeStyle = STARFRONTIER_BY_ID[to].beacon[0]; ctx.globalAlpha = 0.65; ctx.stroke(); ctx.restore(); }
+      for (const [from, to, cx, cy] of routes) { const fromOpen = from === HOMELAND_PLANET.id ? Homeland.data().open : from === STELLAR_PLANET.id ? Stellar.data().open : Starfrontier.data(from).open; if (!fromOpen || !Starfrontier.data(to).open) continue; const a = mapPosition(from), b = mapPosition(to); ctx.save(); ctx.setLineDash([7, 11]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(cx, cy, b[0], b[1]); ctx.lineWidth = this.reveal === to ? 7 : 4; ctx.strokeStyle = STARFRONTIER_BY_ID[to].beacon[0]; ctx.globalAlpha = 0.65; ctx.stroke(); ctx.restore(); }
     }
     const [x, y] = mapPosition(STELLAR_PLANET.id); Stellar.star(ctx, x, y, 105, t, Stellar.data().finale || !PS(STELLAR_PLANET.id).visited);
     UI.text(ctx, 'Горячая звезда', x, y + 145, 29, '#fff3c0', 'center', true);
@@ -144,7 +152,8 @@ G.scenes.map = {
       UI.text(ctx, Homeland.data().finale ? 'Семейный фонарь сияет' : Homeland.data().met ? 'Семейные находки: ' + Homeland.count() + ' / 7' : 'Знакомый сигнал Шипуна', hx, hy + 158, 20, '#ffffff', 'center', true);
     }
     if (Starfrontier.data().open) for (const p of STARFRONTIER_PLANETS) {
-      const [px, py] = mapPosition(p.id), d = Starfrontier.data(p.id), r = 60 + (S.data.planet === p.id ? 5 : 0);
+      const [px, py] = mapPosition(p.id), d = Starfrontier.data(p.id); if (!d.open) continue;
+      const r = 60 + (S.data.planet === p.id ? 5 : 0);
       Starfrontier.drawPlanet(ctx, p.id, px, py, r, t);
       if (p.frontier === 'bull') Starfrontier.drawCharacter(ctx, p.id, px - 77, py + 73, 0.18, t, { happy: d.finale });
       else if (p.frontier === 'cat') Starfrontier.drawCharacter(ctx, p.id, px + 12, py - 52, 0.15, t, { happy: d.finale });

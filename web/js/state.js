@@ -22,7 +22,9 @@ const S = {
   homelandDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false, gathered: [], photo: false }; },
   frontierWorldDefaults() { return { stage: 'new', open: false, met: false, chapter: 0, pending: false, finale: false, friend: false }; },
   starfrontierDefaults() {
-    return { open: false, topotuniya: this.frontierWorldDefaults(), lentosvetiya: this.frontierWorldDefaults(), mertsaniya: this.frontierWorldDefaults() };
+    const d = { open: false, beyondOpen: false };
+    for (const p of STARFRONTIER_PLANETS) d[p.id] = this.frontierWorldDefaults();
+    return d;
   },
   alliancesDefaults() { return { completed: [], plays: 0 }; },
   gardenDefaults() { return { flowers: [], stars: [], created: 0 }; },
@@ -76,10 +78,12 @@ const S = {
     this.data.homeland.gathered = Array.from(new Set((Array.isArray(this.data.homeland.gathered) ? this.data.homeland.gathered : []).filter(id => !!DRAGON_BY_ID[id])));
     this.data.homeland.photo = this.data.homeland.photo === true;
     this.data.starfrontier = Object.assign(this.starfrontierDefaults(), this.data.starfrontier || {});
+    if (this.data.starfrontier.beyondOpen) this.data.starfrontier.open = true;
     for (const p of STARFRONTIER_PLANETS) {
       const w = this.data.starfrontier[p.id] = Object.assign(this.frontierWorldDefaults(), this.data.starfrontier[p.id] || {});
       w.chapter = Math.max(0, Math.min(4, Math.floor(Number(w.chapter) || 0)));
-      if (this.data.starfrontier.open) w.open = true;
+      const waveOpen = p.wave === 2 ? this.data.starfrontier.beyondOpen : this.data.starfrontier.open;
+      if (waveOpen) w.open = true;
       if (w.finale) Object.assign(w, { open: true, met: true, friend: true, pending: false, stage: 'done', chapter: 4 });
     }
     this.data.alliances = Object.assign(this.alliancesDefaults(), this.data.alliances || {});
@@ -139,7 +143,9 @@ const S = {
     if (this.data.mermaid.open && !this.data.unlocked.includes(MERMAID_PLANET.id)) this.data.unlocked.push(MERMAID_PLANET.id);
     if (this.data.kostraniya.open && !this.data.unlocked.includes(KOSTRANIYA_PLANET.id)) this.data.unlocked.push(KOSTRANIYA_PLANET.id);
     if (this.data.homeland.open && !this.data.unlocked.includes(HOMELAND_PLANET.id)) this.data.unlocked.push(HOMELAND_PLANET.id);
-    if (this.data.starfrontier.open) for (const p of STARFRONTIER_PLANETS) {
+    for (const p of STARFRONTIER_PLANETS) {
+      const waveOpen = p.wave === 2 ? this.data.starfrontier.beyondOpen : this.data.starfrontier.open;
+      if (!waveOpen) continue;
       this.data.starfrontier[p.id].open = true;
       if (!this.data.unlocked.includes(p.id)) this.data.unlocked.push(p.id);
     }
@@ -215,11 +221,13 @@ const S = {
       const w = d.starfrontier[p.id], doneKey = p.frontier + 'Done', openKey = p.frontier + 'Open';
       const wDone = w.finale || w.stage === 'done' || (st[doneKey] || 0) > 0 || PS(p.id).beacon;
       if (wDone) {
-        d.starfrontier.open = true;
+        if (p.wave === 2) d.starfrontier.beyondOpen = true;
+        else d.starfrontier.open = true;
         Object.assign(w, { open: true, met: true, finale: true, friend: true, pending: false, stage: 'done', chapter: 4 });
         st[openKey] = Math.max(1, st[openKey] || 0); st[doneKey] = Math.max(1, st[doneKey] || 0);
       }
     }
+    if (d.starfrontier.beyondOpen) d.starfrontier.open = true;
     // Открытая следующая обычная планета доказывает, что предыдущий маяк уже был зажжён.
     for (let i = 1; i < PLANETS.length; i++) if (d.unlocked.includes(PLANETS[i].id)) PS(PLANETS[i - 1].id).beacon = true;
     if (!d.unlocked.includes(PLANETS[0].id)) d.unlocked.push(PLANETS[0].id);
@@ -250,7 +258,7 @@ function GW(key) {
   // Пещерные развлечения не выдают сюжетные ключи и не двигают главы текущей планеты.
   if (key.startsWith('shipun')) {
     if (!S.data.lairGames.includes(key)) S.data.lairGames.push(key);
-    stat('wins', 1); S.save(); Ach.check();
+    stat('wins', 1); Ach.check(); S.save();
     return;
   }
   const g = PS().games, v = V(), independent = [MERMAID_PLANET.id, KOSTRANIYA_PLANET.id, HOMELAND_PLANET.id].concat(STARFRONTIER_PLANETS.map(p => p.id)).includes(S.data.planet); g[key] = (g[key] || 0) + 1;

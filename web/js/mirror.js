@@ -51,12 +51,12 @@ const Mirror = {
   open() {
     const d = this.data(); d.open = true; d.stage = 'open';
     if (!S.data.unlocked.includes('mirror')) S.data.unlocked.push('mirror');
-    S.save(); stat('mirrorOpen');
+    stat('mirrorOpen'); S.save();
   },
   finish() {
     const d = this.data(); if (d.finale) return;
     d.finale = true; d.stage = 'done'; d.chapter = 5;
-    S.save(); stat('mirrorDone');
+    stat('mirrorDone'); S.save();
   },
   arch(ctx, x, y, s, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);

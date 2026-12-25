@@ -133,7 +133,7 @@ G.scenes.hatch = {
   },
   hatchNow() {
     Sound.magic(); Sound.win();
-    const e = Egg.data(); e.hatched = true; S.save(); stat('hatched');
+    const e = Egg.data(); e.hatched = true; stat('hatched'); S.save();
     for (let i = 0; i < 18; i++) this.shells.push({ x: 640 + M.rnd(-60, 60), y: M.rnd(200, 600), vx: M.rnd(-600, 600), vy: M.rnd(-800, -300), r: M.rnd(0, 6), vr: M.rnd(-8, 8), s: M.rnd(20, 44) });
     G.tween(this, { k: 1 }, 1.2, G.ease.outBack);
     for (let i = 0; i < 6; i++) setTimeout(() => G.burst(M.rnd(250, 1050), M.rnd(120, 420), { kind: 'confetti', n: 30, speed: 380 }), i * 250);
