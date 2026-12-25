@@ -306,13 +306,13 @@ const CAT_PLANET = {
   obstacle: 'wind', critter: 'butterfly', beacon: ['#7ee8ff', '#ffffff'],
   treats: ['cloud', 'starcandy', 'mooncookie', 'rainbowstar', 'icecrystal', 'snowball'],
   games: [
-    g('catribbons', 'catribbons', '#7ee8ff', 'Ленты по цвету'),
-    g('catstars', 'catstars', '#fff3a0', 'Звёзды на хвосте'),
-    g('catpath', 'catpath', '#ff9ad5', 'Дорога между островами'),
-    g('catstretch', 'catstretch', '#41d982', 'Мягкое растяжение'),
-    g('catparcels', 'catparcels', '#ff9a3c', 'Посылки с небес'),
-    g('catknots', 'catknots', '#b07cff', 'Волшебные узелки'),
-    g('catlights', 'catlights', '#ffffff', 'Лентосветный фестиваль')
+    g('catribbons', 'catribbons', '#7ee8ff', 'Свяжи острова'),
+    g('catstars', 'catstars', '#fff3a0', 'Звёздные петли'),
+    g('catpath', 'catpath', '#ff9ad5', 'Кот-мост'),
+    g('catstretch', 'catstretch', '#41d982', 'Пушистый батут'),
+    g('catparcels', 'catparcels', '#ff9a3c', 'Посылочный маршрут'),
+    g('catknots', 'catknots', '#b07cff', 'Распутай Ленту'),
+    g('catlights', 'catlights', '#ffffff', 'Ровная гирлянда')
   ],
   intro: [], beaconText: 'Маяк Лентосветии сияет! Длинное тело Ленты соединяет острова, а сине-белые огни бегут от самого носа до кончика хвоста.'
 };
