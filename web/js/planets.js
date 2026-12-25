@@ -289,13 +289,13 @@ const BULL_PLANET = {
   obstacle: 'meteor', critter: 'bird', beacon: ['#ffd23f', '#ff9a3c'],
   treats: ['honeycomb', 'honey', 'starcandy', 'cookie', 'glowberry', 'dragee'],
   games: [
-    g('bullbells', 'bullbells', '#ffd23f', 'Колокольные холмы'),
-    g('bullstones', 'bullstones', '#ff9a3c', 'Камни для арок'),
-    g('bullpath', 'bullpath', '#7ee8ff', 'Тропа осторожных шагов'),
-    g('bullstrength', 'bullstrength', '#ff7eb6', 'Сила без спешки'),
-    g('bullseeds', 'bullseeds', '#41d982', 'Урожай для моста'),
-    g('bullarches', 'bullarches', '#b07cff', 'Повороты звёздных арок'),
-    g('bullchimes', 'bullchimes', '#fff3a0', 'Большой перезвон')
+    g('bullbells', 'bullbells', '#ffd23f', 'Хор колоколов'),
+    g('bullstones', 'bullstones', '#ff9a3c', 'Собери арку'),
+    g('bullpath', 'bullpath', '#7ee8ff', 'Переправа Громика'),
+    g('bullstrength', 'bullstrength', '#ff7eb6', 'Сила толчка'),
+    g('bullseeds', 'bullseeds', '#41d982', 'Ростки-опоры'),
+    g('bullarches', 'bullarches', '#b07cff', 'Звёздный механизм'),
+    g('bullchimes', 'bullchimes', '#fff3a0', 'Большой мост')
   ],
   intro: [], beaconText: 'Маяк Топотунии сияет! Звёздный мост крепок, колокольные холмы звенят, а Громик умеет быть сильным и бережным.'
 };
