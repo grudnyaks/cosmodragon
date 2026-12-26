@@ -34,11 +34,13 @@ const S = {
       stars: [[510,275],[570,215],[640,195],[710,215],[770,275],[640,390]].map((p, i) => ({ x: p[0], y: p[1], color: ['#ffd23f','#7ee8ff','#ff9ad5','#41d982','#b07cff','#ff9a3c'][i] }))
     };
   },
-  galaxySlotDefaults(i) { return { name: 'Галактика ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1 }; },
+  rocketDesignDefaults() { return { parts: {} }; },
+  orbitalSystemDefaults() { return { bodies: [], nextId: 1, launches: 0, stable: 0, bestOrbit: 0 }; },
+  galaxySlotDefaults(i) { return { name: 'Система ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1, system: this.orbitalSystemDefaults() }; },
   galaxyDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.galaxySlotDefaults(i)), created: 0 }; },
-  machineSlotDefaults(i) { return { name: 'Машина ' + (i + 1), parts: [], links: [], created: false, plays: 0, bestChain: 0, nextId: 1 }; },
+  machineSlotDefaults(i) { return { name: 'Ракета ' + (i + 1), parts: [], links: [], created: false, plays: 0, bestChain: 0, nextId: 1, design: this.rocketDesignDefaults(), flights: 0, successes: 0, bestAltitude: 0 }; },
   workshopDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.machineSlotDefaults(i)), created: 0 }; },
-  theaterSlotDefaults(i) { return { name: 'Спектакль ' + (i + 1), backdrop: 'space', actors: [], lights: [], created: false, plays: 0, shows: 0, nextId: 1 }; },
+  theaterSlotDefaults(i) { return { name: 'Спектакль ' + (i + 1), backdrop: 'space', actors: [], lights: [], rigs: [], created: false, plays: 0, shows: 0, nextId: 1 }; },
   theaterDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.theaterSlotDefaults(i)), created: 0 }; },
   normalizeConstellation(raw) {
     const d = Object.assign(this.constellationDefaults(), raw || {}), base = this.constellationDefaults();
@@ -53,13 +55,41 @@ const S = {
     d.celebrations = Math.max(0, Math.min(1000000, Math.floor(Number(d.celebrations) || 0)));
     return d;
   },
+  normalizeRocketDesign(raw) {
+    const src = raw && raw.parts && typeof raw.parts === 'object' ? raw.parts : {}, parts = {};
+    const values = { engine: ['solid','liquid','vacuum'], tank: ['small','medium','large'], hull: ['light','standard','heavy'] };
+    for (let s = 1; s <= 3; s++) for (const kind of ['engine','tank','hull']) {
+      const key = 's' + s + kind, value = src[key]; if (values[kind].includes(value)) parts[key] = value;
+    }
+    if (src.s1aux === 'fins') parts.s1aux = 'fins';
+    if (src.s2aux === 'separator') parts.s2aux = 'separator';
+    if (src.s3aux === 'separator') parts.s3aux = 'separator';
+    if (['crew','probe'].includes(src.capsule)) parts.capsule = src.capsule;
+    if (['basic','precision'].includes(src.guidance)) parts.guidance = src.guidance;
+    if (src.shield === 'standard') parts.shield = 'standard';
+    if (src.parachute === 'standard') parts.parachute = 'standard';
+    return { parts };
+  },
+  normalizeOrbitalSystem(raw) {
+    const d = Object.assign(this.orbitalSystemDefaults(), raw || {}), allowed = ['star','rocky','gas','moon'], used = new Set();
+    d.bodies = (Array.isArray(d.bodies) ? d.bodies : []).slice(0, 24).map((o, i) => {
+      if (!o || !allowed.includes(o.kind)) return null;
+      let id = Math.floor(Number(o.id)); if (!Number.isFinite(id) || id < 1 || used.has(id)) id = i + 1; while (used.has(id)) id++;
+      const x = Number(o.x), y = Number(o.y); if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      used.add(id);
+      return { id, kind:o.kind, x:Math.max(90,Math.min(1190,x)), y:Math.max(145,Math.min(565,y)), orbit: [0.55,1,1.45].includes(Number(o.orbit)) ? Number(o.orbit) : 1, water:o.water === true, atmosphere:o.atmosphere === true, variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0))) };
+    }).filter(Boolean);
+    d.nextId = Math.max(1, ...d.bodies.map(o => o.id + 1));
+    for (const k of ['launches','stable']) d[k] = Math.max(0,Math.min(1000000,Math.floor(Number(d[k])||0)));
+    d.bestOrbit = Math.max(0,Math.min(1000000,Number(d.bestOrbit)||0)); return d;
+  },
   normalizeGalaxy(raw) {
     const root = Object.assign(this.galaxyDefaults(), raw || {});
     root.active = Math.max(0, Math.min(2, Math.floor(Number(root.active) || 0)));
     const oldSlots = Array.isArray(root.slots) ? root.slots : [];
     root.slots = [0, 1, 2].map(slotIndex => {
       const d = Object.assign(this.galaxySlotDefaults(slotIndex), oldSlots[slotIndex] || {});
-      d.name = 'Галактика ' + (slotIndex + 1); d.time = ['morning', 'day', 'night'].includes(d.time) ? d.time : 'day';
+      d.name = 'Система ' + (slotIndex + 1); d.time = ['morning', 'day', 'night'].includes(d.time) ? d.time : 'day';
       d.created = d.created === true; d.plays = Math.max(0, Math.min(1000000, Math.floor(Number(d.plays) || 0)));
       d.systems = Math.max(0, Math.min(1000000, Math.floor(Number(d.systems) || 0)));
       const allowed = ['island','house','flower','gear','lamp','cloud','echo','star'], used = new Set(), counts = {};
@@ -81,6 +111,7 @@ const S = {
         if (linkKeys.has(key)) return false; linkKeys.add(key); l.a = Number(l.a); l.b = Number(l.b); l.kind = l.kind === 'thread' ? 'thread' : 'bridge'; return true;
       });
       d.objects = objects; d.nextId = Math.max(1, ...objects.map(o => o.id + 1)); if (objects.length || d.links.length) d.created = true;
+      d.system = this.normalizeOrbitalSystem(d.system); if (d.system.bodies.length) d.created = true;
       return d;
     });
     root.created = Math.max(0, Math.min(1000000, Math.floor(Number(root.created) || 0)));
@@ -90,7 +121,7 @@ const S = {
     const root = Object.assign(this.workshopDefaults(), raw || {}); root.active = Math.max(0, Math.min(2, Math.floor(Number(root.active) || 0)));
     const slots = Array.isArray(root.slots) ? root.slots : [], allowed = ['gear','domino','spring','fan','bell','rocket','lamp','balloon'];
     root.slots = [0,1,2].map(slotIndex => {
-      const d = Object.assign(this.machineSlotDefaults(slotIndex), slots[slotIndex] || {}); d.name = 'Машина ' + (slotIndex + 1);
+      const d = Object.assign(this.machineSlotDefaults(slotIndex), slots[slotIndex] || {}); d.name = 'Ракета ' + (slotIndex + 1);
       d.created = d.created === true; d.plays = Math.max(0, Math.min(1000000, Math.floor(Number(d.plays) || 0))); d.bestChain = Math.max(0, Math.min(40, Math.floor(Number(d.bestChain) || 0)));
       const used = new Set(), counts = {};
       d.parts = (Array.isArray(d.parts) ? d.parts : []).slice(0,40).map((o,i) => {
@@ -106,7 +137,11 @@ const S = {
         if (!(a === 0 || used.has(a)) || !used.has(b) || a === b || (outgoing[a] || 0) >= 3) return false;
         const key = a + ':' + b; if (keys.has(key)) return false; keys.add(key); outgoing[a] = (outgoing[a] || 0) + 1; l.a = a; l.b = b; return true;
       });
-      d.nextId = Math.max(1,...d.parts.map(o=>o.id+1)); if (d.parts.length || d.links.length) d.created = true; return d;
+      d.nextId = Math.max(1,...d.parts.map(o=>o.id+1)); if (d.parts.length || d.links.length) d.created = true;
+      d.design = this.normalizeRocketDesign(d.design); d.flights = Math.max(0,Math.min(1000000,Math.floor(Number(d.flights)||0)));
+      d.successes = Math.max(0,Math.min(1000000,Math.floor(Number(d.successes)||0))); d.bestAltitude = Math.max(0,Math.min(1000000,Number(d.bestAltitude)||0));
+      if (Object.keys(d.design.parts).length) d.created = true;
+      return d;
     });
     root.created = Math.max(0,Math.min(1000000,Math.floor(Number(root.created)||0))); return root;
   },
@@ -127,7 +162,11 @@ const S = {
         if(!o)return null;let id=Math.floor(Number(o.id));if(!Number.isFinite(id)||id<1||used.has(id))id=auto++;while(used.has(id))id=auto++;used.add(id);const pos=point(o,300+i*140,350);
         return {id,x:pos.x,y:pos.y,color:colors.includes(o.color)?o.color:colors[i%6],phase:Number.isFinite(Number(o.phase))?Number(o.phase):i*0.9};
       }).filter(Boolean);
-      d.nextId=Math.max(1,...[...d.actors,...d.lights].map(o=>o.id+1));if(d.actors.length||d.lights.length)d.created=true;return d;
+      d.rigs = (Array.isArray(d.rigs)?d.rigs:[]).slice(0,12).map((o,i) => {
+        if(!o||!['platform','lift','speaker','motor'].includes(o.kind))return null;let id=Math.floor(Number(o.id));if(!Number.isFinite(id)||id<1||used.has(id))id=auto++;while(used.has(id))id=auto++;used.add(id);const pos=point(o,280+i*90,510);
+        return{id,kind:o.kind,x:pos.x,y:pos.y,variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0)))};
+      }).filter(Boolean);
+      d.nextId=Math.max(1,...[...d.actors,...d.lights,...d.rigs].map(o=>o.id+1));if(d.actors.length||d.lights.length||d.rigs.length)d.created=true;return d;
     });
     root.created=Math.max(0,Math.min(1000000,Math.floor(Number(root.created)||0)));return root;
   },
