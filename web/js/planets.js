@@ -323,13 +323,13 @@ const GHOST_PLANET = {
   obstacle: 'blot', critter: 'butterfly', beacon: ['#b8fff0', '#d8baff'],
   treats: ['glowberry', 'mooncookie', 'starcandy', 'icecrystal', 'rainbowstar', 'frostberry'],
   games: [
-    g('ghostwisps', 'ghostwisps', '#b8fff0', 'Разбуди огоньки'),
-    g('ghostkeys', 'ghostkeys', '#ffd23f', 'Ключи двух миров'),
-    g('ghostpath', 'ghostpath', '#7ee8ff', 'Тропа сквозь туман'),
-    g('ghostforms', 'ghostforms', '#ff9ad5', 'Прозрачный и осязаемый'),
-    g('ghostlights', 'ghostlights', '#b07cff', 'Ловец отражений'),
-    g('ghostdoors', 'ghostdoors', '#41d982', 'Двери-фонари'),
-    g('ghostdawn', 'ghostdawn', '#fff3a0', 'Рассветный узор')
+    g('ghostwisps', 'ghostwisps', '#b8fff0', 'Свет сквозь стены'),
+    g('ghostkeys', 'ghostkeys', '#ffd23f', 'Оживи силуэты'),
+    g('ghostpath', 'ghostpath', '#7ee8ff', 'Ключи за дверями'),
+    g('ghostforms', 'ghostforms', '#ff9ad5', 'Два Мерцая'),
+    g('ghostlights', 'ghostlights', '#b07cff', 'Зеркала рассвета'),
+    g('ghostdoors', 'ghostdoors', '#41d982', 'Растолкай туман'),
+    g('ghostdawn', 'ghostdawn', '#fff3a0', 'Собери лучи')
   ],
   intro: [], beaconText: 'Маяк Мерцании сияет! Рассвет вернулся, а Мерцай остался собой: драконом-призраком, который умеет светиться и становиться осязаемым.'
 };
@@ -340,13 +340,13 @@ const TURTLE_PLANET = {
   obstacle: 'meteor', critter: 'bird', beacon: ['#ffd23f', '#7ee8ff'],
   treats: ['sun', 'gearcookie', 'starcandy', 'honeycomb', 'dragee', 'glowberry'],
   games: [
-    g('turtledawns', 'turtledawns', '#ffd23f', 'Лучи доброго утра'),
-    g('turtlegears', 'turtlegears', '#ff9a3c', 'Шестерёнки по цвету'),
-    g('turtlepath', 'turtlepath', '#7ee8ff', 'Дорожка солнца'),
-    g('turtlependulum', 'turtlependulum', '#ff9ad5', 'Спокойный маятник'),
-    g('turtleminutes', 'turtleminutes', '#41d982', 'Ловец минуток'),
-    g('turtlehands', 'turtlehands', '#b07cff', 'Стрелки на место'),
-    g('turtlechorus', 'turtlechorus', '#fff3a0', 'Большой часовой хор')
+    g('turtledawns', 'turtledawns', '#ffd23f', 'Крути день'),
+    g('turtlegears', 'turtlegears', '#ff9a3c', 'Соедини механизм'),
+    g('turtlepath', 'turtlepath', '#7ee8ff', 'Кольца неба'),
+    g('turtlependulum', 'turtlependulum', '#ff9ad5', 'Поймай тихий такт'),
+    g('turtleminutes', 'turtleminutes', '#41d982', 'Шаг за шагом'),
+    g('turtlehands', 'turtlehands', '#b07cff', 'Связанные стрелки'),
+    g('turtlechorus', 'turtlechorus', '#fff3a0', 'Хор без суеты')
   ],
   intro: [], beaconText: 'Маяк Часовии сияет! Каждый колокол звучит в своём темпе, а вместе они складываются в добрый звёздный день.'
 };
@@ -357,13 +357,13 @@ const SHEEP_PLANET = {
   obstacle: 'wind', critter: 'butterfly', beacon: ['#ff9ad5', '#ffffff'],
   treats: ['cloud', 'marsh', 'cottoncandy', 'heartcandy', 'snowball', 'rainbowjelly'],
   games: [
-    g('sheepclouds', 'sheepclouds', '#ffffff', 'Верни облачные дома'),
-    g('sheepblankets', 'sheepblankets', '#ff9ad5', 'Пледы по цвету'),
-    g('sheeppath', 'sheeppath', '#7ee8ff', 'Пушистая дорожка'),
-    g('sheepwool', 'sheepwool', '#ffd23f', 'Мягкие клубочки'),
-    g('sheepcatch', 'sheepcatch', '#41d982', 'Лови пушинки'),
-    g('sheeplooms', 'sheeplooms', '#b07cff', 'Звёздные прялки'),
-    g('sheepfestival', 'sheepfestival', '#fff3a0', 'Праздник облачной шерсти')
+    g('sheepclouds', 'sheepclouds', '#ffffff', 'Слепи облачный дом'),
+    g('sheepblankets', 'sheepblankets', '#ff9ad5', 'Сплети плед'),
+    g('sheeppath', 'sheeppath', '#7ee8ff', 'Покатись, клубок'),
+    g('sheepwool', 'sheepwool', '#ffd23f', 'Собери большие клубки'),
+    g('sheepcatch', 'sheepcatch', '#41d982', 'Проведи ветер'),
+    g('sheeplooms', 'sheeplooms', '#b07cff', 'Сплети косичку'),
+    g('sheepfestival', 'sheepfestival', '#fff3a0', 'Зашей мост')
   ],
   intro: [], beaconText: 'Маяк Пуховии сияет! Облачные дороги восстановлены, а Пух знает: мягкость может быть очень прочной, особенно рядом с друзьями.'
 };
@@ -374,13 +374,13 @@ const BAT_PLANET = {
   obstacle: 'blot', critter: 'butterfly', beacon: ['#b8fff0', '#b07cff'],
   treats: ['glowberry', 'mooncookie', 'starcandy', 'icecrystal', 'frostberry', 'dragee'],
   games: [
-    g('echorings', 'echorings', '#b8fff0', 'Кольца доброго эха'),
-    g('echostones', 'echostones', '#ffd23f', 'Звенящие камни'),
-    g('echopath', 'echopath', '#7ee8ff', 'Тропа ответов'),
-    g('echovoice', 'echovoice', '#ff9ad5', 'Тихий и смелый голос'),
-    g('echolights', 'echolights', '#41d982', 'Светлячки в гроте'),
-    g('echodoors', 'echodoors', '#b07cff', 'Двери звуковых лучей'),
-    g('echosong', 'echosong', '#fff3a0', 'Песня всех пещер')
+    g('echorings', 'echorings', '#b8fff0', 'Свет в темноте'),
+    g('echostones', 'echostones', '#ffd23f', 'Сложи резонанс'),
+    g('echopath', 'echopath', '#7ee8ff', 'Отрази голос'),
+    g('echovoice', 'echovoice', '#ff9ad5', 'Настрой силу голоса'),
+    g('echolights', 'echolights', '#41d982', 'Догони ответ'),
+    g('echodoors', 'echodoors', '#b07cff', 'Один голос — две двери'),
+    g('echosong', 'echosong', '#fff3a0', 'Соедини световую песню')
   ],
   intro: [], beaconText: 'Маяк Эхонии сияет! Пещеры отвечают Эхе дружным эхом, а её собственный голос стал самым верным проводником.'
 };
