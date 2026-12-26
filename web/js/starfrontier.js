@@ -247,8 +247,9 @@ const Starfrontier = {
     const p = this.planet(id); if (!p || !p.games.some(g => g.scene === key)) return;
     const d = this.data(id); if (d.finale) { Ach.check(); S.save(); return; }
     const n = this.count(id), chapter = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0, from = G.scene;
-    if (chapter > d.chapter) { d.chapter = chapter; d.pending = true; }
-    d.stage = this.finalDue(id) ? 'finale' : 'play'; Ach.check(); S.save();
+    const due = this.finalDue(id);
+    if (chapter > d.chapter) { d.chapter = chapter; d.pending = !due; }
+    d.stage = due ? 'finale' : 'play'; Ach.check(); S.save();
     G.wait(2.8, () => { if (G.scene !== from || d.finale) return; if (this.finalDue(id)) G.go(this.finaleScene(id)); else if (d.pending) G.go(this.storyScene(id), { chapter: d.chapter }); });
   },
   finish(id) {
@@ -463,7 +464,7 @@ for (const p of STARFRONTIER_PLANETS) {
     },
     down(x, y) {
       if (this.busy) return;
-      if (Math.hypot(x - 640, y - 410) < 135) { Sound.chime(1.15); if (Starfrontier.data(id).pending) return G.go(Starfrontier.storyScene(id), { chapter: Starfrontier.data(id).chapter }); if (Starfrontier.finalDue(id) || Starfrontier.data(id).finale) return G.go(Starfrontier.finaleScene(id)); Voice.say('Это сердце истории. Оно раскроется после семи разных игр!'); return; }
+      if (Math.hypot(x - 640, y - 410) < 135) { Sound.chime(1.15); if (Starfrontier.finalDue(id) || Starfrontier.data(id).finale) return G.go(Starfrontier.finaleScene(id)); if (Starfrontier.data(id).pending) return G.go(Starfrontier.storyScene(id), { chapter: Starfrontier.data(id).chapter }); Voice.say('Это сердце истории. Оно раскроется после семи разных игр!'); return; }
       if (Math.abs(x - 180) < 75 && y > 330 && y < 585) { this.tapBeacon(); return; }
       const charX = id === CAT_PLANET.id ? 955 : 930;
       if (Math.abs(x - charX) < (id === CAT_PLANET.id ? 250 : 130) && y > 285 && y < 625) { Sound.pop(1.05); Voice.say(Starfrontier.homeLine(id)); }
@@ -479,8 +480,9 @@ for (const p of STARFRONTIER_PLANETS) {
       for (let i = 0; i < 6; i++) setTimeout(() => { G.burst(M.rnd(250, 1050), M.rnd(120, 390), { kind: 'star', n: 20, colors: SF_COLORS, speed: 280, g: -20 }); Sound.chime(M.rnd(0.8, 1.4)); }, i * 280); Voice.say(p.beaconText);
     },
     update() {
-      this.updBtn.hidden = !G.updateReady; const ps = PS(id); this.beaconBtn.hidden = !(!ps.beacon && Starfrontier.data(id).finale && (ps.earned || 0) >= BEACON_GOAL && !this.busy);
-      this.finaleBtn.hidden = !(Starfrontier.data(id).finale && this.beaconBtn.hidden && !this.busy);
+      this.updBtn.hidden = !G.updateReady; const ps = PS(id), due = Starfrontier.finalDue(id); this.beaconBtn.hidden = !(!ps.beacon && Starfrontier.data(id).finale && (ps.earned || 0) >= BEACON_GOAL && !this.busy);
+      this.finaleBtn.label = Starfrontier.data(id).finale ? 'Повторить финал' : 'Сыграть финал';
+      this.finaleBtn.hidden = !((due || Starfrontier.data(id).finale) && this.beaconBtn.hidden && !this.busy);
       this.mapBtn.pulse = (Starfrontier.available() && !Starfrontier.data().open) || (Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen);
     },
     draw(ctx) {

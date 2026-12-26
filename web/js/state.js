@@ -36,6 +36,10 @@ const S = {
   },
   galaxySlotDefaults(i) { return { name: 'Галактика ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1 }; },
   galaxyDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.galaxySlotDefaults(i)), created: 0 }; },
+  machineSlotDefaults(i) { return { name: 'Машина ' + (i + 1), parts: [], links: [], created: false, plays: 0, bestChain: 0, nextId: 1 }; },
+  workshopDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.machineSlotDefaults(i)), created: 0 }; },
+  theaterSlotDefaults(i) { return { name: 'Спектакль ' + (i + 1), backdrop: 'space', actors: [], lights: [], created: false, plays: 0, shows: 0, nextId: 1 }; },
+  theaterDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.theaterSlotDefaults(i)), created: 0 }; },
   normalizeConstellation(raw) {
     const d = Object.assign(this.constellationDefaults(), raw || {}), base = this.constellationDefaults();
     d.seen = d.seen === true || d.completed === true; d.completed = d.completed === true;
@@ -82,11 +86,56 @@ const S = {
     root.created = Math.max(0, Math.min(1000000, Math.floor(Number(root.created) || 0)));
     return root;
   },
+  normalizeWorkshop(raw) {
+    const root = Object.assign(this.workshopDefaults(), raw || {}); root.active = Math.max(0, Math.min(2, Math.floor(Number(root.active) || 0)));
+    const slots = Array.isArray(root.slots) ? root.slots : [], allowed = ['gear','domino','spring','fan','bell','rocket','lamp','balloon'];
+    root.slots = [0,1,2].map(slotIndex => {
+      const d = Object.assign(this.machineSlotDefaults(slotIndex), slots[slotIndex] || {}); d.name = 'Машина ' + (slotIndex + 1);
+      d.created = d.created === true; d.plays = Math.max(0, Math.min(1000000, Math.floor(Number(d.plays) || 0))); d.bestChain = Math.max(0, Math.min(40, Math.floor(Number(d.bestChain) || 0)));
+      const used = new Set(), counts = {};
+      d.parts = (Array.isArray(d.parts) ? d.parts : []).slice(0,40).map((o,i) => {
+        if (!o || !allowed.includes(o.kind) || (counts[o.kind] || 0) >= 10) return null;
+        let id = Math.floor(Number(o.id)); if (!Number.isFinite(id) || id < 1 || used.has(id)) id = i + 1; while (used.has(id)) id++;
+        const x = Number(o.x), y = Number(o.y); if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        used.add(id); counts[o.kind] = (counts[o.kind] || 0) + 1;
+        return { id, kind:o.kind, x:Math.max(175,Math.min(1125,x)), y:Math.max(155,Math.min(550,y)), variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0))), phase:Number.isFinite(Number(o.phase))?Number(o.phase):i*0.73 };
+      }).filter(Boolean);
+      const keys = new Set(), outgoing = {};
+      d.links = (Array.isArray(d.links) ? d.links : []).slice(0,64).filter(l => {
+        if (!l) return false; const a = Math.floor(Number(l.a)), b = Math.floor(Number(l.b));
+        if (!(a === 0 || used.has(a)) || !used.has(b) || a === b || (outgoing[a] || 0) >= 3) return false;
+        const key = a + ':' + b; if (keys.has(key)) return false; keys.add(key); outgoing[a] = (outgoing[a] || 0) + 1; l.a = a; l.b = b; return true;
+      });
+      d.nextId = Math.max(1,...d.parts.map(o=>o.id+1)); if (d.parts.length || d.links.length) d.created = true; return d;
+    });
+    root.created = Math.max(0,Math.min(1000000,Math.floor(Number(root.created)||0))); return root;
+  },
+  normalizeTheater(raw) {
+    const root = Object.assign(this.theaterDefaults(), raw || {}); root.active = Math.max(0,Math.min(2,Math.floor(Number(root.active)||0)));
+    const slots = Array.isArray(root.slots) ? root.slots : [], kinds = ['topotuniya','lentosvetiya','mertsaniya','chasoviya','puhoviya','ehoniya','luchik','kosmik'], colors = ['#ffd23f','#7ee8ff','#ff9ad5','#41d982','#b07cff','#ff9a3c'];
+    root.slots = [0,1,2].map(slotIndex => {
+      const d = Object.assign(this.theaterSlotDefaults(slotIndex), slots[slotIndex] || {}); d.name = 'Спектакль ' + (slotIndex + 1); if (!['space','forest','ocean'].includes(d.backdrop)) d.backdrop = 'space';
+      d.created = d.created === true; d.plays = Math.max(0,Math.min(1000000,Math.floor(Number(d.plays)||0))); d.shows = Math.max(0,Math.min(1000000,Math.floor(Number(d.shows)||0)));
+      const used = new Set(); let auto = 1;
+      const point = (p,fallbackX,fallbackY) => { const x=Number(p&&p.x),y=Number(p&&p.y);return {x:Number.isFinite(x)?Math.max(175,Math.min(1125,x)):fallbackX,y:Number.isFinite(y)?Math.max(185,Math.min(535,y)):fallbackY}; };
+      d.actors = (Array.isArray(d.actors)?d.actors:[]).slice(0,10).map((o,i) => {
+        if (!o || !kinds.includes(o.kind)) return null; let id=Math.floor(Number(o.id));if(!Number.isFinite(id)||id<1||used.has(id))id=auto++;while(used.has(id))id=auto++;used.add(id);
+        const pos=point(o,300+i*65,450),path=(Array.isArray(o.path)?o.path:[]).slice(0,24).map((p,j)=>point(p,pos.x,pos.y));
+        return {id,kind:o.kind,x:pos.x,y:pos.y,path,variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0))),phase:Number.isFinite(Number(o.phase))?Number(o.phase):i*0.73};
+      }).filter(Boolean);
+      d.lights = (Array.isArray(d.lights)?d.lights:[]).slice(0,5).map((o,i) => {
+        if(!o)return null;let id=Math.floor(Number(o.id));if(!Number.isFinite(id)||id<1||used.has(id))id=auto++;while(used.has(id))id=auto++;used.add(id);const pos=point(o,300+i*140,350);
+        return {id,x:pos.x,y:pos.y,color:colors.includes(o.color)?o.color:colors[i%6],phase:Number.isFinite(Number(o.phase))?Number(o.phase):i*0.9};
+      }).filter(Boolean);
+      d.nextId=Math.max(1,...[...d.actors,...d.lights].map(o=>o.id+1));if(d.actors.length||d.lights.length)d.created=true;return d;
+    });
+    root.created=Math.max(0,Math.min(1000000,Math.floor(Number(root.created)||0)));return root;
+  },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), constellation: this.constellationDefaults(), galaxy: this.galaxyDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), constellation: this.constellationDefaults(), galaxy: this.galaxyDefaults(), workshop: this.workshopDefaults(), theater: this.theaterDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -164,6 +213,8 @@ const S = {
     this.data.garden.created = Math.max(0, Math.min(1000000, Math.floor(Number(this.data.garden.created) || 0)));
     this.data.constellation = this.normalizeConstellation(this.data.constellation);
     this.data.galaxy = this.normalizeGalaxy(this.data.galaxy);
+    this.data.workshop = this.normalizeWorkshop(this.data.workshop);
+    this.data.theater = this.normalizeTheater(this.data.theater);
     // До новой цели маяк включался самим финалом. Такие старые маяки не гасим.
     if (legacyStoryBeacons) {
       const st = this.data.stats || {};

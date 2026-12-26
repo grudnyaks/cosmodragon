@@ -236,7 +236,10 @@ const G = {
   // Системная кнопка «назад» на Android
   window.onAndroidBack = function () {
     if (['mermaidHome', 'homelandHome'].includes(G.sceneName) || G.sceneName.startsWith('frontierHome_')) { G.go('map'); return true; }
-    if (['constellationAwaken', 'friendsConstellation', 'livingGalaxySlots', 'livingGalaxy'].includes(G.sceneName)) { G.go('map'); return true; }
+    if (['constellationAwaken', 'friendsConstellation', 'livingGalaxy', 'sandboxHub'].includes(G.sceneName)) { G.go('map'); return true; }
+    if (['livingGalaxySlots', 'workshopSlots', 'theaterSlots'].includes(G.sceneName)) { G.go('sandboxHub'); return true; }
+    if (G.sceneName === 'impossibleWorkshop') { G.go('workshopSlots'); return true; }
+    if (G.sceneName === 'lightTheater') { G.go('theaterSlots'); return true; }
     if (G.sceneName !== 'home' && G.sceneName !== 'intro') { G.go('home'); return true; }
     return false;
   };

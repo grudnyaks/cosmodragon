@@ -34,8 +34,8 @@ G.scenes.map = {
       onTap: () => this.setPage(this.stellarPage ? 0 : 1) });
     this.workBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Мастерская: ' + Stellar.data().parts + ' / 20', icon: 'rocket', iconX: -140, fontSize: 23, color: '#8f6cf2', pulse: Stellar.data().built, hidden: !(Stellar.data().open && !Stellar.data().launched),
       onTap: () => { Voice.stop(); G.go('stellarWorkshop'); } });
-    this.galaxyBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Живая галактика', icon: 'galaxy', iconX: -135, fontSize: 24, color: '#41d982', pulse: true, hidden: !Constellation.data().completed,
-      onTap: () => { Voice.stop(); G.go('livingGalaxySlots'); } });
+    this.galaxyBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Песочницы', icon: 'galaxy', iconX: -105, fontSize: 25, color: '#41d982', pulse: true, hidden: !Constellation.data().completed,
+      onTap: () => { Voice.stop(); G.go('sandboxHub'); } });
     if (Mirror.available() && !Mirror.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mirrorAwaken'); }); return; }
     if (Storm.available() && !Storm.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stormAwaken'); }); return; }
     if (Wanderer.available() && !Wanderer.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('wandererAwaken'); }); return; }

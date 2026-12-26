@@ -68,7 +68,7 @@ const LivingGalaxy = {
 G.scenes.livingGalaxySlots = {
   enter() {
     if(!Constellation.data().completed){G.go('map');return;}
-    UI.add(this,{x:G.view.x0+70,y:70,r:46,icon:'map',color:'#8f6cf2',place:b=>{b.x=G.view.x0+70;},onTap:()=>G.go('map')});
+    UI.add(this,{x:G.view.x0+70,y:70,r:46,icon:'back',color:'#8f6cf2',place:b=>{b.x=G.view.x0+70;},onTap:()=>G.go('sandboxHub')});
     Voice.say('Здесь живут три твои галактики. Выбирай любую — всё построенное сохраняется.');
   },
   down(x,y) { if(y<180||y>570)return;[350,640,930].forEach((cx,i)=>{if(Math.abs(x-cx)<135){LivingGalaxy.select(i);G.go('livingGalaxy');}}); },
