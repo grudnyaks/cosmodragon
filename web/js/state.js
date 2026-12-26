@@ -34,7 +34,7 @@ const S = {
       stars: [[510,275],[570,215],[640,195],[710,215],[770,275],[640,390]].map((p, i) => ({ x: p[0], y: p[1], color: ['#ffd23f','#7ee8ff','#ff9ad5','#41d982','#b07cff','#ff9a3c'][i] }))
     };
   },
-  rocketDesignDefaults() { return { parts: {} }; },
+  rocketDesignDefaults() { return { parts: {}, extras: [], nextExtra: 1 }; },
   orbitalSystemDefaults() { return { bodies: [], nextId: 1, launches: 0, stable: 0, bestOrbit: 0 }; },
   galaxySlotDefaults(i) { return { name: 'Система ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1, system: this.orbitalSystemDefaults() }; },
   galaxyDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.galaxySlotDefaults(i)), created: 0 }; },
@@ -68,17 +68,31 @@ const S = {
     if (['basic','precision'].includes(src.guidance)) parts.guidance = src.guidance;
     if (src.shield === 'standard') parts.shield = 'standard';
     if (src.parachute === 'standard') parts.parachute = 'standard';
-    return { parts };
+    const extras = [], used = new Set();
+    (Array.isArray(raw && raw.extras) ? raw.extras : []).slice(0, 6).forEach((o, i) => {
+      if (!o || !['anvil','balloon','duck'].includes(o.kind)) return;
+      let id = Math.floor(Number(o.id));
+      if (!Number.isFinite(id) || id < 1 || used.has(id)) id = i + 1;
+      while (used.has(id)) id++;
+      used.add(id);
+      extras.push({ id, kind:o.kind, stage:Math.max(1,Math.min(3,Math.floor(Number(o.stage)||1))), side:Number(o.side)<0?-1:1 });
+    });
+    const nextExtra = Math.max(1, ...extras.map(o => o.id + 1));
+    return { parts, extras, nextExtra };
   },
   normalizeOrbitalSystem(raw) {
-    const d = Object.assign(this.orbitalSystemDefaults(), raw || {}), allowed = ['star','rocky','gas','moon'], used = new Set();
+    const d = Object.assign(this.orbitalSystemDefaults(), raw || {}), allowed = ['star','rocky','gas','moon','blackhole','belt'], used = new Set();
     d.bodies = (Array.isArray(d.bodies) ? d.bodies : []).slice(0, 24).map((o, i) => {
       if (!o || !allowed.includes(o.kind)) return null;
       let id = Math.floor(Number(o.id)); if (!Number.isFinite(id) || id < 1 || used.has(id)) id = i + 1; while (used.has(id)) id++;
       const x = Number(o.x), y = Number(o.y); if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
       used.add(id);
-      return { id, kind:o.kind, x:Math.max(90,Math.min(1190,x)), y:Math.max(145,Math.min(565,y)), orbit: [0.55,1,1.45].includes(Number(o.orbit)) ? Number(o.orbit) : 1, water:o.water === true, atmosphere:o.atmosphere === true, variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0))) };
+      const out = { id, kind:o.kind, x:Math.max(90,Math.min(1190,x)), y:Math.max(145,Math.min(565,y)), orbit: [0.55,1,1.45].includes(Number(o.orbit)) ? Number(o.orbit) : 1, water:o.water === true, atmosphere:o.atmosphere === true, variant:Math.max(0,Math.min(5,Math.floor(Number(o.variant)||0))), hostId:Math.max(0,Math.floor(Number(o.hostId)||0)) };
+      if (o.kind === 'belt') out.radius = Math.max(90,Math.min(400,Number(o.radius)||170));
+      return out;
     }).filter(Boolean);
+    const ids = new Set(d.bodies.map(o => o.id));
+    for (const o of d.bodies) if (!ids.has(o.hostId) || o.hostId === o.id) o.hostId = 0;
     d.nextId = Math.max(1, ...d.bodies.map(o => o.id + 1));
     for (const k of ['launches','stable']) d[k] = Math.max(0,Math.min(1000000,Math.floor(Number(d[k])||0)));
     d.bestOrbit = Math.max(0,Math.min(1000000,Number(d.bestOrbit)||0)); return d;
@@ -140,7 +154,7 @@ const S = {
       d.nextId = Math.max(1,...d.parts.map(o=>o.id+1)); if (d.parts.length || d.links.length) d.created = true;
       d.design = this.normalizeRocketDesign(d.design); d.flights = Math.max(0,Math.min(1000000,Math.floor(Number(d.flights)||0)));
       d.successes = Math.max(0,Math.min(1000000,Math.floor(Number(d.successes)||0))); d.bestAltitude = Math.max(0,Math.min(1000000,Number(d.bestAltitude)||0));
-      if (Object.keys(d.design.parts).length) d.created = true;
+      if (Object.keys(d.design.parts).length || d.design.extras.length) d.created = true;
       return d;
     });
     root.created = Math.max(0,Math.min(1000000,Math.floor(Number(root.created)||0))); return root;
