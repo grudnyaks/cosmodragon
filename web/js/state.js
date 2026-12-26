@@ -40,7 +40,7 @@ const S = {
       selected: 'nyam', completed: [], rewards: [],
       unlocked: { engine: ['solid'], tank: ['small'], hull: ['standard'], capsule: ['crew'], special: [] },
       design: { engine: null, tank: null, hull: null, capsule: null, special: null },
-      run: null, flights: 0
+      run: null, flights: 0, legacyMigrated: false
     };
   },
   orbitalSystemDefaults() { return { bodies: [], nextId: 1, launches: 0, stable: 0, bestOrbit: 0 }; },
@@ -51,11 +51,11 @@ const S = {
   theaterSlotDefaults(i) { return { name: 'Спектакль ' + (i + 1), backdrop: 'space', actors: [], lights: [], rigs: [], created: false, plays: 0, shows: 0, nextId: 1 }; },
   theaterDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.theaterSlotDefaults(i)), created: 0 }; },
   normalizeExpeditions(raw) {
-    const d = this.expeditionDefaults(), src = raw && typeof raw === 'object' ? raw : {}, ids = ['nyam','water','robo'];
+    const d = this.expeditionDefaults(), src = raw && typeof raw === 'object' ? raw : {}, ids = ['nyam','water','robo','fire','wind','ice','rainbow','jungle','flower','sand','shroom','night'];
     d.selected = ids.includes(src.selected) ? src.selected : 'nyam';
     d.completed = Array.from(new Set((Array.isArray(src.completed) ? src.completed : []).filter(id => ids.includes(id))));
     d.rewards = Array.from(new Set((Array.isArray(src.rewards) ? src.rewards : []).filter(id => ids.includes(id))));
-    const allowed = { engine:['solid'], tank:['small','large'], hull:['standard'], capsule:['crew'], special:['fins','shield'] };
+    const allowed = { engine:['solid','liquid','vacuum','star'], tank:['small','large','giant'], hull:['standard','heavy','light','rainbow'], capsule:['crew','garden','lantern'], special:['fins','shield'] };
     for (const kind of Object.keys(allowed)) {
       const input = src.unlocked && Array.isArray(src.unlocked[kind]) ? src.unlocked[kind] : d.unlocked[kind];
       d.unlocked[kind] = Array.from(new Set([...d.unlocked[kind], ...input.filter(v => allowed[kind].includes(v))]));
@@ -64,6 +64,7 @@ const S = {
     }
     if (src.run && ids.includes(src.run.id)) d.run = { id:src.run.id, stage:Math.max(0,Math.min(2,Math.floor(Number(src.run.stage)||0))) };
     d.flights = Math.max(0,Math.min(1000000,Math.floor(Number(src.flights)||0)));
+    d.legacyMigrated = src.legacyMigrated === true;
     return d;
   },
   normalizeConstellation(raw) {

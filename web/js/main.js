@@ -42,6 +42,7 @@ window.onAppResume = function () { Sound.resume(); NewYear.checkExpiry(); };
 // для отладки в браузере: ?reset, ?scene=maze, ?treats=50, ?wins=3 (Шипун придёт), ?ch=2, ?mute
 const qs = new URLSearchParams(location.search);
 if (qs.has('reset')) { localStorage.removeItem(KEY); S.load(); }
+Expeditions.migrateLegacy();
 if (qs.has('treats')) PS().treats = +qs.get('treats');
 if (qs.has('wins')) V().wins = +qs.get('wins');
 if (qs.has('ch')) V().ch = +qs.get('ch');
@@ -50,6 +51,6 @@ if (qs.has('mute')) S.data.voice = false;
 NewYear.init();
 S.save();
 
-const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? currentHomeScene() : 'intro') : 'intro');
+const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? currentHomeScene() : 'intro');
 G.start(first, {});
 G.run();
