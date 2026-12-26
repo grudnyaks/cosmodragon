@@ -88,6 +88,11 @@ const G = {
   }
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => {
+    if (!G.scene || !G.scene.wheel || G.fadeDir !== 0) return;
+    const p = toV(e);
+    if (G.scene.wheel(p.x, p.y, e.deltaY, e)) e.preventDefault();
+  }, { passive: false });
 
   G.go = function (name, args) {
     if (G.fadeDir !== 0) return;
@@ -235,17 +240,12 @@ const G = {
 
   // Системная кнопка «назад» на Android
   window.onAndroidBack = function () {
-    if(G.sceneName==='expeditionMap'){G.go('expeditionHangar');return true;}
-    if(G.sceneName==='expeditionBuild'||G.sceneName==='expeditionMission'){G.go('expeditionMap');return true;}
-    if(G.sceneName==='expeditionFlight'){G.go('expeditionBuild');return true;}
-    if(G.sceneName==='expeditionReward'){G.go('expeditionHangar');return true;}
-    if(G.sceneName==='impossibleWorkshop'&&G.scene.returnScene){G.go(G.scene.returnScene);return true;}
     if (['mermaidHome', 'homelandHome'].includes(G.sceneName) || G.sceneName.startsWith('frontierHome_')) { G.go('map'); return true; }
     if (['constellationAwaken', 'friendsConstellation', 'livingGalaxy', 'sandboxHub'].includes(G.sceneName)) { G.go('map'); return true; }
-    if (['livingGalaxySlots', 'workshopSlots', 'theaterSlots'].includes(G.sceneName)) { G.go('sandboxHub'); return true; }
+    if (['livingGalaxySlots'].includes(G.sceneName)) { G.go('sandboxHub'); return true; }
+    if (G.sceneName === 'workshopSlots') { G.go('map'); return true; }
     if (G.sceneName === 'impossibleWorkshop') { G.go('workshopSlots'); return true; }
-    if (G.sceneName === 'lightTheater') { G.go('theaterSlots'); return true; }
-    if (G.sceneName !== 'home' && G.sceneName !== 'expeditionHangar' && G.sceneName !== 'intro') { G.go('home'); return true; }
+    if (G.sceneName !== 'home' && G.sceneName !== 'intro') { G.go('home'); return true; }
     return false;
   };
 })();

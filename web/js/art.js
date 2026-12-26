@@ -596,10 +596,6 @@ const Art = {};
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const L = '#3a1f4a';
     switch (name) {
-      case 'back':
-        ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-18,0);ctx.moveTo(-18,0);ctx.lineTo(-2,-16);ctx.moveTo(-18,0);ctx.lineTo(-2,16);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();break;
-      case 'check':
-        ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(-6,17);ctx.lineTo(24,-18);ctx.lineWidth=8;ctx.strokeStyle='#fff';ctx.stroke();break;
       case 'home':
         ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(0, -26); ctx.lineTo(26, -2); ctx.lineTo(18, -2); ctx.lineTo(18, 24); ctx.lineTo(-18, 24); ctx.lineTo(-18, -2); ctx.closePath();
         ctx.fillStyle = '#fff'; ctx.fill(); outline(ctx, 4, L);

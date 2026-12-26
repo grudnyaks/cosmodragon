@@ -1,7 +1,7 @@
 // Интерфейс: круглые кнопки-пузыри, текст с обводкой, счётчик вкусняшек
 'use strict';
 const UI = {
-  font: '"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',
+  font: '"Comic Sans MS","Baloo 2","Nunito",system-ui,sans-serif',
   hit(b, x, y, pad) {
     if (b.place) b.place(b);
     pad = pad || 0;
@@ -20,18 +20,6 @@ const UI = {
     ctx.save(); ctx.translate(b.x, b.y + (b.bob ? Math.sin(t * 2 + b.x) * 4 : 0)); ctx.scale(sc, sc);
     if (b.disabled) ctx.globalAlpha = 0.45;
     const c = b.color || '#8f6cf2';
-    if (b.clean) {
-      if (b.w) {
-        Art.rr(ctx,-b.w/2,-b.h/2+4,b.w,b.h,Math.min(24,b.h/2));ctx.fillStyle='rgba(4,12,25,0.28)';ctx.fill();
-        Art.rr(ctx,-b.w/2,-b.h/2,b.w,b.h,Math.min(24,b.h/2));ctx.fillStyle=c;ctx.fill();
-      } else {
-        Art.ell(ctx,0,4,b.r,b.r,'rgba(4,12,25,0.28)');Art.ell(ctx,0,0,b.r,b.r,c);
-      }
-      if(b.icon)Art.icon(ctx,b.icon,b.iconX||0,0,(b.iconScale||1)*(b.w?b.h/80:b.r/46),t);
-      if(b.draw)b.draw(ctx,b);
-      if(b.label)UI.text(ctx,b.label,b.icon?26:0,2,b.fontSize||28,b.textColor||'#f4f7fb','center',false);
-      ctx.restore();return;
-    }
     if (b.w) {
       Art.rr(ctx, -b.w / 2, -b.h / 2 + 6, b.w, b.h, b.h / 2); ctx.fillStyle = 'rgba(30,10,60,0.35)'; ctx.fill();
       Art.rr(ctx, -b.w / 2, -b.h / 2, b.w, b.h, b.h / 2); ctx.fillStyle = c; ctx.fill();

@@ -4,10 +4,13 @@ G.webVersion = '0';
 fetch('version.json').then(r => r.json()).then(v => { G.webVersion = String(v.web || '0'); }).catch(() => { });
 
 function currentHomeScene() {
-  return 'expeditionHangar';
+  if (P().mermaid) return 'mermaidHome';
+  if (P().homeland) return 'homelandHome';
+  if (P().frontier) return Starfrontier.homeScene(P().id);
+  return 'home';
 }
 function isSafeUpdateScene(name) {
-  return name === 'expeditionHangar' || name === 'expeditionMap' || name === 'map' || name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name.startsWith('frontierHome_');
+  return name === 'map' || name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name.startsWith('frontierHome_');
 }
 // Оболочка сообщает, что новая версия игры скачана: на главном экране или карте
 // перезапускаемся сразу, иначе — при следующем возврате домой.
@@ -42,7 +45,6 @@ window.onAppResume = function () { Sound.resume(); NewYear.checkExpiry(); };
 // для отладки в браузере: ?reset, ?scene=maze, ?treats=50, ?wins=3 (Шипун придёт), ?ch=2, ?mute
 const qs = new URLSearchParams(location.search);
 if (qs.has('reset')) { localStorage.removeItem(KEY); S.load(); }
-Expeditions.migrateLegacy();
 if (qs.has('treats')) PS().treats = +qs.get('treats');
 if (qs.has('wins')) V().wins = +qs.get('wins');
 if (qs.has('ch')) V().ch = +qs.get('ch');
@@ -51,6 +53,6 @@ if (qs.has('mute')) S.data.voice = false;
 NewYear.init();
 S.save();
 
-const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? currentHomeScene() : 'intro');
+const first = qs.get('scene') || (S.data.restUntil > Date.now() ? 'rest' : S.data.introSeen ? (PS().visited ? currentHomeScene() : 'intro') : 'intro');
 G.start(first, {});
 G.run();

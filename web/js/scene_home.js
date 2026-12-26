@@ -51,7 +51,8 @@ G.scenes.home = {
     UI.add(this, { x: tx(5), y: 56, r: 33, icon: 'hat', color: '#ffd23f', onTap: () => { Voice.stop(); G.go('wardrobe'); } });
     UI.add(this, { x: tx(6), y: 56, r: 33, icon: 'palette', color: '#41d982', onTap: () => { Voice.stop(); G.go('paint'); } });
     UI.add(this, { x: tx(7), y: 56, r: 33, icon: 'memory', color: '#ff7eb6', pulse: Stellar.data().finale, onTap: () => { Voice.stop(); G.go('adventures'); } });
-    this.updBtn = UI.add(this, { x: tx(8), y: 56, r: 33, icon: 'update', color: '#41d982', pulse: true, hidden: !G.updateReady, onTap: () => { if (window.Android && Android.reload) Android.reload(); else location.reload(); } });
+    UI.add(this, { x: tx(8), y: 56, r: 33, icon: 'rocket', color: '#ff9a3c', onTap: () => { Voice.stop(); G.go('workshopSlots'); } });
+    this.updBtn = UI.add(this, { x: tx(9), y: 56, r: 33, icon: 'update', color: '#41d982', pulse: true, hidden: !G.updateReady, onTap: () => { if (window.Android && Android.reload) Android.reload(); else location.reload(); } });
     this.rescueBtn = UI.add(this, { x: 640, y: 180, w: 470, h: 84, label: 'Спасти дракончиков!', icon: 'sword', iconX: -185, fontSize: 32, color: '#ff3b5c', pulse: true, hidden: true,
       onTap: () => { Voice.stop(); G.go(V().villain === 'comet' ? 'comet' : 'rescue'); } });
     // маяк планеты

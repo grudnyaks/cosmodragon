@@ -101,8 +101,6 @@ const ACH = (function () {
     { id: 'galaxySystem', title: 'Устойчивая система!', desc: 'Запусти и проверь устойчивую планетную систему', icon: 'glow', ok: () => st('galaxySystem') >= 1 },
     { id: 'workshopCreated', title: 'Юный конструктор', desc: 'Установи первую деталь в Ракетной мастерской', icon: 'tower', ok: () => st('workshopCreated') >= 1 },
     { id: 'workshopChain', title: 'Мягкая посадка', desc: 'Построй ракету, которая вернёт капсулу целой', icon: 'route', ok: () => st('workshopChain') >= 1 },
-    { id: 'theaterCreated', title: 'Свой театр', desc: 'Добавь героя, свет или сценический механизм', icon: 'glow', ok: () => st('theaterCreated') >= 1 },
-    { id: 'theaterShow', title: 'Премьера!', desc: 'Проведи спектакль со светом, музыкой и точными выходами', icon: 'star', ok: () => st('theaterShow') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }
