@@ -118,6 +118,7 @@ const Adventures = {
     if (!s.open()) return 'Пока спрятано';
     const d = this.data(s.id), ps = PS(s.id);
     if (s.done()) return ps.beacon ? 'История завершена' : 'Маяк: ' + Math.min(BEACON_GOAL, ps.earned || 0) + ' / ' + BEACON_GOAL;
+    if (s.frontier && Starfrontier.finalDue(s.id)) return 'Финал готов — коснись карточки!';
     if (!d.open) return 'Новая история открыта!';
     if (s.id === 'zvezda' && !d.launched) return 'Детали ракеты: ' + d.parts + ' / 20';
     return 'Сюжетные игры: ' + s.count() + ' / 7';
@@ -135,6 +136,7 @@ const Adventures = {
     if (s.id === 'zvezda' && !d.launched) { G.go('stellarWorkshop'); return; }
     S.data.planet = s.id; S.save();
     const p = s.planet(), first = !PS(s.id).visited;
+    if (p.frontier && Starfrontier.finalDue(s.id)) { G.go(Starfrontier.finaleScene(s.id)); return; }
     if (p.secret && first) G.go('mirrorStory', { chapter: 0 });
     else if (p.storm && first) G.go('stormIntro');
     else if (p.wanderer && first) G.go('wandererIntro');

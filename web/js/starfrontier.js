@@ -216,7 +216,8 @@ const Starfrontier = {
   planet(id) { return STARFRONTIER_BY_ID[id]; },
   config(id) { return SF_CONFIG[id || S.data.planet]; },
   count(id) { const p = this.planet(id); return p.games.filter(g => (PS(p.id).games[g.scene] || 0) > 0).length; },
-  finalDue(id) { const d = this.data(id); return d.open && d.met && !d.finale && this.count(id) >= 7; },
+  // Семь уникальных побед доказывают встречу с героем даже в старом неполном save.
+  finalDue(id) { const d = this.data(id); return d.open && !d.finale && this.count(id) >= 7; },
   introScene(id) { return 'frontierIntro_' + id; },
   homeScene(id) { return 'frontierHome_' + id; },
   storyScene(id) { return 'frontierStory_' + id; },
@@ -254,7 +255,7 @@ const Starfrontier = {
   },
   finish(id) {
     const d = this.data(id); if (d.finale) return;
-    Object.assign(d, { finale: true, friend: true, pending: false, stage: 'done', chapter: 4 });
+    Object.assign(d, { finale: true, met: true, friend: true, pending: false, stage: 'done', chapter: 4 });
     stat(pSafe(id).frontier + 'Done'); Ach.check(); S.save();
   },
   homeLine(id) {
