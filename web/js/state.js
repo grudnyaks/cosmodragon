@@ -35,6 +35,14 @@ const S = {
     };
   },
   rocketDesignDefaults() { return { parts: {}, extras: [], nextExtra: 1 }; },
+  expeditionDefaults() {
+    return {
+      selected: 'nyam', completed: [], rewards: [],
+      unlocked: { engine: ['solid'], tank: ['small'], hull: ['standard'], capsule: ['crew'], special: [] },
+      design: { engine: null, tank: null, hull: null, capsule: null, special: null },
+      run: null, flights: 0
+    };
+  },
   orbitalSystemDefaults() { return { bodies: [], nextId: 1, launches: 0, stable: 0, bestOrbit: 0 }; },
   galaxySlotDefaults(i) { return { name: 'Система ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1, system: this.orbitalSystemDefaults() }; },
   galaxyDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.galaxySlotDefaults(i)), created: 0 }; },
@@ -42,6 +50,22 @@ const S = {
   workshopDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.machineSlotDefaults(i)), created: 0 }; },
   theaterSlotDefaults(i) { return { name: 'Спектакль ' + (i + 1), backdrop: 'space', actors: [], lights: [], rigs: [], created: false, plays: 0, shows: 0, nextId: 1 }; },
   theaterDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.theaterSlotDefaults(i)), created: 0 }; },
+  normalizeExpeditions(raw) {
+    const d = this.expeditionDefaults(), src = raw && typeof raw === 'object' ? raw : {}, ids = ['nyam','water','robo'];
+    d.selected = ids.includes(src.selected) ? src.selected : 'nyam';
+    d.completed = Array.from(new Set((Array.isArray(src.completed) ? src.completed : []).filter(id => ids.includes(id))));
+    d.rewards = Array.from(new Set((Array.isArray(src.rewards) ? src.rewards : []).filter(id => ids.includes(id))));
+    const allowed = { engine:['solid'], tank:['small','large'], hull:['standard'], capsule:['crew'], special:['fins','shield'] };
+    for (const kind of Object.keys(allowed)) {
+      const input = src.unlocked && Array.isArray(src.unlocked[kind]) ? src.unlocked[kind] : d.unlocked[kind];
+      d.unlocked[kind] = Array.from(new Set([...d.unlocked[kind], ...input.filter(v => allowed[kind].includes(v))]));
+      const value = src.design && src.design[kind];
+      d.design[kind] = d.unlocked[kind].includes(value) ? value : null;
+    }
+    if (src.run && ids.includes(src.run.id)) d.run = { id:src.run.id, stage:Math.max(0,Math.min(2,Math.floor(Number(src.run.stage)||0))) };
+    d.flights = Math.max(0,Math.min(1000000,Math.floor(Number(src.flights)||0)));
+    return d;
+  },
   normalizeConstellation(raw) {
     const d = Object.assign(this.constellationDefaults(), raw || {}), base = this.constellationDefaults();
     d.seen = d.seen === true || d.completed === true; d.completed = d.completed === true;
@@ -188,7 +212,7 @@ const S = {
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), constellation: this.constellationDefaults(), galaxy: this.galaxyDefaults(), workshop: this.workshopDefaults(), theater: this.theaterDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), constellation: this.constellationDefaults(), expeditions: this.expeditionDefaults(), galaxy: this.galaxyDefaults(), workshop: this.workshopDefaults(), theater: this.theaterDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -265,6 +289,7 @@ const S = {
     this.data.garden.stars = gardenItems(this.data.garden.stars, 'star', 40);
     this.data.garden.created = Math.max(0, Math.min(1000000, Math.floor(Number(this.data.garden.created) || 0)));
     this.data.constellation = this.normalizeConstellation(this.data.constellation);
+    this.data.expeditions = this.normalizeExpeditions(this.data.expeditions);
     this.data.galaxy = this.normalizeGalaxy(this.data.galaxy);
     this.data.workshop = this.normalizeWorkshop(this.data.workshop);
     this.data.theater = this.normalizeTheater(this.data.theater);

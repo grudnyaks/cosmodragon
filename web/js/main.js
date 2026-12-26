@@ -4,13 +4,10 @@ G.webVersion = '0';
 fetch('version.json').then(r => r.json()).then(v => { G.webVersion = String(v.web || '0'); }).catch(() => { });
 
 function currentHomeScene() {
-  if (P().mermaid) return 'mermaidHome';
-  if (P().homeland) return 'homelandHome';
-  if (P().frontier) return Starfrontier.homeScene(P().id);
-  return 'home';
+  return 'expeditionHangar';
 }
 function isSafeUpdateScene(name) {
-  return name === 'map' || name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name.startsWith('frontierHome_');
+  return name === 'expeditionHangar' || name === 'expeditionMap' || name === 'map' || name === 'home' || name === 'mermaidHome' || name === 'homelandHome' || name.startsWith('frontierHome_');
 }
 // Оболочка сообщает, что новая версия игры скачана: на главном экране или карте
 // перезапускаемся сразу, иначе — при следующем возврате домой.

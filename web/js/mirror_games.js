@@ -254,7 +254,8 @@
       this.won = true; GW('mirrorDuo'); Sound.win(); UI.reward(6, 640, 400); Voice.say('Ура! Настоящая зеркальная команда!');
       setTimeout(() => { if (G.scene === this) this.again.hidden = false; }, 1200);
     },
-    draw(ctx, t) {
+    draw(ctx) {
+      const t = G.t;
       World.bg(ctx, t, { planet: 'mirror', noBeacon: true }); split(ctx);
       ctx.save(); ctx.globalAlpha = 0.45 + Math.sin(t * 5) * 0.12; Art.rr(ctx, 140, this.target - 36, 1000, 72, 30); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore();
       for (const [x, y, c] of [[370, this.left, '#7ee8ff'], [910, this.right, '#ff9ad5']]) {

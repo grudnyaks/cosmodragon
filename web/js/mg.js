@@ -7,8 +7,9 @@ const MG = {
     const sc = Object.assign({}, def);
     sc.key = key;
     sc.enter = function (args) {
-      this.lvl = GL(key); this.won = false; this.over = false; this.score = 0; this.T = 0;
-      UI.homeButton(this);
+      this.expedition=typeof Expeditions!=='undefined'&&Expeditions.miniGameActive(key);
+      this.lvl = this.expedition ? 0 : GL(key); this.won = false; this.over = false; this.score = 0; this.T = 0;
+      const home=UI.homeButton(this);if(this.expedition)home.onTap=()=>G.go('expeditionMission');
       this.again = UI.add(this, { x: 640, y: 250, r: 64, icon: 'replay', color: '#41d982', pulse: true, hidden: true, onTap: () => G.go(key) });
       this.dr = def.noDragon ? null : buddy();
       def.init && def.init.call(this, args || {});
@@ -17,7 +18,12 @@ const MG = {
     };
     sc.win = function (text, n) {
       if (this.won || this.over) return;
-      this.won = true; GW(key);
+      this.won = true;
+      if(typeof Expeditions!=='undefined'&&Expeditions.miniGameActive(key)){
+        Sound.win();if(this.dr)Sound.purr(1.4,{dragon:this.dr});G.burst(640,300,{kind:'star',n:28,colors:['#ffd23f','#7ee8ff','#ff9ad5'],speed:190});
+        Voice.say(text||'Получилось! Герои говорят спасибо!');Expeditions.winMiniGame(this);return;
+      }
+      GW(key);
       Sound.win(); if (this.dr) Sound.purr(1.4, { dragon: this.dr }); else Sound.chime(1.25);
       UI.reward(n || 6, 640, 400);
       for (let i = 0; i < 3; i++) setTimeout(() => G.burst(M.rnd(250, 1050), M.rnd(150, 400), { kind: 'confetti', n: 30, speed: 380 }), i * 250);
@@ -45,7 +51,7 @@ const MG = {
       def.render.call(this, ctx, t);
       if ((this.won || this.over) && !this.again.hidden) UI.text(ctx, 'Ещё раз?', 640, 150, 44, '#fff', 'center', true);
     };
-    sc.drawTop = function (ctx) { UI.drawCounterTopRight(ctx); };
+    sc.drawTop = function (ctx) { if(!this.expedition)UI.drawCounterTopRight(ctx); };
     G.scenes[key] = sc;
     if (def.icon) MG.icons[key] = def.icon;
   },

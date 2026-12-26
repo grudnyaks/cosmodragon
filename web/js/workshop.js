@@ -144,10 +144,10 @@ G.scenes.workshopSlots={
 };
 
 G.scenes.impossibleWorkshop={
-  enter(){
-    if(!Constellation.data().completed){G.go('map');return;}this.running=false;this.result=null;this.flight=null;this.debris=[];this.eraseMode=false;this.hover={x:640,y:350};this.drag=null;
+  enter(args){
+    this.returnScene=args&&args.returnScene||null;if(!Constellation.data().completed&&this.returnScene!=='expeditionHangar'){G.go('map');return;}this.running=false;this.result=null;this.flight=null;this.debris=[];this.eraseMode=false;this.hover={x:640,y:350};this.drag=null;
     this.palette={engine:'solid',tank:'medium',hull:'standard',capsule:'crew',guidance:'basic',shield:'standard',parachute:'standard',fins:'fins',separator:'separator',anvil:'anvil',balloon:'balloon',duck:'duck'};
-    UI.add(this,{x:G.view.x0+70,y:65,r:43,icon:'back',color:'#8f6cf2',place:b=>{b.x=G.view.x0+70;b.y=65;},onTap:()=>{Workshop.stop(this);S.save();G.go('sandboxHub');}});
+    UI.add(this,{x:G.view.x0+70,y:65,r:43,icon:'back',color:'#8f6cf2',place:b=>{b.x=G.view.x0+70;b.y=65;},onTap:()=>{Workshop.stop(this);S.save();G.go(this.returnScene||'sandboxHub');}});
     UI.add(this,{x:205,y:65,w:185,h:56,label:'3 ракеты',icon:'tower',iconX:-65,fontSize:20,color:'#b07cff',onTap:()=>{Workshop.stop(this);S.save();G.go('workshopSlots');}});
     this.eraseBtn=UI.add(this,{x:410,y:65,w:160,h:56,label:'Ластик',icon:'back',iconX:-56,fontSize:20,color:'#ff9a70',onTap:()=>{this.eraseMode=!this.eraseMode;this.syncUI();}});
     this.exampleBtn=UI.add(this,{x:675,y:65,w:275,h:56,label:'Опытный образец',icon:'star',iconX:-105,fontSize:20,color:'#8f6cf2',onTap:()=>{if(!this.running){Workshop.example();this.result=null;this.flight=null;this.drag=null;this.syncUI();}}});
