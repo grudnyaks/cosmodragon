@@ -98,15 +98,23 @@ const ADV_STORIES = [
     count: () => Starfrontier.count('ehoniya'), planet: () => BAT_PLANET,
     hint: 'Три дальних ответа появятся после финалов Топотунии, Лентосветии и Мерцании.'
   },
+  {
+    id: 'constellation', title: 'Созвездие друзей', color: '#fff3a0', icon: 'constellation',
+    open: () => Constellation.available(), done: () => Constellation.data().completed,
+    status: () => Constellation.data().completed ? Constellation.data().name + ' сияет на карте' : 'Шесть друзей ждут общий праздник',
+    hint: 'Общий огонь появится после финалов всех шести миров Звёздного рубежа.'
+  },
 ];
 
 const Adventures = {
   data(id) {
+    if (id === 'constellation') return Constellation.data();
     if (STARFRONTIER_BY_ID[id]) return Starfrontier.data(id);
     return id === 'mirror' ? Mirror.data() : id === 'cvetlyandia' ? Storm.data() : id === 'strannica' ? Wanderer.data() : id === 'nevidimiya' ? Invisible.data() : id === 'malyandria' ? Malyandria.data() : id === 'perliya' ? Mermaid.data() : id === 'kostraniya' ? Kostraniya.data() : id === 'shipunland' ? Homeland.data() : Stellar.data();
   },
   status(s) {
     if (s.id === 'intro') return s.status();
+    if (s.id === 'constellation') return s.open() ? s.status() : 'Пока спрятано';
     if (!s.open()) return 'Пока спрятано';
     const d = this.data(s.id), ps = PS(s.id);
     if (s.done()) return ps.beacon ? 'История завершена' : 'Маяк: ' + Math.min(BEACON_GOAL, ps.earned || 0) + ' / ' + BEACON_GOAL;
@@ -118,6 +126,7 @@ const Adventures = {
     if (!s.open()) { Sound.boing(); Voice.say(s.hint); return; }
     Voice.stop();
     if (s.id === 'intro') { G.go('intro'); return; }
+    if (s.id === 'constellation') { G.go(Constellation.data().seen ? 'friendsConstellation' : 'constellationAwaken'); return; }
     const d = this.data(s.id);
     if (!d.open) {
       G.go(STARFRONTIER_BY_ID[s.id] ? (STARFRONTIER_BY_ID[s.id].wave === 2 ? 'starfrontierBeyondAwaken' : 'starfrontierAwaken') : s.id === 'mirror' ? 'mirrorAwaken' : s.id === 'cvetlyandia' ? 'stormAwaken' : s.id === 'strannica' ? 'wandererAwaken' : s.id === 'nevidimiya' ? 'invisibleAwaken' : s.id === 'malyandria' ? 'malyandriaAwaken' : s.id === 'perliya' ? 'mermaidAwaken' : s.id === 'kostraniya' ? 'kostraniyaAwaken' : s.id === 'shipunland' ? 'homelandAwaken' : 'stellarAwaken');
@@ -178,6 +187,7 @@ G.scenes.adventures = {
       Art.ell(ctx, c[0] - 116, c[1], 47, 47, open ? s.color : '#655879');
       if (s.dragon && open) Art.dragon(ctx, c[0] - 116, c[1] + 52, 0.27, { kind: s.dragon, t, happy: done });
       else if (s.frontier && open) Starfrontier.drawCharacter(ctx, s.id, c[0] - 116, c[1] + 55, s.frontier === 'cat' ? 0.22 : 0.3, t, { happy: done, solid: true });
+      else if (s.id === 'constellation' && open) Constellation.draw(ctx, c[0] - 116, c[1], 0.19, t, Constellation.data(), false);
       else Art.icon(ctx, open ? (s.icon || 'galaxy') : 'lock', c[0] - 116, c[1], 0.9, t);
       UI.wrap(ctx, s.title, c[0] + 43, c[1] - 39, 225, 24, open ? '#422552' : '#e2d9f2', 28);
       UI.wrap(ctx, Adventures.status(s), c[0] + 43, c[1] + 43, 220, 18, open ? '#6a4678' : '#e2d9f2', 24);

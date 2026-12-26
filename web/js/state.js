@@ -28,11 +28,65 @@ const S = {
   },
   alliancesDefaults() { return { completed: [], plays: 0 }; },
   gardenDefaults() { return { flowers: [], stars: [], created: 0 }; },
+  constellationDefaults() {
+    return {
+      seen: false, completed: false, name: 'Созвездие друзей', shape: 'heart', celebrations: 0,
+      stars: [[510,275],[570,215],[640,195],[710,215],[770,275],[640,390]].map((p, i) => ({ x: p[0], y: p[1], color: ['#ffd23f','#7ee8ff','#ff9ad5','#41d982','#b07cff','#ff9a3c'][i] }))
+    };
+  },
+  galaxySlotDefaults(i) { return { name: 'Галактика ' + (i + 1), objects: [], links: [], time: 'day', created: false, plays: 0, systems: 0, nextId: 1 }; },
+  galaxyDefaults() { return { active: 0, slots: [0, 1, 2].map(i => this.galaxySlotDefaults(i)), created: 0 }; },
+  normalizeConstellation(raw) {
+    const d = Object.assign(this.constellationDefaults(), raw || {}), base = this.constellationDefaults();
+    d.seen = d.seen === true || d.completed === true; d.completed = d.completed === true;
+    if (!['Созвездие друзей', 'Драконья радуга', 'Звёздное сердце', 'Облачное чудо'].includes(d.name)) d.name = base.name;
+    if (!['heart', 'crown', 'spiral'].includes(d.shape)) d.shape = 'heart';
+    const input = Array.isArray(d.stars) ? d.stars : [];
+    d.stars = base.stars.map((fallback, i) => {
+      const o = input[i] || fallback, x = Number(o.x), y = Number(o.y);
+      return { x: Number.isFinite(x) ? Math.max(360, Math.min(920, x)) : fallback.x, y: Number.isFinite(y) ? Math.max(145, Math.min(510, y)) : fallback.y, color: base.stars[i].color };
+    });
+    d.celebrations = Math.max(0, Math.min(1000000, Math.floor(Number(d.celebrations) || 0)));
+    return d;
+  },
+  normalizeGalaxy(raw) {
+    const root = Object.assign(this.galaxyDefaults(), raw || {});
+    root.active = Math.max(0, Math.min(2, Math.floor(Number(root.active) || 0)));
+    const oldSlots = Array.isArray(root.slots) ? root.slots : [];
+    root.slots = [0, 1, 2].map(slotIndex => {
+      const d = Object.assign(this.galaxySlotDefaults(slotIndex), oldSlots[slotIndex] || {});
+      d.name = 'Галактика ' + (slotIndex + 1); d.time = ['morning', 'day', 'night'].includes(d.time) ? d.time : 'day';
+      d.created = d.created === true; d.plays = Math.max(0, Math.min(1000000, Math.floor(Number(d.plays) || 0)));
+      d.systems = Math.max(0, Math.min(1000000, Math.floor(Number(d.systems) || 0)));
+      const allowed = ['island','house','flower','gear','lamp','cloud','echo','star'], used = new Set(), counts = {};
+      const objects = (Array.isArray(d.objects) ? d.objects : []).slice(0, 60).map((o, i) => {
+        if (!o || !allowed.includes(o.kind)) return null;
+        const max = o.kind === 'island' ? 12 : o.kind === 'cloud' ? 8 : 16;
+        if ((counts[o.kind] || 0) >= max) return null;
+        let id = Math.floor(Number(o.id)); if (!Number.isFinite(id) || id < 1 || used.has(id)) id = i + 1;
+        while (used.has(id)) id++;
+        const x = Number(o.x), y = Number(o.y); if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        used.add(id); counts[o.kind] = (counts[o.kind] || 0) + 1;
+        const minY = o.kind === 'island' ? 285 : 135, maxY = o.kind === 'island' ? 535 : o.kind === 'star' || o.kind === 'cloud' ? 365 : 555;
+        return { id, kind: o.kind, x: Math.max(85, Math.min(1195, x)), y: Math.max(minY, Math.min(maxY, y)), variant: Math.max(0, Math.min(5, Math.floor(Number(o.variant) || 0))), phase: Number.isFinite(Number(o.phase)) ? Number(o.phase) : i * 0.73 };
+      }).filter(Boolean);
+      const ids = new Set(objects.filter(o => o.kind === 'island').map(o => o.id)), linkKeys = new Set();
+      d.links = (Array.isArray(d.links) ? d.links : []).slice(0, 36).filter(l => {
+        if (!l || !['bridge','thread'].includes(l.kind) || !ids.has(Number(l.a)) || !ids.has(Number(l.b)) || Number(l.a) === Number(l.b)) return false;
+        const key = [Number(l.a), Number(l.b)].sort((a,b) => a-b).join(':') + ':' + l.kind;
+        if (linkKeys.has(key)) return false; linkKeys.add(key); l.a = Number(l.a); l.b = Number(l.b); l.kind = l.kind === 'thread' ? 'thread' : 'bridge'; return true;
+      });
+      d.objects = objects; d.nextId = Math.max(1, ...objects.map(o => o.id + 1)); if (objects.length || d.links.length) d.created = true;
+      return d;
+    });
+    root.created = Math.max(0, Math.min(1000000, Math.floor(Number(root.created) || 0)));
+    return root;
+  },
   newYearDefaults() { return { stage: 0, sparks: 0, decor: 0, shards: { beacon: false, mirror: false, garden: false }, gift: '', complete: false, rewards: false, secret: false, converted: false, visited: false }; },
   villainDefaults() { return { taken: [], keys: 0, ch: 0, wins: 0, next: 3, rescues: 0, friend: false, friend2: false, villain: 'snake', hides: null, seen: [] }; },
   defaults() {
     return {
-      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
+      v: 4, planet: 'nyam', planets: {}, unlocked: ['nyam'], buddy: 'dark', villain: this.villainDefaults(), thief: this.thiefDefaults(), mirror: this.mirrorDefaults(), storm: this.stormDefaults(), wanderer: this.wandererDefaults(), stellar: this.stellarDefaults(), invisible: this.invisibleDefaults(), malyandria: this.malyandriaDefaults(), mermaid: this.mermaidDefaults(), kostraniya: this.kostraniyaDefaults(), homeland: this.homelandDefaults(), starfrontier: this.starfrontierDefaults(), alliances: this.alliancesDefaults(), constellation: this.constellationDefaults(), galaxy: this.galaxyDefaults(), lairGames: [], garden: this.gardenDefaults(), beaconV2: true,
       music: true, voice: true, introSeen: false, diff: 4, breakMin: 0, playSec: 0, restUntil: 0,
       stats: {}, ach: {}, newAch: [],
     };
@@ -108,6 +162,8 @@ const S = {
     this.data.garden.flowers = gardenItems(this.data.garden.flowers, 'flower', 60);
     this.data.garden.stars = gardenItems(this.data.garden.stars, 'star', 40);
     this.data.garden.created = Math.max(0, Math.min(1000000, Math.floor(Number(this.data.garden.created) || 0)));
+    this.data.constellation = this.normalizeConstellation(this.data.constellation);
+    this.data.galaxy = this.normalizeGalaxy(this.data.galaxy);
     // До новой цели маяк включался самим финалом. Такие старые маяки не гасим.
     if (legacyStoryBeacons) {
       const st = this.data.stats || {};

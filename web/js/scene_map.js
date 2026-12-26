@@ -34,6 +34,8 @@ G.scenes.map = {
       onTap: () => this.setPage(this.stellarPage ? 0 : 1) });
     this.workBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Мастерская: ' + Stellar.data().parts + ' / 20', icon: 'rocket', iconX: -140, fontSize: 23, color: '#8f6cf2', pulse: Stellar.data().built, hidden: !(Stellar.data().open && !Stellar.data().launched),
       onTap: () => { Voice.stop(); G.go('stellarWorkshop'); } });
+    this.galaxyBtn = UI.add(this, { x: 640, y: 665, w: 350, h: 62, label: 'Живая галактика', icon: 'galaxy', iconX: -135, fontSize: 24, color: '#41d982', pulse: true, hidden: !Constellation.data().completed,
+      onTap: () => { Voice.stop(); G.go('livingGalaxySlots'); } });
     if (Mirror.available() && !Mirror.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('mirrorAwaken'); }); return; }
     if (Storm.available() && !Storm.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('stormAwaken'); }); return; }
     if (Wanderer.available() && !Wanderer.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('wandererAwaken'); }); return; }
@@ -45,6 +47,7 @@ G.scenes.map = {
     if (this.stellarPage && Homeland.available() && !Homeland.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('homelandAwaken'); }); return; }
     if (this.stellarPage && Starfrontier.available() && !Starfrontier.data().open) { G.wait(0.6, () => { if (G.scene === this) G.go('starfrontierAwaken'); }); return; }
     if (this.stellarPage && Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) { G.wait(0.6, () => { if (G.scene === this) G.go('starfrontierBeyondAwaken'); }); return; }
+    if (this.stellarPage && Constellation.available() && !Constellation.data().seen) { G.wait(0.8, () => { if (G.scene === this && this.stellarPage) G.go('constellationAwaken'); }); return; }
     if (this.reveal) {
       const np = PLANET_BY_ID[this.reveal];
       Sound.magic();
@@ -58,6 +61,7 @@ G.scenes.map = {
       if (Homeland.available() && !Homeland.data().open) { G.go('homelandAwaken'); return; }
       if (Starfrontier.available() && !Starfrontier.data().open) { G.go('starfrontierAwaken'); return; }
       if (Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) { G.go('starfrontierBeyondAwaken'); return; }
+      if (Constellation.available() && Math.hypot(x - 640, y - 320) < 105) { G.go(Constellation.data().seen ? 'friendsConstellation' : 'constellationAwaken'); return; }
       for (const p of stellarMapPlanets()) {
         const [px, py] = mapPosition(p.id), radius = p.frontier ? 92 : 115;
         if (Math.hypot(x - px, y - py) < radius) {
@@ -121,6 +125,7 @@ G.scenes.map = {
     if (n && Homeland.available() && !Homeland.data().open) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('homelandAwaken'); });
     else if (n && Starfrontier.available() && !Starfrontier.data().open) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('starfrontierAwaken'); });
     else if (n && Starfrontier.beyondAvailable() && !Starfrontier.data().beyondOpen) G.wait(0.7, () => { if (G.scene === this && this.stellarPage) G.go('starfrontierBeyondAwaken'); });
+    else if (n && Constellation.available() && !Constellation.data().seen) G.wait(0.8, () => { if (G.scene === this && this.stellarPage) G.go('constellationAwaken'); });
   },
   drawStellarPage(ctx) {
     const t = G.t;
@@ -160,6 +165,13 @@ G.scenes.map = {
       else Starfrontier.drawCharacter(ctx, p.id, px + 80, py + 82, 0.18, t, { happy: d.finale });
       UI.text(ctx, p.name, px, py + 91, 25, '#fff3c0', 'center', true);
       UI.text(ctx, d.finale ? SF_CONFIG[p.id].done : d.met ? 'Задания: ' + Starfrontier.count(p.id) + ' / 7' : 'Новый сигнал', px, py + 119, 18, '#ffffff', 'center', true);
+    }
+    if (Constellation.available()) {
+      const cd = Constellation.data(); ctx.save(); if (!cd.completed) ctx.globalAlpha = 0.72 + Math.sin(t * 3) * 0.12;
+      Art.ell(ctx, 640, 320, 126, 112, '#100b35'); ctx.lineWidth = 4; ctx.strokeStyle = cd.completed ? '#ffd23f' : '#b8fff0'; ctx.stroke();
+      Constellation.draw(ctx, 640, 320, 0.31, t, cd, false); ctx.restore();
+      UI.text(ctx, cd.completed ? cd.name : 'Общий огонь друзей', 640, 424, 21, '#fff3c0', 'center', true);
+      UI.text(ctx, cd.completed ? 'Созвездие сохранено' : 'Новый общий финал', 640, 449, 16, '#d8f5ff', 'center', false);
     }
     for (let i = 0; i < 6; i++) Art.bubble(ctx, 380 + i * 95, 190 + Math.sin(t + i) * 35, 10 + i % 3 * 5, t + i);
     const sh = this.ship, tr = this.travel;

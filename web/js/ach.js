@@ -96,6 +96,9 @@ const ACH = (function () {
     { id: 'alliance1', title: 'Первый союз', desc: 'Заверши задание двумя разными драконами', icon: 'duo', ok: () => st('alliancesCompleted') >= 1 },
     { id: 'alliance5', title: 'Дружные способности', desc: 'Сохрани 5 разных союзов в альбоме', icon: 'duo', goal: 5, val: () => st('alliancesCompleted') },
     { id: 'alliance10', title: 'Вместе веселее', desc: 'Заверши 10 совместных заданий, включая повторные', icon: 'trophy', goal: 10, val: () => st('alliancesPlayed') },
+    { id: 'constellationDone', title: 'Созвездие друзей', desc: 'Соедини способности шести друзей и создай своё созвездие', icon: 'constellation', ok: () => st('constellationDone') >= 1 },
+    { id: 'galaxyCreated', title: 'Новая галактика', desc: 'Добавь первую деталь в Живую галактику', icon: 'galaxy', ok: () => st('galaxyCreated') >= 1 },
+    { id: 'galaxySystem', title: 'Всё ожило!', desc: 'Запусти три разные живые связи в одной галактике', icon: 'glow', ok: () => st('galaxySystem') >= 1 },
   ];
   // победы в игре на всех планетах вместе
   function sumGames(k) { let n = 0; for (const p of PLANETS) n += (S.data.planets[p.id].games[k] || 0); if (k === 'duo') n += S.data.planets.mirror.games.mirrorDuo || 0; return n; }
